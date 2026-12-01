@@ -309,17 +309,18 @@ export const Header: React.FC = () => {
           border-bottom: 1px solid #E4E4E7;
         }
         .pv-topbar {
-          background: #5B8C2A;
+          background: #15803D;
           font-size: 0.72rem;
           font-weight: 600;
+          line-height: 1.35;
           color: #FFFFFF;
-          padding: 0.35rem 0;
+          padding: 0.42rem 0;
           text-align: center;
         }
         @media (max-width: 640px) {
           .pv-topbar {
-            font-size: 0.65rem;
-            padding: 0.28rem 0.5rem;
+            font-size: 0.66rem;
+            padding: 0.35rem 0.5rem;
           }
         }
         .pv-topbar-inner {
@@ -328,7 +329,7 @@ export const Header: React.FC = () => {
           justify-content: center;
           gap: 1rem;
         }
-        @media (min-width: 768px) {
+        @media (min-width: 1024px) {
           .pv-topbar-inner {
             justify-content: space-between;
           }
@@ -337,6 +338,7 @@ export const Header: React.FC = () => {
           display: none;
           align-items: center;
           gap: 0.5rem;
+          white-space: nowrap;
         }
         .pv-topbar-links a {
           color: #FFFFFF;
@@ -349,7 +351,7 @@ export const Header: React.FC = () => {
         .pv-topbar-sep {
           opacity: 0.5;
         }
-        @media (min-width: 768px) {
+        @media (min-width: 1024px) {
           .pv-topbar-links {
             display: flex;
           }
@@ -362,7 +364,7 @@ export const Header: React.FC = () => {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 0.5rem;
+          gap: 0.75rem;
           padding-top: 0.65rem;
           padding-bottom: 0.65rem;
         }
@@ -377,7 +379,7 @@ export const Header: React.FC = () => {
           padding: 0.4rem;
           border-radius: 6px;
         }
-        @media (min-width: 860px) {
+        @media (min-width: 900px) {
           .pv-mobile-btn {
             display: none;
           }
@@ -386,10 +388,11 @@ export const Header: React.FC = () => {
         .pv-brand {
           display: inline-flex;
           align-items: center;
-          gap: 0.5rem;
+          gap: 0.55rem;
           text-decoration: none;
           color: #18181B;
           min-width: 0;
+          flex-shrink: 0;
         }
         .pv-brand-logo {
           height: 42px;
@@ -397,10 +400,11 @@ export const Header: React.FC = () => {
           object-fit: contain;
           display: block;
           flex-shrink: 0;
+          mix-blend-mode: multiply;
         }
         @media (min-width: 768px) {
           .pv-brand-logo {
-            height: 52px;
+            height: 48px;
           }
         }
         .pv-brand-name {
@@ -429,10 +433,10 @@ export const Header: React.FC = () => {
           display: none;
           position: relative;
           width: 100%;
-          max-width: 380px;
+          max-width: 400px;
           margin: 0 1rem;
         }
-        @media (min-width: 860px) {
+        @media (min-width: 900px) {
           .pv-desktop-search {
             display: block;
           }
@@ -444,7 +448,7 @@ export const Header: React.FC = () => {
           background: #FFFFFF;
           position: relative;
         }
-        @media (min-width: 860px) {
+        @media (min-width: 900px) {
           .pv-mobile-search-row {
             display: none;
           }
@@ -574,7 +578,7 @@ export const Header: React.FC = () => {
         .pv-search-price {
           font-size: 0.75rem;
           font-weight: 700;
-          color: #5B8C2A;
+          color: #16A34A;
         }
         .pv-search-all {
           width: 100%;
@@ -616,7 +620,7 @@ export const Header: React.FC = () => {
           position: absolute;
           top: 2px;
           right: 2px;
-          background: #5B8C2A;
+          background: #16A34A;
           color: #FFFFFF;
           font-size: 0.65rem;
           font-weight: 700;
