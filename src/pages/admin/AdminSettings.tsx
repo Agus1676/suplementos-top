@@ -10,22 +10,69 @@ import {
   Upload, 
   RotateCcw, 
   ShieldCheck,
-  AlertCircle
+  AlertCircle,
+  Instagram,
+  Star,
+  Plus,
+  Trash2
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { formatARS } from '../../lib/utils';
+import { GoogleReviewEntry } from '../../types';
 
 export const AdminSettings: React.FC = () => {
   const { settings, updateSettings, products, orders, resetToFactoryProducts } = useStore();
   const [formData, setFormData] = useState(settings);
+  const [reelUrlsText, setReelUrlsText] = useState((settings.instagramReelUrls || []).join('\n'));
+  const [newRevName, setNewRevName] = useState('');
+  const [newRevDate, setNewRevDate] = useState('');
+  const [newRevRating, setNewRevRating] = useState(5);
+  const [newRevComment, setNewRevComment] = useState('');
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [importMessage, setImportMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    updateSettings(formData);
+    const parsedReels = reelUrlsText
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const nextSettings = {
+      ...formData,
+      instagramReelUrls: parsedReels,
+    };
+    setFormData(nextSettings);
+    updateSettings(nextSettings);
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 3000);
+  };
+
+  const handleAddGoogleReview = () => {
+    if (!newRevName.trim() || !newRevComment.trim()) return;
+    const entry: GoogleReviewEntry = {
+      id: `grev-${Date.now()}`,
+      name: newRevName.trim(),
+      date: newRevDate.trim() || 'Reseña en Google',
+      rating: newRevRating,
+      comment: newRevComment.trim(),
+    };
+    const updatedReviews = [entry, ...(formData.googleReviews || [])];
+    const nextSettings = { ...formData, googleReviews: updatedReviews };
+    setFormData(nextSettings);
+    updateSettings(nextSettings);
+    setNewRevName('');
+    setNewRevDate('');
+    setNewRevRating(5);
+    setNewRevComment('');
+    setSavedSuccess(true);
+    setTimeout(() => setSavedSuccess(false), 2500);
+  };
+
+  const handleRemoveGoogleReview = (id: string) => {
+    const updatedReviews = (formData.googleReviews || []).filter((r) => r.id !== id);
+    const nextSettings = { ...formData, googleReviews: updatedReviews };
+    setFormData(nextSettings);
+    updateSettings(nextSettings);
   };
 
   const handleExportBackup = () => {
@@ -386,6 +433,146 @@ export const AdminSettings: React.FC = () => {
               />
               <span className="field-hint">Nombre que verá el cliente al transferir</span>
             </div>
+          </div>
+        </div>
+
+        {/* Real Instagram Reels & Google Reviews */}
+        <div className="card settings-card">
+          <div className="card-title-icon">
+            <Instagram size={20} className="text-accent" />
+            <h2>Videos Reales de Instagram (Reels) &amp; Reseñas de Google</h2>
+          </div>
+
+          <div className="form-group">
+            <label className="form-label">Links de Reels / Videos reales de Instagram (uno por línea)</label>
+            <textarea
+              className="form-input"
+              rows={4}
+              placeholder={'https://www.instagram.com/reel/CODIGO_1/\nhttps://www.instagram.com/reel/CODIGO_2/\nhttps://www.instagram.com/reel/CODIGO_3/\nhttps://www.instagram.com/reel/CODIGO_4/'}
+              value={reelUrlsText}
+              onChange={(e) => setReelUrlsText(e.target.value)}
+              style={{ minHeight: '96px', fontFamily: 'monospace', fontSize: '0.82rem' }}
+            />
+            <span className="field-hint">
+              Al pegar links reales de Reels o publicaciones de <strong>@suplementos_topp</strong>, se incrustan los videos reales directo en la portada. Si queda vacío, se muestra el perfil oficial embebido en vivo.
+            </span>
+          </div>
+
+          <div className="form-row-2">
+            <div className="form-group">
+              <label className="form-label">Enlace Oficial de Reseñas en Google</label>
+              <input
+                type="text"
+                className="form-input"
+                value={formData.googleReviewsUrl || 'https://share.google/PDpjMxsu4OHKJft0u'}
+                onChange={(e) => setFormData({ ...formData, googleReviewsUrl: e.target.value })}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Puntuación Promedio en Google</label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Ej: 5.0 o 4.9"
+                value={formData.googleRating || '5.0'}
+                onChange={(e) => setFormData({ ...formData, googleRating: e.target.value })}
+              />
+            </div>
+          </div>
+
+          {/* Add Real Google Review Entry */}
+          <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: '1rem', marginTop: '0.5rem' }}>
+            <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '0.65rem' }}>
+              <Star size={15} fill="#FBBC05" color="#FBBC05" />
+              <span>Cargar Reseñas Originales de Google para el Carrusel ({(formData.googleReviews || []).length} cargadas)</span>
+            </label>
+
+            <div className="form-row-2" style={{ marginBottom: '0.65rem' }}>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="Nombre del cliente en Google (ej: Juan Pérez)"
+                value={newRevName}
+                onChange={(e) => setNewRevName(e.target.value)}
+              />
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                <input
+                  type="text"
+                  className="form-input"
+                  placeholder="Fecha (ej: Hace 2 semanas)"
+                  value={newRevDate}
+                  onChange={(e) => setNewRevDate(e.target.value)}
+                />
+                <select
+                  className="form-input"
+                  style={{ width: '110px', flexShrink: 0 }}
+                  value={newRevRating}
+                  onChange={(e) => setNewRevRating(Number(e.target.value))}
+                >
+                  <option value={5}>5 ★</option>
+                  <option value={4}>4 ★</option>
+                  <option value={3}>3 ★</option>
+                </select>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+              <textarea
+                className="form-input"
+                rows={2}
+                placeholder="Pegá aquí el texto exacto de la reseña real de Google..."
+                value={newRevComment}
+                onChange={(e) => setNewRevComment(e.target.value)}
+                style={{ flex: 1, minWidth: '240px' }}
+              />
+              <button
+                type="button"
+                onClick={handleAddGoogleReview}
+                className="btn-secondary-action"
+                style={{ height: '42px', background: '#16A34A', color: '#FFFFFF', borderColor: '#16A34A' }}
+              >
+                <Plus size={16} />
+                <span>Agregar Reseña</span>
+              </button>
+            </div>
+
+            {(formData.googleReviews || []).length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '0.85rem' }}>
+                {(formData.googleReviews || []).map((rev) => (
+                  <div
+                    key={rev.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '0.75rem',
+                      padding: '0.65rem 0.85rem',
+                      background: '#F8FAFC',
+                      border: '1px solid #E2E8F0',
+                      borderRadius: '8px',
+                      fontSize: '0.82rem',
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <strong style={{ color: '#0F172A' }}>{rev.name}</strong>{' '}
+                      <span style={{ color: '#D97706' }}>{'★'.repeat(rev.rating)}</span>{' '}
+                      <span style={{ color: '#64748B' }}>({rev.date})</span>
+                      <p style={{ margin: '0.2rem 0 0', color: '#334155' }}>"{rev.comment}"</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveGoogleReview(rev.id)}
+                      className="btn-secondary-action btn-danger-action"
+                      style={{ padding: '0.35rem 0.55rem', flexShrink: 0 }}
+                      title="Eliminar reseña"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 

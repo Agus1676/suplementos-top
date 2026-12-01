@@ -35,14 +35,14 @@ export const Footer: React.FC = () => {
 
             <div className="footer-social-row">
               <a
-                href={settings.instagram || 'https://www.instagram.com/suplementos_topp'}
+                href={settings.instagram || 'https://www.instagram.com/suplementos_topp?jplx=MXI4bXl5aGUweWtucw%3D%3D&utm_source=qr'}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer-social-link"
                 aria-label="Instagram de Suplementos Top"
               >
                 <Instagram size={17} />
-                <span>@suplementos_topp</span>
+                <span>{settings.instagramHandle || '@suplementos_topp'}</span>
               </a>
               <a
                 href="https://wa.me/5491165652990"

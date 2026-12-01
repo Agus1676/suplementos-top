@@ -143,12 +143,25 @@ export interface ShippingRatesSettings {
   interiorInCents: number;
 }
 
+export interface GoogleReviewEntry {
+  id: string;
+  name: string;
+  date: string;
+  rating: number;
+  comment: string;
+}
+
 export interface StoreSettings {
   storeName: string;
   legalName: string;
   supportPhone: string;
   supportEmail: string;
   instagram: string;
+  instagramHandle?: string;
+  instagramReelUrls?: string[];
+  googleReviewsUrl?: string;
+  googleRating?: string;
+  googleReviews?: GoogleReviewEntry[];
   hoursDescription: string;
   pickupAddress: string;
   dispatchAddress: string;

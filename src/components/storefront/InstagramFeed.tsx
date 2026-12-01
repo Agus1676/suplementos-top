@@ -1,171 +1,170 @@
 import React from 'react';
-import { Instagram, ExternalLink, Play, Eye, Flame, Users } from 'lucide-react';
-import { HorizontalScroller } from '../ui/HorizontalScroller';
+import { Instagram, ExternalLink, MapPin, ShieldCheck, MessageCircle, Play } from 'lucide-react';
+import { useStore } from '../../context/StoreContext';
 
-interface ReelItem {
-  id: string;
-  title: string;
-  tag: string;
-  views: string;
-  imageUrl: string;
-  instagramUrl: string;
+const OFFICIAL_IG_URL =
+  'https://www.instagram.com/suplementos_topp?jplx=MXI4bXl5aGUweWtucw%3D%3D&utm_source=qr';
+
+/**
+ * Extracts the Instagram shortcode from any Reel or Post URL and builds
+ * the official Instagram embed URL so real videos play directly on the site.
+ */
+function buildInstagramEmbedUrl(rawUrl: string): string | null {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  const match = trimmed.match(/instagram\.com\/(?:[^/]+\/)?(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/i);
+  if (!match) return null;
+  const type = match[1].toLowerCase() === 'p' ? 'p' : 'reel';
+  const code = match[2];
+  return `https://www.instagram.com/${type}/${code}/embed/`;
 }
 
-const REELS_DATA: ReelItem[] = [
-  {
-    id: 'reel-1',
-    title: 'Retiros en el día en Gimnasio Top Shape • Sede Recoleta',
-    tag: 'LOCAL OFICIAL',
-    views: '42.8K',
-    imageUrl: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=700&q=80',
-    instagramUrl: 'https://www.instagram.com/suplementos_topp',
-  },
-  {
-    id: 'reel-2',
-    title: 'Nuevo ingreso de Creatinas & Proteínas Star Nutrition',
-    tag: 'UNBOXING STOCK',
-    views: '68.4K',
-    imageUrl: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=700&q=80',
-    instagramUrl: 'https://www.instagram.com/suplementos_topp',
-  },
-  {
-    id: 'reel-3',
-    title: 'Primera competencia de fuerza & atletas en CABA',
-    tag: 'COMUNIDAD',
-    views: '95.2K',
-    imageUrl: 'https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?auto=format&fit=crop&w=700&q=80',
-    instagramUrl: 'https://www.instagram.com/suplementos_topp',
-  },
-  {
-    id: 'reel-4',
-    title: 'Despachando más de 100 pedidos diarios a todo el país',
-    tag: 'LOGÍSTICA EXPRESS',
-    views: '54.1K',
-    imageUrl: 'https://images.unsplash.com/photo-1574680096145-d05b474e2155?auto=format&fit=crop&w=700&q=80',
-    instagramUrl: 'https://www.instagram.com/suplementos_topp',
-  },
-];
+function extractInstagramUsername(url: string, fallbackHandle?: string): string {
+  const match = url.match(/instagram\.com\/([A-Za-z0-9._]+)/i);
+  if (match && !['reel', 'reels', 'p', 'tv', 'explore'].includes(match[1].toLowerCase())) {
+    return match[1];
+  }
+  return (fallbackHandle || 'suplementos_topp').replace(/^@/, '');
+}
 
 export const InstagramFeed: React.FC = () => {
+  const { settings } = useStore();
+  const profileUrl = settings.instagram || OFFICIAL_IG_URL;
+  const username = extractInstagramUsername(profileUrl, settings.instagramHandle);
+  const handle = `@${username}`;
+
+  const reelEmbeds = (settings.instagramReelUrls || [])
+    .map((url) => ({
+      originalUrl: url.trim(),
+      embedUrl: buildInstagramEmbedUrl(url),
+    }))
+    .filter((item): item is { originalUrl: string; embedUrl: string } => Boolean(item.embedUrl));
+
+  const profileEmbedUrl = `https://www.instagram.com/${username}/embed/`;
+
   return (
-    <section className="ig-feed-section" aria-label="Nuestras publicaciones en Instagram">
+    <section className="ig-feed-section" aria-label="Instagram oficial de Suplementos Top">
       <div className="container">
-        {/* Section Header with Instagram link */}
+        {/* Section Header */}
         <div className="ig-header-row">
           <div className="ig-header-copy">
-            <h2 className="ig-title">Nuestras últimas publicaciones en Instagram</h2>
-            <p className="ig-subtitle">Novedades, asesoramiento y detrás de escena de la empresa.</p>
+            <span className="ig-eyebrow">INSTAGRAM OFICIAL · {handle}</span>
+            <h2 className="ig-title">Nuestros videos y novedades en Instagram</h2>
+            <p className="ig-subtitle">
+              Ingresos de stock, asesoramiento real desde Recoleta y envíos diarios a todo el país.
+            </p>
           </div>
           <a
-            href="https://www.instagram.com/suplementos_topp"
+            href={profileUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="ig-follow-btn"
           >
             <Instagram size={17} />
-            <span>Seguinos</span>
+            <span>Seguinos {handle}</span>
             <ExternalLink size={14} />
           </a>
         </div>
 
-        {/* Athletic Community Stats Strip (Estilo ProteViking) */}
-        <div className="ig-stats-banner">
-          <div className="ig-stats-grid">
-            <div className="ig-stat-col">
-              <div className="ig-stat-icon">
-                <Users size={20} />
-              </div>
-              <div className="ig-stat-info">
-                <span className="ig-stat-num">+110 mil</span>
-                <span className="ig-stat-label">seguidores en redes</span>
-              </div>
-            </div>
-
-            <div className="ig-stat-divider" />
-
-            <div className="ig-stat-col">
-              <div className="ig-stat-icon">
-                <Eye size={20} />
-              </div>
-              <div className="ig-stat-info">
-                <span className="ig-stat-num">+15 M</span>
-                <span className="ig-stat-label">vistas por mes</span>
-              </div>
-            </div>
-
-            <div className="ig-stat-divider" />
-
-            <div className="ig-stat-col">
-              <div className="ig-stat-icon">
-                <Flame size={20} />
-              </div>
-              <div className="ig-stat-info">
-                <span className="ig-stat-num">Virales</span>
-                <span className="ig-stat-label">en Instagram</span>
-              </div>
+        {/* Authentic Brand Info Bar (no inflated fake numbers) */}
+        <div className="ig-trust-strip">
+          <div className="ig-trust-item">
+            <Instagram size={18} className="ig-trust-icon" />
+            <div>
+              <strong>{handle}</strong>
+              <span>Cuenta oficial verificada del local</span>
             </div>
           </div>
-
-          <div className="ig-stats-bottom-bar">
-            <span>✦ Nos mostramos todos los días · Sumate a la comunidad oficial de Suplementos Top</span>
+          <div className="ig-trust-divider" />
+          <div className="ig-trust-item">
+            <MapPin size={18} className="ig-trust-icon" />
+            <div>
+              <strong>Recoleta, CABA</strong>
+              <span>Gimnasio Top Shape · Uriburu 1163</span>
+            </div>
+          </div>
+          <div className="ig-trust-divider" />
+          <div className="ig-trust-item">
+            <ShieldCheck size={18} className="ig-trust-icon" />
+            <div>
+              <strong>100% Originales</strong>
+              <span>Stock real con precinto de fábrica</span>
+            </div>
           </div>
         </div>
 
-        {/* Reels Showcase Scroller */}
-        <div className="ig-reels-wrap">
-          <HorizontalScroller
-            ariaLabel="Reels de Instagram"
-            perView={{ mobile: 1.5, tablet: 3, desktop: 4 }}
-            gapRem={1}
-            mobilePeek={0.2}
-          >
-            {REELS_DATA.map((reel) => (
-              <a
-                key={reel.id}
-                href={reel.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ig-reel-card"
-                aria-label={`Ver reel: ${reel.title}`}
-              >
-                <div className="ig-reel-media">
-                  <img
-                    src={reel.imageUrl}
-                    alt={reel.title}
-                    className="ig-reel-img"
+        {/* Real Instagram Reels Grid (if specific reel URLs are configured) */}
+        {reelEmbeds.length > 0 ? (
+          <div className="ig-real-reels-grid">
+            {reelEmbeds.map((reel, idx) => (
+              <div key={`${reel.embedUrl}-${idx}`} className="ig-embed-card">
+                <div className="ig-embed-frame-wrap">
+                  <iframe
+                    src={reel.embedUrl}
+                    title={`Video real de ${handle} #${idx + 1}`}
+                    className="ig-embed-iframe"
                     loading="lazy"
+                    allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                    allowFullScreen
                   />
-                  <div className="ig-reel-overlay" />
-                  
-                  {/* Top Tag & Views */}
-                  <div className="ig-reel-top">
-                    <span className="ig-reel-tag">{reel.tag}</span>
-                    <span className="ig-reel-views">
-                      <Eye size={12} /> {reel.views}
-                    </span>
-                  </div>
-
-                  {/* Play Icon Center Button */}
-                  <div className="ig-reel-play-btn" aria-hidden="true">
-                    <Play size={20} fill="currentColor" />
-                  </div>
-
-                  {/* Bottom Content & CTA */}
-                  <div className="ig-reel-bottom">
-                    <h3 className="ig-reel-title">{reel.title}</h3>
-                    <div className="ig-reel-cta">
-                      <span className="ig-reel-cta-btn">
-                        <Play size={13} fill="currentColor" />
-                        <span>Ver reel en Instagram</span>
-                        <ExternalLink size={12} />
-                      </span>
-                    </div>
-                  </div>
                 </div>
-              </a>
+                <a
+                  href={reel.originalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ig-embed-footer-link"
+                >
+                  <Play size={13} fill="currentColor" />
+                  <span>Abrir Reel en Instagram</span>
+                  <ExternalLink size={12} />
+                </a>
+              </div>
             ))}
-          </HorizontalScroller>
-        </div>
+          </div>
+        ) : (
+          /* Official Live Profile Embed directly from Instagram (@suplementos_topp) */
+          <div className="ig-profile-embed-card">
+            <div className="ig-profile-embed-frame-wrap">
+              <iframe
+                src={profileEmbedUrl}
+                title={`Perfil oficial de Instagram ${handle}`}
+                className="ig-profile-embed-iframe"
+                loading="lazy"
+                scrolling="no"
+                allowTransparency
+              />
+            </div>
+            <div className="ig-profile-embed-bar">
+              <div className="ig-profile-embed-info">
+                <Instagram size={18} className="ig-bar-icon" />
+                <span>
+                  Mirá todos los Reels, ingresos y promociones en vivo desde <strong>{handle}</strong>
+                </span>
+              </div>
+              <div className="ig-profile-embed-actions">
+                <a
+                  href={profileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ig-btn-primary"
+                >
+                  <Instagram size={15} />
+                  <span>Ver Reels en Instagram</span>
+                  <ExternalLink size={13} />
+                </a>
+                <a
+                  href={`https://wa.me/${(settings.supportPhone || '5491165652990').replace(/[^0-9]/g, '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ig-btn-secondary"
+                >
+                  <MessageCircle size={15} />
+                  <span>Consultar por WhatsApp</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <style>{`
@@ -180,17 +179,27 @@ export const InstagramFeed: React.FC = () => {
           align-items: flex-end;
           justify-content: space-between;
           gap: 1.25rem;
-          margin-bottom: 1.5rem;
+          margin-bottom: 1.4rem;
           flex-wrap: wrap;
         }
 
         .ig-header-copy {
-          max-width: 600px;
+          max-width: 640px;
+        }
+
+        .ig-eyebrow {
+          display: inline-block;
+          font-size: 0.7rem;
+          font-weight: 800;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: #16A34A;
+          margin-bottom: 0.3rem;
         }
 
         .ig-title {
           font-family: var(--font-display);
-          font-size: clamp(1.25rem, 1.8vw, 1.75rem);
+          font-size: clamp(1.25rem, 1.8vw, 1.7rem);
           font-weight: 800;
           color: #0F172A;
           letter-spacing: -0.02em;
@@ -202,288 +211,268 @@ export const InstagramFeed: React.FC = () => {
           font-size: 0.9rem;
           color: #64748B;
           margin: 0;
-          line-height: 1.4;
+          line-height: 1.45;
         }
 
         .ig-follow-btn {
           display: inline-flex;
           align-items: center;
           gap: 0.45rem;
-          background: #FFFFFF;
-          color: #0F172A;
-          border: 1.5px solid #CBD5E1;
+          background: #0F172A;
+          color: #FFFFFF;
+          border: 1.5px solid #0F172A;
           border-radius: 999px;
-          padding: 0.55rem 1.15rem;
-          font-size: 0.85rem;
+          padding: 0.6rem 1.2rem;
+          font-size: 0.84rem;
           font-weight: 700;
           text-decoration: none;
-          box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-          transition: all 0.2s ease;
-          flex-shrink: 0;
+          box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+          transition: transform 0.18s ease, background 0.18s ease;
+          white-space: nowrap;
         }
 
         .ig-follow-btn:hover {
-          background: #F8FAFC;
-          border-color: #0F172A;
+          background: #16A34A;
+          border-color: #16A34A;
           transform: translateY(-1px);
         }
 
-        /* Athletic Stats Banner (Style ProteViking) */
-        .ig-stats-banner {
-          background: linear-gradient(135deg, #14532D 0%, #166534 60%, #15803D 100%);
+        /* Real Brand Info Strip */
+        .ig-trust-strip {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 0.9rem;
+          background: #F8FAFC;
+          border: 1px solid #E2E8F0;
           border-radius: 14px;
-          color: #FFFFFF;
-          overflow: hidden;
-          margin-bottom: 1.75rem;
-          box-shadow: 0 8px 24px -6px rgba(22, 101, 52, 0.35);
+          padding: 1rem 1.25rem;
+          margin-bottom: 1.5rem;
+          box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
         }
 
-        .ig-stats-grid {
-          display: flex;
-          align-items: center;
-          justify-content: space-around;
-          padding: 1.25rem 1rem;
-          gap: 0.5rem;
-        }
-
-        @media (max-width: 640px) {
-          .ig-stats-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            padding: 1rem 0.5rem;
-            text-align: center;
+        @media (min-width: 768px) {
+          .ig-trust-strip {
+            grid-template-columns: 1fr auto 1fr auto 1fr;
+            align-items: center;
           }
         }
 
-        .ig-stat-col {
+        .ig-trust-item {
           display: flex;
           align-items: center;
           gap: 0.75rem;
-          padding: 0 0.5rem;
         }
 
-        @media (max-width: 640px) {
-          .ig-stat-col {
-            flex-direction: column;
-            gap: 0.25rem;
-            padding: 0;
-          }
-          .ig-stat-icon {
-            display: none;
-          }
-        }
-
-        .ig-stat-icon {
-          width: 38px;
-          height: 38px;
-          border-radius: 50%;
-          background: rgba(255, 255, 255, 0.15);
-          display: flex;
-          align-items: center;
-          justify-content: center;
+        .ig-trust-icon {
+          color: #16A34A;
           flex-shrink: 0;
         }
 
-        .ig-stat-info {
-          display: flex;
-          flex-direction: column;
-        }
-
-        .ig-stat-num {
+        .ig-trust-item strong {
+          display: block;
           font-family: var(--font-display);
-          font-size: clamp(1.15rem, 2vw, 1.5rem);
-          font-weight: 900;
-          letter-spacing: -0.02em;
-          line-height: 1.1;
+          font-size: 0.88rem;
+          font-weight: 800;
+          color: #0F172A;
+          line-height: 1.2;
         }
 
-        .ig-stat-label {
-          font-size: 0.72rem;
-          color: rgba(255, 255, 255, 0.85);
-          font-weight: 500;
-          text-transform: lowercase;
+        .ig-trust-item span {
+          display: block;
+          font-size: 0.76rem;
+          color: #64748B;
         }
 
-        .ig-stat-divider {
-          width: 1px;
-          height: 36px;
-          background: rgba(255, 255, 255, 0.2);
+        .ig-trust-divider {
+          display: none;
         }
 
-        @media (max-width: 640px) {
-          .ig-stat-divider {
-            display: none;
+        @media (min-width: 768px) {
+          .ig-trust-divider {
+            display: block;
+            width: 1px;
+            height: 32px;
+            background: #E2E8F0;
           }
         }
 
-        .ig-stats-bottom-bar {
-          background: rgba(0, 0, 0, 0.2);
-          padding: 0.45rem 1rem;
-          text-align: center;
-          font-size: 0.75rem;
-          font-weight: 600;
-          letter-spacing: 0.02em;
-          color: #DCFCE7;
+        /* Real Embedded Reels Grid */
+        .ig-real-reels-grid {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 1.25rem;
         }
 
-        /* Reels Cards Carousel */
-        .ig-reels-wrap {
-          margin-top: 0.5rem;
+        @media (min-width: 640px) {
+          .ig-real-reels-grid {
+            grid-template-columns: repeat(2, 1fr);
+          }
         }
 
-        .ig-reel-card {
-          text-decoration: none;
-          color: inherit;
-          display: block;
-          border-radius: 14px;
+        @media (min-width: 1024px) {
+          .ig-real-reels-grid {
+            grid-template-columns: repeat(4, 1fr);
+          }
+        }
+
+        .ig-embed-card {
+          background: #FFFFFF;
+          border: 1px solid #E2E8F0;
+          border-radius: 16px;
           overflow: hidden;
-          background: #0F172A;
-          box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.18);
-          transition: transform 0.25s ease, box-shadow 0.25s ease;
+          box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+          display: flex;
+          flex-direction: column;
         }
 
-        .ig-reel-card:hover {
-          transform: translateY(-4px);
-          box-shadow: 0 14px 30px -8px rgba(15, 23, 42, 0.28);
-        }
-
-        .ig-reel-media {
+        .ig-embed-frame-wrap {
           position: relative;
-          aspect-ratio: 9 / 15;
           width: 100%;
-          overflow: hidden;
-          background: #0B0E14;
+          height: 460px;
+          background: #0F172A;
         }
 
-        .ig-reel-img {
+        .ig-embed-iframe {
           width: 100%;
           height: 100%;
-          object-fit: cover;
-          object-position: center;
-          transition: transform 0.4s ease;
+          border: 0;
+          display: block;
         }
 
-        .ig-reel-card:hover .ig-reel-img {
-          transform: scale(1.05);
+        .ig-embed-footer-link {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.45rem;
+          padding: 0.75rem 1rem;
+          background: #FFFFFF;
+          border-top: 1px solid #F1F5F9;
+          font-size: 0.8rem;
+          font-weight: 700;
+          color: #0F172A;
+          text-decoration: none;
+          transition: background 0.15s ease, color 0.15s ease;
         }
 
-        .ig-reel-overlay {
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(
-            180deg,
-            rgba(0, 0, 0, 0.45) 0%,
-            rgba(0, 0, 0, 0.1) 40%,
-            rgba(0, 0, 0, 0.85) 100%
-          );
+        .ig-embed-footer-link:hover {
+          background: #F0FDF4;
+          color: #15803D;
         }
 
-        .ig-reel-top {
-          position: absolute;
-          top: 0.85rem;
-          left: 0.85rem;
-          right: 0.85rem;
+        /* Official Profile Live Embed Card */
+        .ig-profile-embed-card {
+          background: #FFFFFF;
+          border: 1px solid #E2E8F0;
+          border-radius: 16px;
+          overflow: hidden;
+          box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        .ig-profile-embed-frame-wrap {
+          width: 100%;
+          background: #FAFAFA;
+          display: flex;
+          justify-content: center;
+          padding: 0.75rem;
+        }
+
+        .ig-profile-embed-iframe {
+          width: 100%;
+          max-width: 960px;
+          height: 490px;
+          border: 0;
+          border-radius: 12px;
+          background: #FFFFFF;
+        }
+
+        @media (max-width: 640px) {
+          .ig-profile-embed-iframe {
+            height: 430px;
+          }
+        }
+
+        .ig-profile-embed-bar {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          z-index: 2;
-        }
-
-        .ig-reel-tag {
-          font-size: 0.65rem;
-          font-weight: 800;
-          letter-spacing: 0.06em;
-          background: rgba(255, 255, 255, 0.25);
-          backdrop-filter: blur(6px);
-          color: #FFFFFF;
-          padding: 0.22rem 0.55rem;
-          border-radius: 4px;
-        }
-
-        .ig-reel-views {
-          display: flex;
-          align-items: center;
-          gap: 0.25rem;
-          font-size: 0.7rem;
-          font-weight: 700;
-          color: #FFFFFF;
-          background: rgba(0, 0, 0, 0.4);
-          backdrop-filter: blur(4px);
-          padding: 0.2rem 0.5rem;
-          border-radius: 999px;
-        }
-
-        .ig-reel-play-btn {
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          width: 44px;
-          height: 44px;
-          border-radius: 50%;
-          background: rgba(255, 255, 255, 0.9);
-          color: #0F172A;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding-left: 3px;
-          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-          transition: transform 0.2s ease, background 0.2s ease;
-          z-index: 2;
-        }
-
-        .ig-reel-card:hover .ig-reel-play-btn {
-          transform: translate(-50%, -50%) scale(1.12);
+          flex-wrap: wrap;
+          gap: 1rem;
+          padding: 1rem 1.25rem;
           background: #FFFFFF;
+          border-top: 1px solid #E2E8F0;
         }
 
-        .ig-reel-bottom {
-          position: absolute;
-          bottom: 0;
-          left: 0;
-          right: 0;
-          padding: 1rem 0.9rem;
-          z-index: 2;
-          display: flex;
-          flex-direction: column;
-          gap: 0.65rem;
-        }
-
-        .ig-reel-title {
-          font-family: var(--font-display);
-          font-size: 0.88rem;
-          font-weight: 700;
-          color: #FFFFFF;
-          line-height: 1.3;
-          margin: 0;
-          text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-        }
-
-        .ig-reel-cta {
+        .ig-profile-embed-info {
           display: flex;
           align-items: center;
+          gap: 0.6rem;
+          font-size: 0.85rem;
+          color: #334155;
         }
 
-        .ig-reel-cta-btn {
+        .ig-bar-icon {
+          color: #E1306C;
+          flex-shrink: 0;
+        }
+
+        .ig-profile-embed-actions {
+          display: flex;
+          align-items: center;
+          gap: 0.65rem;
+          flex-wrap: wrap;
+        }
+
+        .ig-btn-primary {
           display: inline-flex;
           align-items: center;
-          gap: 0.35rem;
-          background: rgba(255, 255, 255, 0.95);
-          color: #0F172A;
-          font-size: 0.72rem;
+          gap: 0.45rem;
+          background: #16A34A;
+          color: #FFFFFF;
+          padding: 0.55rem 1.05rem;
+          border-radius: 8px;
+          font-size: 0.82rem;
           font-weight: 700;
-          padding: 0.35rem 0.7rem;
-          border-radius: 999px;
-          backdrop-filter: blur(4px);
+          text-decoration: none;
           transition: background 0.15s ease;
         }
 
-        .ig-reel-card:hover .ig-reel-cta-btn {
-          background: #FFFFFF;
+        .ig-btn-primary:hover {
+          background: #15803D;
+        }
+
+        .ig-btn-secondary {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45rem;
+          background: #F8FAFC;
+          color: #0F172A;
+          border: 1px solid #CBD5E1;
+          padding: 0.55rem 1rem;
+          border-radius: 8px;
+          font-size: 0.82rem;
+          font-weight: 700;
+          text-decoration: none;
+          transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .ig-btn-secondary:hover {
+          background: #F1F5F9;
+          border-color: #94A3B8;
+        }
+
+        @media (max-width: 540px) {
+          .ig-follow-btn {
+            width: 100%;
+            justify-content: center;
+          }
+          .ig-profile-embed-actions {
+            width: 100%;
+          }
+          .ig-btn-primary,
+          .ig-btn-secondary {
+            flex: 1;
+            justify-content: center;
+          }
         }
       `}</style>
     </section>
