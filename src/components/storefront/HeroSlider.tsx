@@ -489,19 +489,19 @@ export const HeroSlider: React.FC = () => {
           }
         }
 
-        /* Real Transparent PNG Product Cluster (Floating directly over hero, zero boxes) */
+        /* Real Transparent PNG Product Cluster (Desktop right side only — keeps mobile hero clean & uncrowded) */
         .pv-hero-products {
           position: relative;
-          display: flex;
+          display: none;
           align-items: flex-end;
           justify-content: center;
           width: 100%;
-          min-height: 220px;
+          min-height: 310px;
           padding-top: 0.5rem;
         }
         @media (min-width: 900px) {
           .pv-hero-products {
-            min-height: 310px;
+            display: flex;
           }
         }
         .pv-hero-stage-glow {
