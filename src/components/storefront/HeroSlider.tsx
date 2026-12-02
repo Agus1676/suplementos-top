@@ -2,6 +2,11 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 
+interface SlideProduct {
+  name: string;
+  imageUrl: string;
+}
+
 interface Slide {
   id: number;
   bgImage: string;
@@ -12,8 +17,7 @@ interface Slide {
   highlight2: string;
   ctaText: string;
   ctaLink: string;
-  showcaseImage: string;
-  showcaseAlt: string;
+  products: [SlideProduct, SlideProduct, SlideProduct]; // [left, center, right]
 }
 
 const SLIDES: Slide[] = [
@@ -28,8 +32,20 @@ const SLIDES: Slide[] = [
     highlight2: '💳 6 Cuotas Sin Interés',
     ctaText: 'Ver Productos',
     ctaLink: '/catalogo',
-    showcaseImage: '/hero/slide-1.jpg',
-    showcaseAlt: 'Suplementos originales: Whey Protein y Creatina Monohydrate',
+    products: [
+      {
+        name: 'Star Nutrition Platinum Whey Protein 2 Lb',
+        imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PWP-2Lb-Cookies.png?v=1718218508',
+      },
+      {
+        name: 'Star Nutrition Whey Protein Doypack 2 Lb',
+        imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/WheyProteinMSF.png?v=1790251671',
+      },
+      {
+        name: 'Star Nutrition Creatina Monohidrato 300g',
+        imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/CreatineM-300g.png?v=1718218487',
+      },
+    ],
   },
   {
     id: 2,
@@ -42,8 +58,20 @@ const SLIDES: Slide[] = [
     highlight2: '🚚 Envíos Express en el Día',
     ctaText: 'Ver Proteínas y Combos',
     ctaLink: '/catalogo?categoria=proteinas',
-    showcaseImage: '/hero/slide-2.jpg',
-    showcaseAlt: 'Proteínas Whey Gold Series, Classic Blend e Isolate 3 kg',
+    products: [
+      {
+        name: 'Star Nutrition Whey Doypack 908g',
+        imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/WheyProteinMSF.png?v=1790251671',
+      },
+      {
+        name: 'Star Nutrition Platinum Whey 2 Lb',
+        imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PWP-2Lb-Cookies.png?v=1718218508',
+      },
+      {
+        name: 'Star Nutrition Whey 3 Kg Zipper',
+        imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PWP-3Kg-Strawberry.png?v=1718218523',
+      },
+    ],
   },
   {
     id: 3,
@@ -56,8 +84,20 @@ const SLIDES: Slide[] = [
     highlight2: '💬 WhatsApp 11 6565-2990',
     ctaText: 'Ubicación y Horarios',
     ctaLink: '/contacto',
-    showcaseImage: '/hero/slide-3.jpg',
-    showcaseAlt: 'Pre-Workout, Whey Isolate y Magnesio para retiro inmediato en Recoleta',
+    products: [
+      {
+        name: 'Star Nutrition Pump 3D Ripped 315g',
+        imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/Pump3dRipped-limon_774288db-7162-4473-af65-559d5c981411.png?v=1719843592',
+      },
+      {
+        name: 'Star Nutrition Pump V8 285g',
+        imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PumpV8-ACAI_0a4d191e-85bc-450f-9bed-63e0f4a9cb6a.png?v=1719843200',
+      },
+      {
+        name: 'Star Nutrition Citrato de Magnesio 500g',
+        imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/CdeMagnesio500GSS_SF.png?v=1786034219',
+      },
+    ],
   },
 ];
 
@@ -154,13 +194,26 @@ export const HeroSlider: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Unified Studio Product Composite Showcase */}
+                {/* Real Official Transparent PNG Product Cluster (No boxes, no AI) */}
                 <div className="pv-hero-products">
-                  <div className="pv-hero-studio-frame">
+                  <div className="pv-hero-stage-glow" aria-hidden="true" />
+                  <div className="pv-hero-png-cluster">
                     <img
-                      src={slide.showcaseImage}
-                      alt={slide.showcaseAlt}
-                      className="pv-hero-studio-img"
+                      src={slide.products[0].imageUrl}
+                      alt={slide.products[0].name}
+                      className="pv-hero-png pv-hero-png--left"
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                    />
+                    <img
+                      src={slide.products[1].imageUrl}
+                      alt={slide.products[1].name}
+                      className="pv-hero-png pv-hero-png--center"
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                    />
+                    <img
+                      src={slide.products[2].imageUrl}
+                      alt={slide.products[2].name}
+                      className="pv-hero-png pv-hero-png--right"
                       loading={index === 0 ? 'eager' : 'lazy'}
                     />
                   </div>
@@ -436,41 +489,105 @@ export const HeroSlider: React.FC = () => {
           }
         }
 
-        /* Unified Studio Product Composite Showcase */
+        /* Real Transparent PNG Product Cluster (Floating directly over hero, zero boxes) */
         .pv-hero-products {
+          position: relative;
           display: flex;
-          align-items: center;
+          align-items: flex-end;
           justify-content: center;
           width: 100%;
-        }
-        .pv-hero-studio-frame {
-          position: relative;
-          width: 100%;
-          max-width: 310px;
-          aspect-ratio: 4 / 3;
-          border-radius: 20px;
-          overflow: hidden;
-          border: 1px solid rgba(255, 255, 255, 0.14);
-          box-shadow:
-            0 22px 50px -12px rgba(0, 0, 0, 0.72),
-            0 0 38px rgba(34, 197, 94, 0.14);
-          background: #0B0E14;
-          transition: transform 0.35s ease, border-color 0.35s ease;
+          min-height: 220px;
+          padding-top: 0.5rem;
         }
         @media (min-width: 900px) {
-          .pv-hero-studio-frame {
-            max-width: 470px;
+          .pv-hero-products {
+            min-height: 310px;
           }
         }
-        .pv-hero-studio-frame:hover {
-          transform: translateY(-4px) scale(1.015);
-          border-color: rgba(34, 197, 94, 0.42);
+        .pv-hero-stage-glow {
+          position: absolute;
+          bottom: 4px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 82%;
+          height: 62%;
+          background: radial-gradient(
+            ellipse at center,
+            rgba(34, 197, 94, 0.28) 0%,
+            rgba(34, 197, 94, 0.08) 45%,
+            rgba(0, 0, 0, 0) 75%
+          );
+          filter: blur(18px);
+          pointer-events: none;
+          z-index: 1;
         }
-        .pv-hero-studio-img {
+        .pv-hero-png-cluster {
+          position: relative;
+          z-index: 2;
           width: 100%;
-          height: 100%;
-          object-fit: cover;
-          display: block;
+          max-width: 340px;
+          height: 220px;
+          display: flex;
+          align-items: flex-end;
+          justify-content: center;
+        }
+        @media (min-width: 900px) {
+          .pv-hero-png-cluster {
+            max-width: 470px;
+            height: 300px;
+          }
+        }
+        .pv-hero-png {
+          object-fit: contain;
+          user-select: none;
+          filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.72));
+          transition: transform 0.3s ease;
+        }
+        .pv-hero-png--center {
+          position: relative;
+          z-index: 3;
+          height: 215px;
+          max-width: 58%;
+        }
+        .pv-hero-png--left {
+          position: absolute;
+          left: 0;
+          bottom: 6px;
+          z-index: 2;
+          height: 175px;
+          max-width: 48%;
+          transform: rotate(-4deg);
+        }
+        .pv-hero-png--right {
+          position: absolute;
+          right: 0;
+          bottom: 6px;
+          z-index: 2;
+          height: 170px;
+          max-width: 48%;
+          transform: rotate(4deg);
+        }
+        @media (min-width: 900px) {
+          .pv-hero-png--center {
+            height: 295px;
+          }
+          .pv-hero-png--left {
+            height: 235px;
+            left: 2%;
+          }
+          .pv-hero-png--right {
+            height: 230px;
+            right: 2%;
+          }
+        }
+        .pv-hero-png-cluster:hover .pv-hero-png--center {
+          transform: translateY(-4px) scale(1.03);
+        }
+        .pv-hero-png-cluster:hover .pv-hero-png--left {
+          transform: rotate(-6deg) translateY(-2px);
+        }
+        .pv-hero-png-cluster:hover .pv-hero-png--right {
+          transform: rotate(6deg) translateY(-2px);
         }
 
         /* Arrows */

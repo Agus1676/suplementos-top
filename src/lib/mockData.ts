@@ -86,7 +86,7 @@ export const CATEGORIES: Category[] = [
     name: 'Proteínas',
     slug: 'proteinas',
     description: 'Whey Protein concentradas, aisladas, ganadoras de peso y packs ahorro de 3 kg.',
-    imageUrl: '/categories/proteinas.jpg',
+    imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/WheyProteinMSF.png?v=1790251671',
     sortOrder: 1,
   },
   {
@@ -94,7 +94,7 @@ export const CATEGORIES: Category[] = [
     name: 'Creatinas',
     slug: 'creatinas',
     description: 'Creatina monohidratada micronizada en pote, doypack, masticables y gomitas.',
-    imageUrl: '/categories/creatinas.jpg',
+    imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/Creatine_300.png?v=1719589258',
     sortOrder: 2,
   },
   {
@@ -102,7 +102,7 @@ export const CATEGORIES: Category[] = [
     name: 'Pre-Entrenos',
     slug: 'pre-entrenos',
     description: 'Fórmulas para energía explosiva, congestión muscular, enfoque y termogénicos.',
-    imageUrl: '/categories/pre-entrenos.jpg',
+    imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PumpV8-ACAI_0a4d191e-85bc-450f-9bed-63e0f4a9cb6a.png?v=1719843200',
     sortOrder: 3,
   },
   {
@@ -110,7 +110,7 @@ export const CATEGORIES: Category[] = [
     name: 'Aminoácidos & BCAA',
     slug: 'aminoacidos',
     description: 'BCAA, EAA esenciales, L-Glutamina, L-Arginina, HMB y electrolitos de hidratación.',
-    imageUrl: '/categories/aminoacidos.jpg',
+    imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/EEAS-Aminos.png?v=1718218508',
     sortOrder: 4,
   },
   {
@@ -118,7 +118,7 @@ export const CATEGORIES: Category[] = [
     name: 'Salud & Vitaminas',
     slug: 'salud-vitaminas',
     description: 'Colágeno hidrolizado, Citrato de Magnesio, Omega 3, Resveratrol, Vitamina C, NAD+ y más.',
-    imageUrl: '/categories/vitaminas.jpg',
+    imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/collagensport.png?v=1738085374',
     sortOrder: 5,
   },
   {
@@ -126,7 +126,7 @@ export const CATEGORIES: Category[] = [
     name: 'Combos & Ofertas',
     slug: 'combos',
     description: 'Packs armados para volumen y definición con descuento especial en Suplementos Top.',
-    imageUrl: '/categories/combos.jpg',
+    imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/Crea_Whey_choco.png?v=1784658967',
     sortOrder: 6,
   },
   {
@@ -134,7 +134,7 @@ export const CATEGORIES: Category[] = [
     name: 'Accesorios & Shakers',
     slug: 'accesorios',
     description: 'Shakers, guantes, muñequeras, llavero porta proteína y scoops medidores.',
-    imageUrl: '/categories/combos.jpg',
+    imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/CreatineM-150g.png?v=1718218466',
     sortOrder: 7,
   },
 ];
@@ -179,7 +179,7 @@ const IMG = {
   vitK2D3: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/VitaminasK2D3SF.png?v=1754911281',
   comboWheyCrea: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/Crea_Whey_choco.png?v=1784658967',
   justPlant: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/JustPlantProteinNEWSF.png?v=1755712573',
-  comboStage: '/categories/combos.jpg',
+  comboStage: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/Crea_Whey_choco.png?v=1784658967',
 };
 
 export const PRODUCTS: Product[] = [

@@ -20,7 +20,7 @@ interface CategoryTile {
   subtitle: string;
   slug: string;
   headerTitle: string;
-  imageUrl: string;
+  packshots: [string, string, string]; // [left, center, right] — all TRUE RGBA transparent PNGs
 }
 
 const CATEGORY_TILES: CategoryTile[] = [
@@ -29,42 +29,66 @@ const CATEGORY_TILES: CategoryTile[] = [
     subtitle: 'Masa Muscular',
     slug: 'proteinas',
     headerTitle: 'PROTEÍNAS',
-    imageUrl: '/categories/proteinas.jpg',
+    packshots: [
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PWP-2Lb-Cookies.png?v=1718218508',
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/WheyProteinMSF.png?v=1790251671',
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PWP-3Kg-Strawberry.png?v=1718218523',
+    ],
   },
   {
     title: 'Creatinas Puras',
     subtitle: 'Fuerza & Potencia',
     slug: 'creatinas',
     headerTitle: 'CREATINAS',
-    imageUrl: '/categories/creatinas.jpg',
+    packshots: [
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/CreatineM-300g.png?v=1718218487',
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/Creatine_300.png?v=1719589258',
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/CreatineMonohydrate500g_SF.png?v=1779889964',
+    ],
   },
   {
     title: 'Pre-Entreno',
     subtitle: 'Energía Explosiva',
     slug: 'pre-entrenos',
     headerTitle: 'PRE-ENTRENO',
-    imageUrl: '/categories/pre-entrenos.jpg',
+    packshots: [
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/Pump3dRipped-limon_774288db-7162-4473-af65-559d5c981411.png?v=1719843592',
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PumpV8-ACAI_0a4d191e-85bc-450f-9bed-63e0f4a9cb6a.png?v=1719843200',
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/TNTDynamite-acai.png?v=1718218518',
+    ],
   },
   {
     title: 'Combos Ahorro',
     subtitle: 'Proteína + Creatina',
     slug: 'combos',
     headerTitle: 'COMBOS',
-    imageUrl: '/categories/combos.jpg',
+    packshots: [
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PWP-2Lb-Cookies.png?v=1718218508',
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/Crea_Whey_choco.png?v=1784658967',
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/CreatineM-300g.png?v=1718218487',
+    ],
   },
   {
     title: 'Aminoácidos',
     subtitle: 'Recuperación Rápida',
     slug: 'aminoacidos',
     headerTitle: 'AMINOÁCIDOS',
-    imageUrl: '/categories/aminoacidos.jpg',
+    packshots: [
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/BCAA2000.png?v=1718218471',
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/EEAS-Aminos.png?v=1718218508',
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/L-glutamine-300g.png?v=1718218487',
+    ],
   },
   {
     title: 'Salud & Vitaminas',
     subtitle: 'Colágeno & Magnesio',
     slug: 'salud-vitaminas',
-    headerTitle: 'VITAMINAS',
-    imageUrl: '/categories/vitaminas.jpg',
+    headerTitle: 'COLÁGENO Y SALUD',
+    packshots: [
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/collagenplus.png?v=1738086248',
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/collagensport.png?v=1738085374',
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/CdeMagnesio500GSS_SF.png?v=1786034219',
+    ],
   },
 ];
 
@@ -193,14 +217,29 @@ export const HomePage: React.FC = () => {
                 className="cat-card-viking"
                 aria-label={`${cat.title} — ${cat.subtitle}`}
               >
-                <img
-                  src={cat.imageUrl}
-                  alt={cat.title}
-                  className="cat-card-full-img"
-                  loading="lazy"
-                />
+                <div className="cat-card-rings" aria-hidden="true" />
                 <div className="cat-card-overlay-top">
                   <span className="cat-card-header-title">{cat.headerTitle}</span>
+                </div>
+                <div className="cat-png-stage">
+                  <img
+                    src={cat.packshots[0]}
+                    alt=""
+                    className="cat-png-item cat-png-item--left"
+                    loading="lazy"
+                  />
+                  <img
+                    src={cat.packshots[1]}
+                    alt={cat.title}
+                    className="cat-png-item cat-png-item--center"
+                    loading="lazy"
+                  />
+                  <img
+                    src={cat.packshots[2]}
+                    alt=""
+                    className="cat-png-item cat-png-item--right"
+                    loading="lazy"
+                  />
                 </div>
               </Link>
             ))}
@@ -433,55 +472,108 @@ export const HomePage: React.FC = () => {
           gap: 0;
         }
 
-        /* 3. Categorías principales (Imagen única de estudio estilo ProteViking) */
+        /* 3. Categorías principales (Fondo verde estudio + PNG reales oficiales sin fondo) */
         .categories-section {
           padding: 2rem 0 1.5rem;
           background: var(--color-bg-main);
         }
         .cat-card-viking {
           position: relative;
-          display: block;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
           aspect-ratio: 1 / 1;
-          border-radius: 18px;
+          border-radius: 20px;
           overflow: hidden;
           text-decoration: none;
-          background: #2D6A1E;
-          box-shadow: 0 6px 18px rgba(15, 23, 42, 0.09);
+          background: radial-gradient(
+            circle at 52% 64%,
+            #76C832 0%,
+            #57A622 48%,
+            #3A7815 100%
+          );
+          box-shadow: 0 8px 22px rgba(20, 60, 12, 0.16);
           transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
         .cat-card-viking:hover {
           transform: translateY(-4px);
-          box-shadow: 0 14px 30px -6px rgba(15, 23, 42, 0.2);
+          box-shadow: 0 16px 32px -6px rgba(20, 60, 12, 0.26);
         }
-        .cat-card-full-img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          display: block;
-          transition: transform 0.35s ease;
-        }
-        .cat-card-viking:hover .cat-card-full-img {
-          transform: scale(1.045);
+        .cat-card-rings {
+          position: absolute;
+          inset: 0;
+          background:
+            radial-gradient(circle at 52% 68%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.16) 36%, transparent 36.5%),
+            radial-gradient(circle at 52% 68%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.09) 56%, transparent 56.5%);
+          pointer-events: none;
+          z-index: 1;
         }
         .cat-card-overlay-top {
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          padding: 0.95rem 1.05rem;
-          background: linear-gradient(180deg, rgba(16, 48, 12, 0.42) 0%, rgba(16, 48, 12, 0) 100%);
+          position: relative;
+          z-index: 4;
+          padding: 0.95rem 1.05rem 0;
           pointer-events: none;
         }
         .cat-card-header-title {
           font-family: var(--font-display);
-          font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+          font-size: clamp(0.92rem, 1.25vw, 1.12rem);
           font-weight: 900;
-          letter-spacing: 0.04em;
+          letter-spacing: 0.03em;
           text-transform: uppercase;
           color: #FFFFFF;
-          text-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+          text-shadow: 0 2px 6px rgba(15, 45, 8, 0.3);
           display: block;
           line-height: 1.1;
+        }
+        .cat-png-stage {
+          position: relative;
+          z-index: 2;
+          flex: 1;
+          width: 100%;
+          display: flex;
+          align-items: flex-end;
+          justify-content: center;
+          padding: 0 0.35rem 0.55rem;
+        }
+        .cat-png-item {
+          object-fit: contain;
+          user-select: none;
+          filter: drop-shadow(0 10px 14px rgba(12, 42, 6, 0.36));
+          transition: transform 0.28s ease;
+        }
+        .cat-png-item--center {
+          position: relative;
+          z-index: 3;
+          height: 88%;
+          max-height: 175px;
+          max-width: 62%;
+        }
+        .cat-png-item--left {
+          position: absolute;
+          left: 3%;
+          bottom: 0.65rem;
+          z-index: 2;
+          height: 72%;
+          max-height: 145px;
+          max-width: 48%;
+        }
+        .cat-png-item--right {
+          position: absolute;
+          right: 3%;
+          bottom: 0.65rem;
+          z-index: 2;
+          height: 72%;
+          max-height: 145px;
+          max-width: 48%;
+        }
+        .cat-card-viking:hover .cat-png-item--center {
+          transform: translateY(-4px) scale(1.045);
+        }
+        .cat-card-viking:hover .cat-png-item--left {
+          transform: translateX(-3px) scale(1.03);
+        }
+        .cat-card-viking:hover .cat-png-item--right {
+          transform: translateX(3px) scale(1.03);
         }
 
         /* 4. Products Showcase */
