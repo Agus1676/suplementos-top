@@ -64,7 +64,7 @@ const CATEGORY_TILES: CategoryTile[] = [
     headerTitle: 'COMBOS',
     packshots: [
       'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PWP-2Lb-Cookies.png?v=1718218508',
-      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/Crea_Whey_choco.png?v=1784658967',
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/WheyProteinMSF.png?v=1790251671',
       'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/CreatineM-300g.png?v=1718218487',
     ],
   },
@@ -544,27 +544,27 @@ export const HomePage: React.FC = () => {
         .cat-png-item--center {
           position: relative;
           z-index: 3;
-          height: 88%;
-          max-height: 175px;
-          max-width: 62%;
+          height: 92%;
+          max-height: 195px;
+          max-width: 68%;
         }
         .cat-png-item--left {
           position: absolute;
-          left: 3%;
+          left: 6%;
           bottom: 0.65rem;
           z-index: 2;
-          height: 72%;
-          max-height: 145px;
-          max-width: 48%;
+          height: 78%;
+          max-height: 162px;
+          max-width: 50%;
         }
         .cat-png-item--right {
           position: absolute;
-          right: 3%;
+          right: 6%;
           bottom: 0.65rem;
           z-index: 2;
-          height: 72%;
-          max-height: 145px;
-          max-width: 48%;
+          height: 78%;
+          max-height: 162px;
+          max-width: 50%;
         }
         .cat-card-viking:hover .cat-png-item--center {
           transform: translateY(-4px) scale(1.045);
