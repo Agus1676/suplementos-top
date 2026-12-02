@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { 
   ShieldCheck, 
+  Lock,
   Truck, 
   MapPin, 
   ShoppingBag, 
@@ -284,8 +285,8 @@ export const CheckoutPage: React.FC = () => {
             <ArrowLeft size={16} /> Volver a la tienda
           </Link>
           <div className="secure-badge">
-            <ShieldCheck size={16} className="text-green-600" />
-            <span>Checkout Seguro SSL 256-bit</span>
+            <Lock size={14} strokeWidth={2.4} />
+            <span>Pago seguro</span>
           </div>
         </div>
 
@@ -739,22 +740,21 @@ export const CheckoutPage: React.FC = () => {
           background-color: #F8F9FA;
           min-height: 100vh;
           width: 100%;
-          overflow-x: hidden;
+          overflow-x: clip;
         }
         .checkout-page {
-          padding-top: 2rem;
+          padding-top: 1.5rem;
           padding-bottom: 5rem;
           width: 100%;
-          max-width: 100%;
           box-sizing: border-box;
         }
         .checkout-top-bar {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          margin-bottom: 1.5rem;
+          margin-bottom: 1.25rem;
           flex-wrap: wrap;
-          gap: 0.75rem;
+          gap: 0.65rem;
           width: 100%;
           box-sizing: border-box;
         }
@@ -762,9 +762,10 @@ export const CheckoutPage: React.FC = () => {
           display: inline-flex;
           align-items: center;
           gap: 0.4rem;
-          font-size: 0.88rem;
+          font-size: 0.86rem;
           font-weight: 700;
           color: #374151;
+          white-space: nowrap;
         }
         .back-link:hover {
           color: #111827;
@@ -773,13 +774,14 @@ export const CheckoutPage: React.FC = () => {
           display: inline-flex;
           align-items: center;
           gap: 0.4rem;
-          font-size: 0.78rem;
+          font-size: 0.8rem;
           font-weight: 700;
-          color: #059669;
+          color: #15803D;
           background: #ECFDF5;
-          padding: 0.3rem 0.65rem;
+          padding: 0.38rem 0.8rem;
           border-radius: 999px;
           border: 1px solid #A7F3D0;
+          white-space: nowrap;
         }
         .checkout-main-title {
           font-size: 2.2rem;

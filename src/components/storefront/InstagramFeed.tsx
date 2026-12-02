@@ -122,17 +122,53 @@ export const InstagramFeed: React.FC = () => {
             ))}
           </div>
         ) : (
-          /* Official Live Profile Embed directly from Instagram (@suplementos_topp) */
+          /* Official Live Profile Embed directly from Instagram (@suplementos_topp) with polished typography header */
           <div className="ig-profile-embed-card">
+            <div className="ig-custom-profile-head">
+              <a
+                href={profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ig-custom-profile-id"
+              >
+                <span className="ig-avatar-ring">
+                  <img src="/logo.png" alt="Suplementos Top" className="ig-avatar-img" />
+                </span>
+                <div className="ig-profile-meta">
+                  <div className="ig-profile-handle-row">
+                    <strong className="ig-profile-handle">{username}</strong>
+                    <span className="ig-profile-verified-dot">Oficial</span>
+                  </div>
+                  <span className="ig-profile-name">Suplementos TOP</span>
+                  <div className="ig-profile-stats">
+                    <span><strong>2.895</strong> seguidores</span>
+                    <span className="ig-stats-sep">·</span>
+                    <span><strong>37</strong> publicaciones</span>
+                  </div>
+                </div>
+              </a>
+              <a
+                href={profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ig-head-follow-cta"
+              >
+                <Instagram size={15} />
+                <span>Ver perfil</span>
+              </a>
+            </div>
+
             <div className="ig-profile-embed-frame-wrap">
-              <iframe
-                src={profileEmbedUrl}
-                title={`Perfil oficial de Instagram ${handle}`}
-                className="ig-profile-embed-iframe"
-                loading="lazy"
-                scrolling="no"
-                allowTransparency
-              />
+              <div className="ig-profile-iframe-scaler">
+                <iframe
+                  src={profileEmbedUrl}
+                  title={`Perfil oficial de Instagram ${handle}`}
+                  className="ig-profile-embed-iframe"
+                  loading="lazy"
+                  scrolling="no"
+                  allowTransparency
+                />
+              </div>
             </div>
             <div className="ig-profile-embed-bar">
               <div className="ig-profile-embed-info">
@@ -362,10 +398,130 @@ export const InstagramFeed: React.FC = () => {
         /* Official Profile Live Embed Card */
         .ig-profile-embed-card {
           background: #FFFFFF;
-          border: 1px solid #E2E8F0;
+          border: 1.5px solid #E2E8F0;
           border-radius: 16px;
           overflow: hidden;
           box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        .ig-custom-profile-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+          padding: 1rem 1.25rem;
+          background: #FFFFFF;
+          border-bottom: 1px solid #F1F5F9;
+          flex-wrap: wrap;
+        }
+
+        .ig-custom-profile-id {
+          display: flex;
+          align-items: center;
+          gap: 0.85rem;
+          text-decoration: none;
+          min-width: 0;
+        }
+
+        .ig-avatar-ring {
+          width: 54px;
+          height: 54px;
+          border-radius: 999px;
+          padding: 2.5px;
+          background: linear-gradient(135deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+
+        .ig-avatar-img {
+          width: 100%;
+          height: 100%;
+          border-radius: 999px;
+          object-fit: cover;
+          background: #FFFFFF;
+          border: 2px solid #FFFFFF;
+        }
+
+        .ig-profile-meta {
+          display: flex;
+          flex-direction: column;
+          gap: 0.12rem;
+          min-width: 0;
+        }
+
+        .ig-profile-handle-row {
+          display: flex;
+          align-items: center;
+          gap: 0.45rem;
+          flex-wrap: wrap;
+        }
+
+        .ig-profile-handle {
+          font-family: var(--font-display);
+          font-size: 0.98rem;
+          font-weight: 800;
+          color: #0F172A;
+          letter-spacing: -0.01em;
+          line-height: 1.2;
+        }
+
+        .ig-profile-verified-dot {
+          font-size: 0.65rem;
+          font-weight: 800;
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          color: #15803D;
+          background: #DCFCE7;
+          padding: 0.12rem 0.45rem;
+          border-radius: 999px;
+        }
+
+        .ig-profile-name {
+          font-size: 0.82rem;
+          font-weight: 600;
+          color: #475569;
+          line-height: 1.25;
+        }
+
+        .ig-profile-stats {
+          display: flex;
+          align-items: center;
+          gap: 0.4rem;
+          font-size: 0.78rem;
+          color: #64748B;
+          margin-top: 0.1rem;
+          white-space: nowrap;
+        }
+
+        .ig-profile-stats strong {
+          color: #0F172A;
+          font-weight: 700;
+        }
+
+        .ig-stats-sep {
+          color: #CBD5E1;
+          font-weight: 700;
+        }
+
+        .ig-head-follow-cta {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+          background: #0F172A;
+          color: #FFFFFF;
+          padding: 0.5rem 0.95rem;
+          border-radius: 8px;
+          font-size: 0.8rem;
+          font-weight: 700;
+          text-decoration: none;
+          white-space: nowrap;
+          transition: background 0.15s ease;
+        }
+
+        .ig-head-follow-cta:hover {
+          background: #16A34A;
         }
 
         .ig-profile-embed-frame-wrap {
@@ -374,20 +530,58 @@ export const InstagramFeed: React.FC = () => {
           display: flex;
           justify-content: center;
           padding: 0.75rem;
+          overflow: hidden;
+        }
+
+        .ig-profile-iframe-scaler {
+          width: 100%;
+          max-width: 960px;
+          height: 460px;
+          overflow: hidden;
+          border-radius: 12px;
+          background: #FFFFFF;
+          border: 1px solid #F1F5F9;
         }
 
         .ig-profile-embed-iframe {
           width: 100%;
-          max-width: 960px;
-          height: 490px;
+          height: 550px;
+          margin-top: -88px;
           border: 0;
-          border-radius: 12px;
+          display: block;
           background: #FFFFFF;
         }
 
-        @media (max-width: 640px) {
+        @media (max-width: 540px) {
+          .ig-custom-profile-head {
+            padding: 0.85rem 1rem;
+          }
+          .ig-avatar-ring {
+            width: 46px;
+            height: 46px;
+          }
+          .ig-profile-handle {
+            font-size: 0.9rem;
+          }
+          .ig-profile-stats {
+            font-size: 0.74rem;
+          }
+          .ig-head-follow-cta {
+            width: 100%;
+            justify-content: center;
+          }
+          .ig-profile-embed-frame-wrap {
+            padding: 0.45rem;
+          }
+          .ig-profile-iframe-scaler {
+            height: 390px;
+          }
           .ig-profile-embed-iframe {
-            height: 430px;
+            width: 125%;
+            height: 600px;
+            margin-top: -86px;
+            transform: scale(0.8);
+            transform-origin: top left;
           }
         }
 

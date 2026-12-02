@@ -119,17 +119,20 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
       <style>{`
         .pv-card {
           background: #FFFFFF;
-          border-radius: 8px;
+          border: 1.5px solid #DDE3EC;
+          border-radius: 12px;
           display: flex;
           flex-direction: column;
           height: 100%;
-          padding: 0.5rem;
+          padding: 0.65rem;
           overflow: hidden;
-          transition: transform 0.2s ease, box-shadow 0.2s ease;
+          box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+          transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
         .pv-card:hover {
           transform: translateY(-3px);
-          box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.14);
+          border-color: #CBD5E1;
+          box-shadow: 0 10px 26px -8px rgba(15, 23, 42, 0.14);
         }
         .pv-card-link {
           display: flex;

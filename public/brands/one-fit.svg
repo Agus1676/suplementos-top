@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 96" fill="none">
+  <!-- Official One Fit Hexagon Emblem -->
+  <g transform="translate(8, 6)">
+    <path d="M40 2 L74 21.5 L74 62.5 L40 82 L6 62.5 L6 21.5 Z" stroke="#0F172A" stroke-width="6.5" stroke-linejoin="round" fill="none"/>
+    <!-- Stylized 1 / F / N inner geometric mark -->
+    <path d="M23 30 L31 25 L31 58 L23 58 Z" fill="#0F172A"/>
+    <path d="M38 24 L46 24 L46 50 L56 44 L56 29 L63 29 L63 49 L46 60 L38 60 Z" fill="#DC2626"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="98" y="47" font-family="Montserrat, Arial Black, sans-serif" font-weight="900" font-size="35" letter-spacing="1.5" fill="#0F172A">ONE FIT</text>
+  <text x="99" y="75" font-family="Montserrat, Arial, sans-serif" font-weight="800" font-size="20" letter-spacing="4.8" fill="#334155">NUTRITION</text>
+</svg>

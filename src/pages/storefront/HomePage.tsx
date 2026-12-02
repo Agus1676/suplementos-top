@@ -95,43 +95,28 @@ const CATEGORY_TILES: CategoryTile[] = [
 const BRAND_SHOWCASE = [
   {
     name: 'Star Nutrition',
-    tagline: 'Líder en Calidad ANMAT',
     filter: 'Star Nutrition',
-    logoText: 'STAR',
-    logoSub: 'NUTRITION',
-    accentColor: '#10B981',
+    logoUrl: '/brands/star-nutrition.png',
   },
   {
     name: 'ENA Sport',
-    tagline: 'Innovación Deportiva',
     filter: 'ENA Sport',
-    logoText: 'ENA',
-    logoSub: 'SPORT',
-    accentColor: '#EF4444',
+    logoUrl: '/brands/ena-sport.svg',
   },
   {
     name: 'Optimum Nutrition',
-    tagline: 'Gold Standard 100% Whey',
     filter: 'Optimum Nutrition',
-    logoText: 'ON',
-    logoSub: 'OPTIMUM',
-    accentColor: '#D97706',
+    logoUrl: '/brands/optimum-nutrition.svg',
   },
   {
-    name: 'One Fit',
-    tagline: 'Máximo Rendimiento',
+    name: 'One Fit Nutrition',
     filter: 'Suplementos Top Gear',
-    logoText: 'ONE FIT',
-    logoSub: 'NUTRITION',
-    accentColor: '#3B82F6',
+    logoUrl: '/brands/one-fit.svg',
   },
   {
     name: 'Gentech',
-    tagline: 'Nutrición de Élite',
     filter: 'Gentech',
-    logoText: 'GENTECH',
-    logoSub: 'PHARMA',
-    accentColor: '#6366F1',
+    logoUrl: '/brands/gentech.png',
   },
 ];
 
@@ -260,7 +245,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* 4. Best Sellers Carousel */}
-      <section className="products-showcase-section">
+      <section className="products-showcase-section bg-secondary-section">
         <div className="container">
           <div className="section-header">
             <h2 className="section-title">Más vendidos</h2>
@@ -362,15 +347,15 @@ export const HomePage: React.FC = () => {
                 key={brand.name}
                 to={`/catalogo?marca=${encodeURIComponent(brand.filter)}`}
                 className="brand-pack-card"
+                aria-label={`Ver suplementos de ${brand.name}`}
+                title={`Ver productos de ${brand.name}`}
               >
-                <div className="brand-logo-emblem" style={{ borderColor: `${brand.accentColor}33` }}>
-                  <span className="brand-logo-text" style={{ color: brand.accentColor }}>{brand.logoText}</span>
-                  <span className="brand-logo-sub">{brand.logoSub}</span>
-                </div>
-                <div className="brand-pack-meta">
-                  <span className="brand-pack-name">{brand.name}</span>
-                  <span className="brand-pack-tagline">{brand.tagline}</span>
-                </div>
+                <img
+                  src={brand.logoUrl}
+                  alt={`Logo oficial ${brand.name}`}
+                  className="brand-logo-img"
+                  loading="lazy"
+                />
               </Link>
             ))}
           </div>
@@ -522,61 +507,52 @@ export const HomePage: React.FC = () => {
         }
         .cat-card-stage {
           position: relative;
-          height: 165px;
+          height: 158px;
           display: flex;
           align-items: flex-end;
           justify-content: center;
-          padding: 0.85rem 0.5rem 0.5rem;
+          padding: 0.75rem 0.45rem 0.65rem;
           background: #FFFFFF;
           overflow: hidden;
         }
         .cat-bundle-wrap {
-          position: relative;
           width: 100%;
           height: 100%;
-          display: flex;
-          align-items: flex-end;
-          justify-content: center;
+          display: grid;
+          grid-template-columns: 0.9fr 1.15fr 0.9fr;
+          align-items: end;
+          justify-items: center;
+          gap: 0.15rem;
         }
         .cat-bundle-img {
+          width: 100%;
           object-fit: contain;
           transition: transform 0.25s ease;
           mix-blend-mode: multiply;
         }
-        .cat-bundle-img--center {
-          position: relative;
-          z-index: 3;
-          height: 135px;
-          max-width: 62%;
-        }
         .cat-bundle-img--left {
-          position: absolute;
-          left: 2%;
-          bottom: 2px;
-          z-index: 2;
-          height: 115px;
-          max-width: 52%;
-          transform: rotate(-4deg);
-          opacity: 0.98;
+          order: 1;
+          height: 98px;
+          max-width: 100%;
+        }
+        .cat-bundle-img--center {
+          order: 2;
+          height: 124px;
+          max-width: 100%;
         }
         .cat-bundle-img--right {
-          position: absolute;
-          right: 2%;
-          bottom: 2px;
-          z-index: 1;
-          height: 112px;
-          max-width: 52%;
-          transform: rotate(4deg);
-          opacity: 0.98;
+          order: 3;
+          height: 98px;
+          max-width: 100%;
         }
         .cat-card-viking:hover .cat-bundle-img--center {
-          transform: scale(1.05);
+          transform: translateY(-3px) scale(1.04);
         }
         .cat-card-viking:hover .cat-bundle-img--left {
-          transform: rotate(-7deg) scale(1.03);
+          transform: translateY(-2px) scale(1.03);
         }
         .cat-card-viking:hover .cat-bundle-img--right {
-          transform: rotate(7deg) scale(1.03);
+          transform: translateY(-2px) scale(1.03);
         }
         .cat-card-footer {
           padding: 0.65rem 0.85rem 0.85rem;
@@ -601,13 +577,13 @@ export const HomePage: React.FC = () => {
 
         /* 4. Products Showcase */
         .products-showcase-section {
-          padding: 1.75rem 0;
+          padding: 2rem 0;
           background-color: var(--color-bg-main);
         }
         .bg-secondary-section {
-          background-color: var(--color-bg-secondary);
-          border-top: 1px solid var(--color-border);
-          border-bottom: 1px solid var(--color-border);
+          background-color: #F1F5F9;
+          border-top: 1px solid #E2E8F0;
+          border-bottom: 1px solid #E2E8F0;
         }
 
         /* 5. Promotional Banners with Real Packshots */
@@ -749,7 +725,7 @@ export const HomePage: React.FC = () => {
           }
         }
 
-        /* 7. Brands Showcase with Clean Brand Badges & Deep Shadows */
+        /* 7. Brands Showcase with Official Brand Logos */
         .brands-strip-section {
           padding: 2.5rem 0;
           background-color: #FFFFFF;
@@ -758,106 +734,69 @@ export const HomePage: React.FC = () => {
         .brands-showcase-grid {
           display: grid;
           grid-template-columns: repeat(2, 1fr);
-          gap: 1rem;
+          gap: 0.9rem;
         }
         @media (min-width: 640px) {
           .brands-showcase-grid {
             grid-template-columns: repeat(3, 1fr);
-            gap: 1.15rem;
+            gap: 1.1rem;
           }
         }
         @media (min-width: 992px) {
           .brands-showcase-grid {
             grid-template-columns: repeat(5, 1fr);
-            gap: 1.25rem;
+            gap: 1.2rem;
           }
         }
         .brand-pack-card {
           background: #FFFFFF;
-          border: 1px solid #E2E8F0;
-          border-radius: 12px;
-          padding: 1.1rem 1rem;
+          border: 1.5px solid #E2E8F0;
+          border-radius: 14px;
+          height: 88px;
+          padding: 0.9rem 1.25rem;
           display: flex;
           align-items: center;
-          gap: 0.85rem;
+          justify-content: center;
           text-decoration: none;
-          color: var(--color-text-main);
           min-width: 0;
           overflow: hidden;
           box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-          transition: all 0.25s ease;
+          transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
         }
         .brand-pack-card:hover {
-          border-color: #10B981;
-          box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.1);
+          border-color: #16A34A;
+          box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.11);
           transform: translateY(-3px);
         }
-        .brand-logo-emblem {
-          width: 48px;
-          height: 48px;
-          border-radius: 10px;
-          background: #F8FAFC;
-          border: 1.5px solid #E2E8F0;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-          padding: 2px;
-          box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
+        .brand-logo-img {
+          max-height: 44px;
+          max-width: 100%;
+          width: auto;
+          object-fit: contain;
+          display: block;
+          mix-blend-mode: multiply;
+          transition: transform 0.22s ease;
         }
-        .brand-logo-text {
-          font-family: var(--font-display);
-          font-size: 0.82rem;
-          font-weight: 900;
-          line-height: 1;
-          letter-spacing: 0.05em;
+        .brand-pack-card:hover .brand-logo-img {
+          transform: scale(1.05);
         }
-        .brand-logo-sub {
-          font-family: var(--font-body);
-          font-size: 0.52rem;
-          font-weight: 800;
-          color: #64748B;
-          letter-spacing: 0.08em;
-          margin-top: 1px;
-        }
-        .brand-pack-meta {
-          display: flex;
-          flex-direction: column;
-          min-width: 0;
-        }
-        .brand-pack-name {
-          font-family: var(--font-display);
-          font-size: 0.88rem;
-          font-weight: 800;
-          color: #0F172A;
-          line-height: 1.2;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-        .brand-pack-tagline {
-          font-size: 0.72rem;
-          color: #64748B;
-          margin-top: 2px;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-        @media (max-width: 420px) {
+        @media (max-width: 639px) {
           .brands-showcase-grid {
-            grid-template-columns: 1fr;
-            gap: 0.65rem;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.7rem;
           }
           .brand-pack-card {
-            padding: 0.85rem;
+            height: 76px;
+            padding: 0.75rem 0.9rem;
           }
-          .brand-logo-emblem {
-            width: 42px;
-            height: 42px;
+          .brand-pack-card:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+            max-width: 220px;
+            width: 100%;
+            justify-self: center;
           }
-          .brand-logo-text {
-            font-size: 0.75rem;
+          .brand-logo-img {
+            max-height: 36px;
           }
         }
 
