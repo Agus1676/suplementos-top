@@ -30,7 +30,7 @@ interface StoreContextType {
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
 const ORDERS_KEY = 'suplementos_top_orders_v2';
-const PRODUCTS_KEY = 'suplementos_top_products_v4';
+const PRODUCTS_KEY = 'suplementos_top_products_v5';
 const SETTINGS_KEY = 'suplementos_top_settings_v3';
 
 export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
