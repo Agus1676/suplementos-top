@@ -2,11 +2,6 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 
-interface SlideProduct {
-  name: string;
-  imageUrl: string;
-}
-
 interface Slide {
   id: number;
   bgImage: string;
@@ -17,7 +12,8 @@ interface Slide {
   highlight2: string;
   ctaText: string;
   ctaLink: string;
-  products: SlideProduct[];
+  showcaseImage: string;
+  showcaseAlt: string;
 }
 
 const SLIDES: Slide[] = [
@@ -32,23 +28,8 @@ const SLIDES: Slide[] = [
     highlight2: '💳 6 Cuotas Sin Interés',
     ctaText: 'Ver Productos',
     ctaLink: '/catalogo',
-    products: [
-      {
-        name: 'Star Nutrition Whey Protein',
-        imageUrl:
-          'https://acdn-us.mitiendanube.com/stores/001/247/962/products/proyecto-nuevo-36-d9bc6bd2b3819e422717800791905669-640-0.webp',
-      },
-      {
-        name: 'ENA Creatina Micronizada',
-        imageUrl:
-          'https://acdn-us.mitiendanube.com/stores/001/247/962/products/crea1-43ecc9d7c95f3dd32316495194702323-640-0.webp',
-      },
-      {
-        name: 'Optimum Nutrition Gold Standard',
-        imageUrl:
-          'https://acdn-us.mitiendanube.com/stores/001/247/962/products/proyecto-nuevo-66-89296cadbf5be4b82e17579636094867-640-0.webp',
-      },
-    ],
+    showcaseImage: '/hero/slide-1.jpg',
+    showcaseAlt: 'Suplementos originales: Whey Protein y Creatina Monohydrate',
   },
   {
     id: 2,
@@ -61,23 +42,8 @@ const SLIDES: Slide[] = [
     highlight2: '🚚 Envíos Express en el Día',
     ctaText: 'Ver Proteínas y Combos',
     ctaLink: '/catalogo?categoria=proteinas',
-    products: [
-      {
-        name: 'Star Nutrition Whey 3 Kg',
-        imageUrl:
-          'https://acdn-us.mitiendanube.com/stores/001/247/962/products/3kg-ban-f6002d8b105495880e17326433478591-640-0.webp',
-      },
-      {
-        name: 'ENA True Made Whey 2lb',
-        imageUrl:
-          'https://acdn-us.mitiendanube.com/stores/001/247/962/products/truemade_vainilla_2lb-webp1-0f17ea0eb698979f4916826203173730-640-0.webp',
-      },
-      {
-        name: 'One Fit Classic Whey',
-        imageUrl:
-          'https://acdn-us.mitiendanube.com/stores/001/247/962/products/proyecto-nuevo-95-5c7345af65acc8ee4917654696614725-640-0.webp',
-      },
-    ],
+    showcaseImage: '/hero/slide-2.jpg',
+    showcaseAlt: 'Proteínas Whey Gold Series, Classic Blend e Isolate 3 kg',
   },
   {
     id: 3,
@@ -90,23 +56,8 @@ const SLIDES: Slide[] = [
     highlight2: '💬 WhatsApp 11 6565-2990',
     ctaText: 'Ubicación y Horarios',
     ctaLink: '/contacto',
-    products: [
-      {
-        name: 'Star Nutrition Pump V8',
-        imageUrl:
-          'https://acdn-us.mitiendanube.com/stores/001/247/962/products/v8-acai-296d8b9d4323834baa17326403674588-640-0.webp',
-      },
-      {
-        name: 'ENA ISOPROT Isolate',
-        imageUrl:
-          'https://acdn-us.mitiendanube.com/stores/001/247/962/products/proyecto-nuevo-2026-10-03t104933-283-8d35f5b7ba1edf476917910354272508-640-0.webp',
-      },
-      {
-        name: 'Star Nutrition Magnesio',
-        imageUrl:
-          'https://acdn-us.mitiendanube.com/stores/001/247/962/products/magnesio-star-715031aedf196789d517327300732618-640-0.webp',
-      },
-    ],
+    showcaseImage: '/hero/slide-3.jpg',
+    showcaseAlt: 'Pre-Workout, Whey Isolate y Magnesio para retiro inmediato en Recoleta',
   },
 ];
 
@@ -203,17 +154,16 @@ export const HeroSlider: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Real Product Packshots Trio on Right */}
+                {/* Unified Studio Product Composite Showcase */}
                 <div className="pv-hero-products">
-                  {slide.products.map((prod, idx) => (
-                    <div key={prod.name} className={`pv-hero-pack pv-hero-pack--${idx}`}>
-                      <img
-                        src={prod.imageUrl}
-                        alt={prod.name}
-                        loading={index === 0 ? 'eager' : 'lazy'}
-                      />
-                    </div>
-                  ))}
+                  <div className="pv-hero-studio-frame">
+                    <img
+                      src={slide.showcaseImage}
+                      alt={slide.showcaseAlt}
+                      className="pv-hero-studio-img"
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -486,44 +436,41 @@ export const HeroSlider: React.FC = () => {
           }
         }
 
-        /* Real Product Packshots Trio on Right */
+        /* Unified Studio Product Composite Showcase */
         .pv-hero-products {
-          display: none;
-          align-items: center;
-          justify-content: center;
-          gap: 0.85rem;
-        }
-        @media (min-width: 900px) {
-          .pv-hero-products {
-            display: flex;
-          }
-        }
-        .pv-hero-pack {
-          background: rgba(255, 255, 255, 0.95);
-          border: 1px solid rgba(255, 255, 255, 0.4);
-          border-radius: 14px;
-          padding: 0.85rem;
-          width: 155px;
-          height: 190px;
           display: flex;
           align-items: center;
           justify-content: center;
-          box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
-          transition: transform 0.25s ease;
+          width: 100%;
         }
-        .pv-hero-pack:hover {
-          transform: translateY(-4px) scale(1.02);
+        .pv-hero-studio-frame {
+          position: relative;
+          width: 100%;
+          max-width: 310px;
+          aspect-ratio: 4 / 3;
+          border-radius: 20px;
+          overflow: hidden;
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          box-shadow:
+            0 22px 50px -12px rgba(0, 0, 0, 0.72),
+            0 0 38px rgba(34, 197, 94, 0.14);
+          background: #0B0E14;
+          transition: transform 0.35s ease, border-color 0.35s ease;
         }
-        .pv-hero-pack--1 {
-          width: 185px;
-          height: 225px;
-          box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
-          border-color: rgba(34, 197, 94, 0.5);
+        @media (min-width: 900px) {
+          .pv-hero-studio-frame {
+            max-width: 470px;
+          }
         }
-        .pv-hero-pack img {
+        .pv-hero-studio-frame:hover {
+          transform: translateY(-4px) scale(1.015);
+          border-color: rgba(34, 197, 94, 0.42);
+        }
+        .pv-hero-studio-img {
           width: 100%;
           height: 100%;
-          object-fit: contain;
+          object-fit: cover;
+          display: block;
         }
 
         /* Arrows */

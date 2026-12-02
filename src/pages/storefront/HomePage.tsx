@@ -20,7 +20,7 @@ interface CategoryTile {
   subtitle: string;
   slug: string;
   headerTitle: string;
-  packshots: string[];
+  imageUrl: string;
 }
 
 const CATEGORY_TILES: CategoryTile[] = [
@@ -29,66 +29,42 @@ const CATEGORY_TILES: CategoryTile[] = [
     subtitle: 'Masa Muscular',
     slug: 'proteinas',
     headerTitle: 'PROTEÍNAS',
-    packshots: [
-      'https://acdn-us.mitiendanube.com/stores/001/247/962/products/proyecto-nuevo-36-d9bc6bd2b3819e422717800791905669-640-0.webp',
-      'https://acdn-us.mitiendanube.com/stores/001/247/962/products/truemade_vainilla_2lb-webp1-0f17ea0eb698979f4916826203173730-640-0.webp',
-      'https://acdn-us.mitiendanube.com/stores/001/247/962/products/proyecto-nuevo-95-5c7345af65acc8ee4917654696614725-640-0.webp',
-    ],
+    imageUrl: '/categories/proteinas.jpg',
   },
   {
     title: 'Creatinas Puras',
     subtitle: 'Fuerza & Potencia',
     slug: 'creatinas',
     headerTitle: 'CREATINAS',
-    packshots: [
-      'https://acdn-us.mitiendanube.com/stores/001/247/962/products/crea1-43ecc9d7c95f3dd32316495194702323-640-0.webp',
-      'https://acdn-us.mitiendanube.com/stores/001/247/962/products/proyecto-nuevo-86-b01227391a8693a81817830230456620-640-0.webp',
-      'https://acdn-us.mitiendanube.com/stores/001/247/962/products/proyecto-nuevo-66-89296cadbf5be4b82e17579636094867-640-0.webp',
-    ],
+    imageUrl: '/categories/creatinas.jpg',
   },
   {
     title: 'Pre-Entreno',
     subtitle: 'Energía Explosiva',
     slug: 'pre-entrenos',
     headerTitle: 'PRE-ENTRENO',
-    packshots: [
-      'https://acdn-us.mitiendanube.com/stores/001/247/962/products/v8-acai-296d8b9d4323834baa17326403674588-640-0.webp',
-      'https://acdn-us.mitiendanube.com/stores/001/247/962/products/1-beta-alanina1-9e9e31c14f3fab222116395930246659-640-0.webp',
-      'https://acdn-us.mitiendanube.com/stores/001/247/962/products/crea1-43ecc9d7c95f3dd32316495194702323-640-0.webp',
-    ],
+    imageUrl: '/categories/pre-entrenos.jpg',
   },
   {
     title: 'Combos Ahorro',
     subtitle: 'Proteína + Creatina',
     slug: 'combos',
     headerTitle: 'COMBOS',
-    packshots: [
-      'https://acdn-us.mitiendanube.com/stores/001/247/962/products/3kg-ban-f6002d8b105495880e17326433478591-640-0.webp',
-      'https://acdn-us.mitiendanube.com/stores/001/247/962/products/crea1-43ecc9d7c95f3dd32316495194702323-640-0.webp',
-      'https://acdn-us.mitiendanube.com/stores/001/247/962/products/truemade_vainilla_2lb-webp1-0f17ea0eb698979f4916826203173730-640-0.webp',
-    ],
+    imageUrl: '/categories/combos.jpg',
   },
   {
     title: 'Aminoácidos',
     subtitle: 'Recuperación Rápida',
     slug: 'aminoacidos',
     headerTitle: 'AMINOÁCIDOS',
-    packshots: [
-      'https://acdn-us.mitiendanube.com/stores/001/247/962/products/1-beta-alanina1-9e9e31c14f3fab222116395930246659-640-0.webp',
-      'https://acdn-us.mitiendanube.com/stores/001/247/962/products/colag-sport-fp-34b023adaa65e4448817335106040409-640-0.webp',
-      'https://acdn-us.mitiendanube.com/stores/001/247/962/products/proyecto-nuevo-86-b01227391a8693a81817830230456620-640-0.webp',
-    ],
+    imageUrl: '/categories/aminoacidos.jpg',
   },
   {
     title: 'Salud & Vitaminas',
-    subtitle: 'Magnesio & Vitalidad',
+    subtitle: 'Colágeno & Magnesio',
     slug: 'salud-vitaminas',
     headerTitle: 'VITAMINAS',
-    packshots: [
-      'https://acdn-us.mitiendanube.com/stores/001/247/962/products/magnesio-star-715031aedf196789d517327300732618-640-0.webp',
-      'https://acdn-us.mitiendanube.com/stores/001/247/962/products/colag-sport-fp-34b023adaa65e4448817335106040409-640-0.webp',
-      'https://acdn-us.mitiendanube.com/stores/001/247/962/products/proyecto-nuevo-36-d9bc6bd2b3819e422717800791905669-640-0.webp',
-    ],
+    imageUrl: '/categories/vitaminas.jpg',
   },
 ];
 
@@ -215,28 +191,16 @@ export const HomePage: React.FC = () => {
                 key={cat.slug}
                 to={`/catalogo?categoria=${cat.slug}`}
                 className="cat-card-viking"
+                aria-label={`${cat.title} — ${cat.subtitle}`}
               >
-                <div className="cat-card-header">
+                <img
+                  src={cat.imageUrl}
+                  alt={cat.title}
+                  className="cat-card-full-img"
+                  loading="lazy"
+                />
+                <div className="cat-card-overlay-top">
                   <span className="cat-card-header-title">{cat.headerTitle}</span>
-                </div>
-
-                <div className="cat-card-stage">
-                  <div className="cat-bundle-wrap">
-                    {cat.packshots.map((img, idx) => (
-                      <img
-                        key={idx}
-                        src={img}
-                        alt=""
-                        className={`cat-bundle-img cat-bundle-img--${idx === 0 ? 'center' : idx === 1 ? 'left' : 'right'}`}
-                        loading="lazy"
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                <div className="cat-card-footer">
-                  <span className="cat-card-title">{cat.title}</span>
-                  <span className="cat-card-subtitle">{cat.subtitle}</span>
                 </div>
               </Link>
             ))}
@@ -469,110 +433,55 @@ export const HomePage: React.FC = () => {
           gap: 0;
         }
 
-        /* 3. Categorías principales (Estilo ProteViking con banner verde y bundle packshots) */
+        /* 3. Categorías principales (Imagen única de estudio estilo ProteViking) */
         .categories-section {
-          padding: 2rem 0 1.25rem;
+          padding: 2rem 0 1.5rem;
           background: var(--color-bg-main);
         }
         .cat-card-viking {
           position: relative;
-          background: #FFFFFF;
-          border: 1.5px solid #E2E8F0;
+          display: block;
+          aspect-ratio: 1 / 1;
           border-radius: 18px;
           overflow: hidden;
-          display: flex;
-          flex-direction: column;
           text-decoration: none;
-          box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-          transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+          background: #2D6A1E;
+          box-shadow: 0 6px 18px rgba(15, 23, 42, 0.09);
+          transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
         .cat-card-viking:hover {
           transform: translateY(-4px);
-          box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.14);
-          border-color: #22C55E;
+          box-shadow: 0 14px 30px -6px rgba(15, 23, 42, 0.2);
         }
-        .cat-card-header {
-          background: linear-gradient(135deg, #15803D 0%, #16A34A 50%, #22C55E 100%);
-          padding: 0.75rem 1rem;
-          color: #FFFFFF;
+        .cat-card-full-img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+          transition: transform 0.35s ease;
+        }
+        .cat-card-viking:hover .cat-card-full-img {
+          transform: scale(1.045);
+        }
+        .cat-card-overlay-top {
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          padding: 0.95rem 1.05rem;
+          background: linear-gradient(180deg, rgba(16, 48, 12, 0.42) 0%, rgba(16, 48, 12, 0) 100%);
+          pointer-events: none;
         }
         .cat-card-header-title {
           font-family: var(--font-display);
-          font-size: 0.92rem;
+          font-size: clamp(0.95rem, 1.3vw, 1.15rem);
           font-weight: 900;
-          letter-spacing: 0.06em;
+          letter-spacing: 0.04em;
           text-transform: uppercase;
           color: #FFFFFF;
+          text-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
           display: block;
-        }
-        .cat-card-stage {
-          position: relative;
-          height: 158px;
-          display: flex;
-          align-items: flex-end;
-          justify-content: center;
-          padding: 0.75rem 0.45rem 0.65rem;
-          background: #FFFFFF;
-          overflow: hidden;
-        }
-        .cat-bundle-wrap {
-          width: 100%;
-          height: 100%;
-          display: grid;
-          grid-template-columns: 0.9fr 1.15fr 0.9fr;
-          align-items: end;
-          justify-items: center;
-          gap: 0.15rem;
-        }
-        .cat-bundle-img {
-          width: 100%;
-          object-fit: contain;
-          transition: transform 0.25s ease;
-          mix-blend-mode: multiply;
-        }
-        .cat-bundle-img--left {
-          order: 1;
-          height: 98px;
-          max-width: 100%;
-        }
-        .cat-bundle-img--center {
-          order: 2;
-          height: 124px;
-          max-width: 100%;
-        }
-        .cat-bundle-img--right {
-          order: 3;
-          height: 98px;
-          max-width: 100%;
-        }
-        .cat-card-viking:hover .cat-bundle-img--center {
-          transform: translateY(-3px) scale(1.04);
-        }
-        .cat-card-viking:hover .cat-bundle-img--left {
-          transform: translateY(-2px) scale(1.03);
-        }
-        .cat-card-viking:hover .cat-bundle-img--right {
-          transform: translateY(-2px) scale(1.03);
-        }
-        .cat-card-footer {
-          padding: 0.65rem 0.85rem 0.85rem;
-          display: flex;
-          flex-direction: column;
-          gap: 0.15rem;
-          background: #FFFFFF;
-          border-top: 1px solid #F1F5F9;
-        }
-        .cat-card-title {
-          font-family: var(--font-display);
-          font-size: 0.92rem;
-          font-weight: 800;
-          color: #0F172A;
-          line-height: 1.2;
-        }
-        .cat-card-subtitle {
-          font-size: 0.76rem;
-          color: #64748B;
-          font-weight: 500;
+          line-height: 1.1;
         }
 
         /* 4. Products Showcase */
