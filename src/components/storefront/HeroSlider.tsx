@@ -34,16 +34,16 @@ const SLIDES: Slide[] = [
     ctaLink: '/catalogo',
     products: [
       {
-        name: 'Star Nutrition Platinum Whey Protein 2 Lb',
-        imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PWP-2Lb-Cookies.png?v=1718218508',
+        name: 'One Fit Classic Whey Protein 2 Lb',
+        imageUrl: '/packshots/onefit-classic-whey.png',
       },
       {
         name: 'Star Nutrition Whey Protein Doypack 2 Lb',
         imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/WheyProteinMSF.png?v=1790251671',
       },
       {
-        name: 'Star Nutrition Creatina Monohidrato 300g',
-        imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/CreatineM-300g.png?v=1718218487',
+        name: 'Optimum Nutrition Gold Standard 100% Whey',
+        imageUrl: 'https://cdn.shopify.com/s/files/1/0794/9991/9627/files/EU_ON_GSW_5LB_DRC_6076151_ECOM-2000x2000-064a3d6_aligned.png?v=1785936063',
       },
     ],
   },
@@ -60,16 +60,16 @@ const SLIDES: Slide[] = [
     ctaLink: '/catalogo?categoria=proteinas',
     products: [
       {
-        name: 'Star Nutrition Whey Doypack 908g',
-        imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/WheyProteinMSF.png?v=1790251671',
+        name: 'One Fit Poweraded Creatine Micronized',
+        imageUrl: '/packshots/onefit-creatine.png',
       },
       {
-        name: 'Star Nutrition Platinum Whey 2 Lb',
-        imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PWP-2Lb-Cookies.png?v=1718218508',
+        name: 'Star Nutrition Creatine Monohydrate 300g',
+        imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/Creatine_300.png?v=1719589258',
       },
       {
-        name: 'Star Nutrition Whey 3 Kg Zipper',
-        imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PWP-3Kg-Strawberry.png?v=1718218523',
+        name: 'Optimum Nutrition Micronised Creatine',
+        imageUrl: 'https://cdn.shopify.com/s/files/1/0794/9991/9627/files/EU_ON_CreatinePowder_317g_93sv_Unflavoured_6079780_1__aligned.png?v=1787657746',
       },
     ],
   },
@@ -86,16 +86,16 @@ const SLIDES: Slide[] = [
     ctaLink: '/contacto',
     products: [
       {
-        name: 'Star Nutrition Pump 3D Ripped 315g',
-        imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/Pump3dRipped-limon_774288db-7162-4473-af65-559d5c981411.png?v=1719843592',
+        name: 'XBody NitroXplod Pre-Workout',
+        imageUrl: '/packshots/xbody-nitroxplod.png',
       },
       {
         name: 'Star Nutrition Pump V8 285g',
         imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PumpV8-ACAI_0a4d191e-85bc-450f-9bed-63e0f4a9cb6a.png?v=1719843200',
       },
       {
-        name: 'Star Nutrition Citrato de Magnesio 500g',
-        imageUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/CdeMagnesio500GSS_SF.png?v=1786034219',
+        name: 'Optimum Nutrition Platinum Pre-Workout',
+        imageUrl: 'https://cdn.shopify.com/s/files/1/0794/9991/9627/files/C101500_Image_01_aligned.png?v=1787570593',
       },
     ],
   },

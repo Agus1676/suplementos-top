@@ -30,9 +30,9 @@ const CATEGORY_TILES: CategoryTile[] = [
     slug: 'proteinas',
     headerTitle: 'PROTEÍNAS',
     packshots: [
-      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PWP-2Lb-Cookies.png?v=1718218508',
+      '/packshots/onefit-classic-whey.png',
       'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/WheyProteinMSF.png?v=1790251671',
-      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PWP-3Kg-Strawberry.png?v=1718218523',
+      'https://cdn.shopify.com/s/files/1/0794/9991/9627/files/EU_ON_GSW_5LB_DRC_6076151_ECOM-2000x2000-064a3d6_aligned.png?v=1785936063',
     ],
   },
   {
@@ -41,9 +41,9 @@ const CATEGORY_TILES: CategoryTile[] = [
     slug: 'creatinas',
     headerTitle: 'CREATINAS',
     packshots: [
-      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/CreatineM-300g.png?v=1718218487',
+      '/packshots/onefit-creatine.png',
       'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/Creatine_300.png?v=1719589258',
-      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/CreatineMonohydrate500g_SF.png?v=1779889964',
+      'https://cdn.shopify.com/s/files/1/0794/9991/9627/files/EU_ON_CreatinePowder_317g_93sv_Unflavoured_6079780_1__aligned.png?v=1787657746',
     ],
   },
   {
@@ -52,9 +52,9 @@ const CATEGORY_TILES: CategoryTile[] = [
     slug: 'pre-entrenos',
     headerTitle: 'PRE-ENTRENO',
     packshots: [
-      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/Pump3dRipped-limon_774288db-7162-4473-af65-559d5c981411.png?v=1719843592',
+      '/packshots/xbody-nitroxplod.png',
       'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PumpV8-ACAI_0a4d191e-85bc-450f-9bed-63e0f4a9cb6a.png?v=1719843200',
-      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/TNTDynamite-acai.png?v=1718218518',
+      'https://cdn.shopify.com/s/files/1/0794/9991/9627/files/C101500_Image_01_aligned.png?v=1787570593',
     ],
   },
   {
@@ -63,9 +63,9 @@ const CATEGORY_TILES: CategoryTile[] = [
     slug: 'combos',
     headerTitle: 'COMBOS',
     packshots: [
-      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PWP-2Lb-Cookies.png?v=1718218508',
-      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/WheyProteinMSF.png?v=1790251671',
-      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/CreatineM-300g.png?v=1718218487',
+      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PumpV8-ACAI_0a4d191e-85bc-450f-9bed-63e0f4a9cb6a.png?v=1719843200',
+      '/packshots/onefit-classic-whey.png',
+      'https://cdn.shopify.com/s/files/1/0794/9991/9627/files/EU_ON_CreatinePowder_317g_93sv_Unflavoured_6079780_1__aligned.png?v=1787657746',
     ],
   },
   {
@@ -74,9 +74,9 @@ const CATEGORY_TILES: CategoryTile[] = [
     slug: 'aminoacidos',
     headerTitle: 'AMINOÁCIDOS',
     packshots: [
-      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/BCAA2000.png?v=1718218471',
+      '/packshots/xbody-allamino9.png',
       'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/EEAS-Aminos.png?v=1718218508',
-      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/L-glutamine-300g.png?v=1718218487',
+      'https://cdn.shopify.com/s/files/1/0794/9991/9627/files/gold-standard-bcaa-train-recovery_Image_02_aligned.png?v=1787728869',
     ],
   },
   {
@@ -85,9 +85,9 @@ const CATEGORY_TILES: CategoryTile[] = [
     slug: 'salud-vitaminas',
     headerTitle: 'COLÁGENO Y SALUD',
     packshots: [
-      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/collagenplus.png?v=1738086248',
+      'https://cdn.shopify.com/s/files/1/0794/9991/9627/files/on-1159293_Image_01_aligned.png?v=1787569264',
       'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/collagensport.png?v=1738085374',
-      'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/CdeMagnesio500GSS_SF.png?v=1786034219',
+      'https://cdn.shopify.com/s/files/1/0794/9991/9627/files/EU_ON_Magnesium_EN_NL_6080462_ECOM_aligned.png?v=1793191338',
     ],
   },
 ];
