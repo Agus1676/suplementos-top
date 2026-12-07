@@ -551,9 +551,9 @@ export const HomePage: React.FC = () => {
           flex: 1;
           width: 100%;
           display: flex;
-          align-items: flex-end;
+          align-items: center;
           justify-content: center;
-          padding: 0 0 0.12rem;
+          padding: 0 0 0.85rem;
         }
         .cat-png-item {
           object-fit: contain;
@@ -564,37 +564,38 @@ export const HomePage: React.FC = () => {
         .cat-png-item--center {
           position: relative;
           z-index: 3;
-          height: 108%;
-          max-height: 240px;
-          max-width: 82%;
-          margin-bottom: -6px;
+          height: 102%;
+          max-height: 230px;
+          max-width: 78%;
         }
         .cat-png-item--left {
           position: absolute;
-          left: -4%;
-          bottom: 0.15rem;
+          left: -2%;
+          top: 50%;
+          transform: translateY(-52%);
           z-index: 2;
-          height: 94%;
-          max-height: 208px;
-          max-width: 64%;
+          height: 88%;
+          max-height: 196px;
+          max-width: 60%;
         }
         .cat-png-item--right {
           position: absolute;
-          right: -4%;
-          bottom: 0.15rem;
+          right: -2%;
+          top: 50%;
+          transform: translateY(-52%);
           z-index: 2;
-          height: 94%;
-          max-height: 208px;
-          max-width: 64%;
+          height: 88%;
+          max-height: 196px;
+          max-width: 60%;
         }
         .cat-card-viking:hover .cat-png-item--center {
           transform: translateY(-4px) scale(1.045);
         }
         .cat-card-viking:hover .cat-png-item--left {
-          transform: translateX(-3px) scale(1.03);
+          transform: translateY(-52%) translateX(-3px) scale(1.03);
         }
         .cat-card-viking:hover .cat-png-item--right {
-          transform: translateX(3px) scale(1.03);
+          transform: translateY(-52%) translateX(3px) scale(1.03);
         }
 
         /* 4. Products Showcase */
