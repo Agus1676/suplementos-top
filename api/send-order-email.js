@@ -2,7 +2,9 @@
 // Sends the complete dispatch sheet to suplementostopparg@gmail.com (and buyer confirmation) via Resend API.
 // Hardened against HTML injection, email header tampering, and XSS.
 
-const OWNER_EMAIL = process.env.OWNER_EMAIL || 'suplementostopparg@gmail.com';
+import { isDbConfigured, getSql, getOwnerNotificationEmail } from './_lib/db.js';
+
+const FALLBACK_OWNER_EMAIL = process.env.OWNER_EMAIL || 'suplementostopparg@gmail.com';
 
 function escapeHtml(str) {
   if (typeof str !== 'string') return '';
@@ -150,8 +152,9 @@ export default async function handler(req, res) {
 
   try {
     const fromAddress = process.env.EMAIL_FROM || 'Suplementos Top <onboarding@resend.dev>';
+    const ownerEmail = isDbConfigured() ? await getOwnerNotificationEmail(getSql()) : FALLBACK_OWNER_EMAIL;
 
-    // 1. Enviar planilla completa al dueño (suplementostopparg@gmail.com)
+    // 1. Enviar planilla completa al dueño (configurable desde Admin -> Configuración)
     let ownerRes = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
@@ -160,7 +163,7 @@ export default async function handler(req, res) {
       },
       body: JSON.stringify({
         from: fromAddress,
-        to: [OWNER_EMAIL],
+        to: [ownerEmail],
         reply_to: order.customerEmail || undefined,
         subject: `NUEVA VENTA #${order.orderNumber} — ${order.customerName} (${order.totalFormatted})`,
         html: buildOwnerHtml(order),
@@ -168,12 +171,16 @@ export default async function handler(req, res) {
     });
 
     let ownerData = await ownerRes.json();
+    let deliveredTo = ownerEmail;
+    let sandboxNotice = null;
 
     // Si la cuenta de Resend está en modo sandbox (sin dominio propio verificado todavía),
-    // Resend exige enviar a la cuenta registrada (ej: agustinpollanceo@gmail.com):
+    // Resend exige enviar al email propietario de la cuenta de Resend:
     if (!ownerRes.ok && ownerData?.statusCode === 403 && ownerData?.message?.includes('testing emails')) {
       const match = ownerData.message.match(/\(([^)]+)\)/);
       const sandboxEmail = match ? match[1] : 'agustinpollanceo@gmail.com';
+      sandboxNotice = `Resend está en modo prueba (sin dominio verificado) y redirigió el aviso a ${sandboxEmail} en lugar de ${ownerEmail}.`;
+      deliveredTo = sandboxEmail;
       ownerRes = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
@@ -209,6 +216,9 @@ export default async function handler(req, res) {
     return res.status(200).json({
       sent: ownerRes.ok,
       configured: true,
+      deliveredTo,
+      intendedEmail: ownerEmail,
+      sandboxNotice,
       id: ownerData?.id,
     });
   } catch (err) {

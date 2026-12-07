@@ -296,3 +296,17 @@ export async function fetchStorefrontPayload(sql, { includeAllStatuses = false }
 
   return { settings, categories, products };
 }
+
+export async function getOwnerNotificationEmail(sql) {
+  const fallback = process.env.OWNER_EMAIL || 'suplementostopparg@gmail.com';
+  try {
+    const rows = await sql`SELECT support_email FROM store_settings WHERE id = 'default' LIMIT 1`;
+    const dbEmail = rows[0]?.support_email?.trim();
+    if (dbEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dbEmail)) {
+      return dbEmail;
+    }
+  } catch {
+    // ignore DB lookup error and use fallback
+  }
+  return fallback;
+}

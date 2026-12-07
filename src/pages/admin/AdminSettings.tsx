@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { formatARS } from '../../lib/utils';
+import { testOrderEmailApi } from '../../lib/api';
 import { GoogleReviewEntry } from '../../types';
 
 export const AdminSettings: React.FC = () => {
@@ -30,7 +31,27 @@ export const AdminSettings: React.FC = () => {
   const [newRevComment, setNewRevComment] = useState('');
   const [newRevPhotoUrl, setNewRevPhotoUrl] = useState('');
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [testingEmail, setTestingEmail] = useState(false);
+  const [testEmailResult, setTestEmailResult] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [importMessage, setImportMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const handleTestOrderEmail = async () => {
+    setTestingEmail(true);
+    setTestEmailResult(null);
+    const res = await testOrderEmailApi(formData.supportEmail);
+    setTestingEmail(false);
+    if (res.ok) {
+      setTestEmailResult({
+        type: 'success',
+        text: `¡Email de prueba enviado correctamente a ${res.deliveredTo || formData.supportEmail}! Revisá tu bandeja de entrada o Spam.`,
+      });
+    } else {
+      setTestEmailResult({
+        type: 'error',
+        text: res.error || 'No se pudo enviar el email de prueba.',
+      });
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -196,13 +217,33 @@ export const AdminSettings: React.FC = () => {
           <div className="form-row-2">
             <div className="form-group">
               <label className="form-label">Email Oficial del Cliente / Notificaciones</label>
-              <input
-                type="email"
-                className="form-input"
-                value={formData.supportEmail}
-                onChange={(e) => setFormData({ ...formData, supportEmail: e.target.value })}
-              />
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <input
+                  type="email"
+                  className="form-input"
+                  style={{ flex: 1, minWidth: '210px' }}
+                  value={formData.supportEmail}
+                  onChange={(e) => setFormData({ ...formData, supportEmail: e.target.value })}
+                />
+                <button
+                  type="button"
+                  onClick={handleTestOrderEmail}
+                  disabled={testingEmail}
+                  className="btn-secondary-action"
+                  style={{ height: '42px', whiteSpace: 'nowrap' }}
+                >
+                  {testingEmail ? 'Enviando...' : 'Probar aviso de venta'}
+                </button>
+              </div>
               <span className="field-hint">A este correo se envían los avisos de nuevas compras realizadas en la web.</span>
+              {testEmailResult && (
+                <div
+                  className={`alert-banner ${testEmailResult.type === 'success' ? 'alert-success' : 'alert-error'}`}
+                  style={{ padding: '8px 12px', fontSize: '0.8rem', marginTop: '4px' }}
+                >
+                  <span>{testEmailResult.text}</span>
+                </div>
+              )}
             </div>
 
             <div className="form-group">

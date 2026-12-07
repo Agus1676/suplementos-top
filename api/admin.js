@@ -6,6 +6,7 @@ import {
   requireAdmin,
   fetchStorefrontPayload,
   mapOrdersWithItems,
+  getOwnerNotificationEmail,
 } from './_lib/db.js';
 
 async function upsertProductInTx(client, p, sortOrder = 0) {
@@ -409,6 +410,62 @@ export default async function handler(req, res) {
               updated_at = NOW()
           `;
           return res.status(200).json({ ok: true });
+        }
+
+        case 'test_order_email': {
+          const resendApiKey = process.env.RESEND_API_KEY;
+          if (!resendApiKey) {
+            return res.status(200).json({
+              ok: false,
+              error: 'Falta configurar RESEND_API_KEY en las variables de entorno de Vercel.',
+            });
+          }
+
+          const targetEmail =
+            (payload?.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(payload.email).trim())
+              ? String(payload.email).trim()
+              : await getOwnerNotificationEmail(sql));
+
+          const fromAddress = process.env.EMAIL_FROM || 'Suplementos Top <onboarding@resend.dev>';
+          const testRes = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${resendApiKey}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              from: fromAddress,
+              to: [targetEmail],
+              subject: '✅ Prueba de Aviso de Venta — Suplementos Top',
+              html: `
+                <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:560px;margin:0 auto;border:1px solid #E2E8F0;border-radius:10px;overflow:hidden;">
+                  <div style="background:#0F172A;color:#FFFFFF;padding:18px 22px;">
+                    <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#86EFAC;">Suplementos Top • Notificaciones</div>
+                    <h2 style="margin:6px 0 0;font-size:19px;">Aviso de Venta Configurado Correctamente</h2>
+                  </div>
+                  <div style="padding:20px 22px;font-size:14px;color:#334155;line-height:1.6;">
+                    <p>Este es un email de prueba enviado desde el Panel Administrador.</p>
+                    <p>Cada vez que un cliente realice una compra por <strong>Transferencia Bancaria</strong> o acredite un pago por <strong>Mercado Pago</strong>, recibirás la planilla completa del pedido en <strong>${targetEmail}</strong>.</p>
+                  </div>
+                </div>
+              `,
+            }),
+          });
+
+          const testData = await testRes.json().catch(() => ({}));
+          if (!testRes.ok) {
+            return res.status(200).json({
+              ok: false,
+              intendedEmail: targetEmail,
+              error: testData?.message || `Error Resend (${testRes.status})`,
+            });
+          }
+
+          return res.status(200).json({
+            ok: true,
+            deliveredTo: targetEmail,
+            id: testData?.id,
+          });
         }
 
         case 'reset_factory_products': {

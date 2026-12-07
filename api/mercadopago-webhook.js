@@ -2,9 +2,9 @@
 // Receives official payment notifications from Mercado Pago, updates Neon Postgres orders idempotently,
 // and emails suplementostopparg@gmail.com when approved.
 
-import { isDbConfigured, getSql } from './_lib/db.js';
+import { isDbConfigured, getSql, getOwnerNotificationEmail } from './_lib/db.js';
 
-const OWNER_EMAIL = process.env.OWNER_EMAIL || 'suplementostopparg@gmail.com';
+const FALLBACK_OWNER_EMAIL = process.env.OWNER_EMAIL || 'suplementostopparg@gmail.com';
 
 function mapMpStatus(mpStatus) {
   switch (mpStatus) {
@@ -100,10 +100,11 @@ export default async function handler(req, res) {
             .join('');
 
           const fromAddress = process.env.EMAIL_FROM || 'Suplementos Top <onboarding@resend.dev>';
+          const ownerEmail = isDbConfigured() ? await getOwnerNotificationEmail(getSql()) : FALLBACK_OWNER_EMAIL;
 
           const emailBody = {
             from: fromAddress,
-            to: [OWNER_EMAIL],
+            to: [ownerEmail],
             subject: `PAGO ACREDITADO MP #${displayRef} — ${amountARS}`,
             html: `
               <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #E4E4E7;border-radius:8px;padding:24px;">

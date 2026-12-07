@@ -168,3 +168,29 @@ export async function postAdminActionApi(action: string, payload: Record<string,
     return false;
   }
 }
+
+export async function testOrderEmailApi(email: string): Promise<{
+  ok: boolean;
+  deliveredTo?: string;
+  intendedEmail?: string;
+  error?: string;
+}> {
+  const token = getAdminToken();
+  if (!token) {
+    return { ok: false, error: 'Iniciá sesión en el panel administrador primero.' };
+  }
+  try {
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ action: 'test_order_email', payload: { email } }),
+    });
+    const data = await res.json().catch(() => ({}));
+    return data;
+  } catch {
+    return { ok: false, error: 'No se pudo conectar con la API de notificaciones.' };
+  }
+}
