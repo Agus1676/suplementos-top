@@ -28,6 +28,7 @@ export const AdminSettings: React.FC = () => {
   const [newRevDate, setNewRevDate] = useState('');
   const [newRevRating, setNewRevRating] = useState(5);
   const [newRevComment, setNewRevComment] = useState('');
+  const [newRevPhotoUrl, setNewRevPhotoUrl] = useState('');
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [importMessage, setImportMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -55,6 +56,7 @@ export const AdminSettings: React.FC = () => {
       date: newRevDate.trim() || 'Reseña en Google',
       rating: newRevRating,
       comment: newRevComment.trim(),
+      photoUrl: newRevPhotoUrl.trim() || undefined,
     };
     const updatedReviews = [entry, ...(formData.googleReviews || [])];
     const nextSettings = { ...formData, googleReviews: updatedReviews };
@@ -64,6 +66,7 @@ export const AdminSettings: React.FC = () => {
     setNewRevDate('');
     setNewRevRating(5);
     setNewRevComment('');
+    setNewRevPhotoUrl('');
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 2500);
   };
@@ -470,6 +473,20 @@ export const AdminSettings: React.FC = () => {
             </div>
 
             <div className="form-group">
+              <label className="form-label">Link Directo "Dejar una Reseña" (Google Business)</label>
+              <input
+                type="text"
+                className="form-input"
+                placeholder="https://g.page/r/.../review"
+                value={formData.googleWriteReviewUrl || ''}
+                onChange={(e) => setFormData({ ...formData, googleWriteReviewUrl: e.target.value })}
+              />
+              <span className="field-hint">En Google Perfil de Empresa → "Pedir opiniones" → copiar enlace directo.</span>
+            </div>
+          </div>
+
+          <div className="form-row-2">
+            <div className="form-group">
               <label className="form-label">Puntuación Promedio en Google</label>
               <input
                 type="text"
@@ -515,6 +532,17 @@ export const AdminSettings: React.FC = () => {
                   <option value={3}>3 ★</option>
                 </select>
               </div>
+            </div>
+
+            <div style={{ marginBottom: '0.65rem' }}>
+              <input
+                type="url"
+                className="form-input"
+                style={{ width: '100%' }}
+                placeholder="URL de foto adjunta del cliente (opcional — aparece en la tarjeta del carrusel)"
+                value={newRevPhotoUrl}
+                onChange={(e) => setNewRevPhotoUrl(e.target.value)}
+              />
             </div>
 
             <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>

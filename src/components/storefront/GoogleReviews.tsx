@@ -1,55 +1,73 @@
-import React from 'react';
-import { Star, CheckCircle2, ExternalLink, MessageSquarePlus } from 'lucide-react';
+import React, { useState } from 'react';
+import { Star, CheckCircle2, ExternalLink, MessageSquarePlus, Camera, X } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 
 const OFFICIAL_GOOGLE_REVIEWS_URL = 'https://share.google/PDpjMxsu4OHKJft0u';
+const OFFICIAL_GOOGLE_WRITE_REVIEW_URL =
+  'https://www.google.com/search?kgmid=/g/11zzzv7wvh&hl=es-419&q=Suplementos+Top#lkt=LocalPoiReviews';
 
 const AVATAR_COLORS = ['#16A34A', '#2563EB', '#7C3AED', '#D97706', '#DB2777', '#0891B2'];
 
+const GoogleGIcon: React.FC<{ size?: number }> = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <path
+      d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+      fill="#4285F4"
+    />
+    <path
+      d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+      fill="#34A853"
+    />
+    <path
+      d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+      fill="#FBBC05"
+    />
+    <path
+      d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+      fill="#EA4335"
+    />
+  </svg>
+);
+
 export const GoogleReviews: React.FC = () => {
   const { settings } = useStore();
+  const [lightboxImg, setLightboxImg] = useState<{ url: string; author: string } | null>(null);
+
   const reviewsUrl = settings.googleReviewsUrl || OFFICIAL_GOOGLE_REVIEWS_URL;
+  const writeReviewUrl = settings.googleWriteReviewUrl || OFFICIAL_GOOGLE_WRITE_REVIEW_URL;
   const ratingScore = settings.googleRating || '5.0';
   const realReviews = (settings.googleReviews || []).filter(
     (r) => r.name.trim() && r.comment.trim()
   );
 
-  // Duplicate list only when we have real reviews so marquee loops smoothly
-  const marqueeReviews = realReviews.length > 0
-    ? [...realReviews, ...realReviews, ...(realReviews.length < 4 ? realReviews : [])]
-    : [];
+  // Duplicate list so marquee loops seamlessly without jumps
+  const marqueeReviews =
+    realReviews.length > 0
+      ? [...realReviews, ...realReviews, ...(realReviews.length < 4 ? realReviews : [])]
+      : [];
 
   return (
     <section className="google-reviews-section" aria-label="Opiniones reales de clientes en Google">
       <div className="container">
-        {/* Header with clickable official Google Maps profile badge */}
+        {/* Clean Header with Google Rating Badge + Title */}
         <div className="google-reviews-header">
+          <div className="google-header-left">
+            <span className="google-eyebrow">OPINIONES VERIFICADAS</span>
+            <h2 className="google-title">Reseñas reales en Google</h2>
+            <p className="google-subtitle">
+              Conocé la experiencia de quienes retiran en Recoleta y compran desde todo el país.
+            </p>
+          </div>
+
           <a
             href={reviewsUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="google-badge-box"
-            title="Ver perfil y reseñas reales en Google"
+            title="Ver perfil oficial en Google Maps"
           >
             <div className="google-g-logo">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                  fill="#4285F4"
-                />
-                <path
-                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                  fill="#34A853"
-                />
-                <path
-                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                  fill="#FBBC05"
-                />
-                <path
-                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                  fill="#EA4335"
-                />
-              </svg>
+              <GoogleGIcon size={24} />
             </div>
             <div>
               <div className="google-score-row">
@@ -60,63 +78,42 @@ export const GoogleReviews: React.FC = () => {
                   ))}
                 </div>
               </div>
-              <span className="google-score-text">
-                Reseñas verificadas en Google Maps · Sede Recoleta
-              </span>
+              <span className="google-score-text">Google Maps · Sede Recoleta</span>
             </div>
           </a>
-
-          <div className="google-header-right">
-            <div className="google-header-copy">
-              <h2 className="google-title">Reseñas reales en Google</h2>
-              <p className="google-subtitle">
-                Conocé la experiencia real de quienes retiran en Recoleta y compran desde todo el país.
-              </p>
-            </div>
-            <a
-              href={reviewsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="google-cta-btn"
-            >
-              <span>Ver reseñas en Google</span>
-              <ExternalLink size={14} />
-            </a>
-          </div>
         </div>
       </div>
 
-      {/* Moving Carousel when real Google Reviews are loaded */}
-      {marqueeReviews.length > 0 ? (
+      {/* Continuous Moving Carousel with Photo Support */}
+      {marqueeReviews.length > 0 && (
         <div className="google-marquee-viewport">
           <div className="google-marquee-track">
             {marqueeReviews.map((rev, index) => (
-              <a
-                key={`${rev.id}-${index}`}
-                href={reviewsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="review-card"
-              >
-                <div className="review-card-head">
-                  <div
-                    className="review-avatar"
-                    style={{ backgroundColor: AVATAR_COLORS[index % AVATAR_COLORS.length] }}
-                  >
-                    {rev.name.trim().charAt(0).toUpperCase()}
-                  </div>
-                  <div className="review-author-meta">
-                    <span className="review-author-name">{rev.name}</span>
-                    <div className="review-verified-row">
-                      <CheckCircle2 size={12} className="review-check-icon" />
-                      <span>Reseña en Google</span>
-                      {rev.date && (
-                        <>
-                          <span className="review-dot">·</span>
-                          <span>{rev.date}</span>
-                        </>
-                      )}
+              <article key={`${rev.id}-${index}`} className="review-card">
+                <div className="review-card-top">
+                  <div className="review-card-head">
+                    <div
+                      className="review-avatar"
+                      style={{ backgroundColor: AVATAR_COLORS[index % AVATAR_COLORS.length] }}
+                    >
+                      {rev.name.trim().charAt(0).toUpperCase()}
                     </div>
+                    <div className="review-author-meta">
+                      <span className="review-author-name">{rev.name}</span>
+                      <div className="review-verified-row">
+                        <CheckCircle2 size={12} className="review-check-icon" />
+                        <span>Google</span>
+                        {rev.date && (
+                          <>
+                            <span className="review-dot">·</span>
+                            <span>{rev.date}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="review-g-mini" title="Publicado en Google">
+                    <GoogleGIcon size={16} />
                   </div>
                 </div>
 
@@ -126,56 +123,92 @@ export const GoogleReviews: React.FC = () => {
                   ))}
                 </div>
 
-                <p className="review-comment">"{rev.comment}"</p>
-              </a>
+                <p className="review-comment">“{rev.comment}”</p>
+
+                {rev.photoUrl && (
+                  <button
+                    type="button"
+                    className="review-photo-thumb"
+                    onClick={() => setLightboxImg({ url: rev.photoUrl!, author: rev.name })}
+                    title="Ampliar foto de la reseña"
+                  >
+                    <img
+                      src={rev.photoUrl}
+                      alt={`Foto adjunta en reseña de ${rev.name}`}
+                      loading="lazy"
+                    />
+                    <span className="review-photo-pill">
+                      <Camera size={11} />
+                      <span>Ver foto</span>
+                    </span>
+                  </button>
+                )}
+              </article>
             ))}
           </div>
         </div>
-      ) : (
-        /* Clean Direct Official Google Card (Zero fake invented reviews) */
-        <div className="container">
-          <div className="google-direct-card">
-            <div className="google-direct-left">
-              <div className="google-direct-stars">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} size={18} fill="#FBBC05" color="#FBBC05" />
-                ))}
-                <span className="google-direct-tag">Perfil Oficial en Google</span>
-              </div>
-              <h3 className="google-direct-heading">
-                Consultá todas las opiniones reales de nuestros clientes en Google Maps
-              </h3>
-              <p className="google-direct-desc">
-                Podés leer cada reseña original verificada por Google o dejar tu propia opinión después de comprar o retirar en Recoleta.
-              </p>
-            </div>
-            <div className="google-direct-actions">
-              <a
-                href={reviewsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="google-direct-btn-primary"
-              >
-                <ExternalLink size={15} />
-                <span>Leer reseñas en Google</span>
-              </a>
-              <a
-                href={reviewsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="google-direct-btn-secondary"
-              >
-                <MessageSquarePlus size={15} />
-                <span>Dejar mi opinión</span>
-              </a>
-            </div>
+      )}
+
+      {/* Clean, Polished Action Bar: Leer reseñas en Google + Dejar una reseña */}
+      <div className="container">
+        <div className="google-actions-strip">
+          <div className="google-actions-copy">
+            <span className="google-direct-tag">PERFIL OFICIAL EN GOOGLE</span>
+            <p className="google-actions-text">
+              ¿Ya compraste o retiraste en Recoleta? Leé todas las reseñas o dejá tu opinión en Google.
+            </p>
+          </div>
+          <div className="google-direct-actions">
+            <a
+              href={reviewsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="google-direct-btn-primary"
+            >
+              <GoogleGIcon size={16} />
+              <span>Leer reseñas en Google</span>
+              <ExternalLink size={14} />
+            </a>
+            <a
+              href={writeReviewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="google-direct-btn-secondary"
+            >
+              <MessageSquarePlus size={16} />
+              <span>Dejar una reseña</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Lightbox modal for review photos */}
+      {lightboxImg && (
+        <div
+          className="review-lightbox-backdrop"
+          onClick={() => setLightboxImg(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Foto de reseña de ${lightboxImg.author}`}
+        >
+          <div className="review-lightbox-box" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="review-lightbox-close"
+              onClick={() => setLightboxImg(null)}
+              aria-label="Cerrar foto"
+            >
+              <X size={18} />
+            </button>
+            <img src={lightboxImg.url} alt={`Foto de ${lightboxImg.author}`} />
+            <span className="review-lightbox-caption">Foto compartida por {lightboxImg.author} en Google</span>
           </div>
         </div>
       )}
 
       <style>{`
         .google-reviews-section {
-          padding: 2.75rem 0 2.5rem;
+          padding: 2.75rem 0 2.75rem;
           background: #F8FAFC;
           border-top: 1px solid #E2E8F0;
           border-bottom: 1px solid #E2E8F0;
@@ -184,21 +217,52 @@ export const GoogleReviews: React.FC = () => {
 
         .google-reviews-header {
           display: flex;
-          align-items: center;
+          align-items: flex-end;
           justify-content: space-between;
-          gap: 1.5rem;
-          margin-bottom: 1.75rem;
+          gap: 1.25rem;
+          margin-bottom: 1.5rem;
           flex-wrap: wrap;
+        }
+
+        .google-header-left {
+          max-width: 600px;
+        }
+
+        .google-eyebrow {
+          display: inline-block;
+          font-size: 0.7rem;
+          font-weight: 800;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: #16A34A;
+          margin-bottom: 0.25rem;
+        }
+
+        .google-title {
+          font-family: var(--font-display);
+          font-size: clamp(1.3rem, 1.9vw, 1.65rem);
+          font-weight: 800;
+          color: #0F172A;
+          margin: 0;
+          letter-spacing: -0.02em;
+          line-height: 1.2;
+        }
+
+        .google-subtitle {
+          font-size: 0.88rem;
+          color: #64748B;
+          margin: 0.3rem 0 0;
+          line-height: 1.45;
         }
 
         .google-badge-box {
           display: inline-flex;
           align-items: center;
-          gap: 0.85rem;
+          gap: 0.8rem;
           background: #FFFFFF;
-          border: 1px solid #E2E8F0;
-          padding: 0.7rem 1.05rem;
-          border-radius: 12px;
+          border: 1.5px solid #E2E8F0;
+          padding: 0.65rem 1rem;
+          border-radius: 14px;
           box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
           text-decoration: none;
           transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
@@ -216,14 +280,14 @@ export const GoogleReviews: React.FC = () => {
           justify-content: center;
           background: #F8FAFC;
           padding: 6px;
-          border-radius: 8px;
+          border-radius: 10px;
           flex-shrink: 0;
         }
 
         .google-score-row {
           display: flex;
           align-items: center;
-          gap: 0.5rem;
+          gap: 0.45rem;
         }
 
         .google-score-num {
@@ -240,79 +304,19 @@ export const GoogleReviews: React.FC = () => {
         }
 
         .google-score-text {
-          font-size: 0.73rem;
+          font-size: 0.72rem;
           color: #64748B;
-          font-weight: 500;
+          font-weight: 600;
           display: block;
           margin-top: 2px;
         }
 
-        .google-header-right {
-          display: flex;
-          align-items: center;
-          gap: 1.25rem;
-          flex-wrap: wrap;
-        }
-
-        .google-header-copy {
-          text-align: right;
-        }
-
-        @media (max-width: 768px) {
-          .google-header-copy {
-            text-align: left;
-            width: 100%;
-          }
-          .google-header-right {
-            width: 100%;
-            justify-content: space-between;
-          }
-        }
-
-        .google-title {
-          font-family: var(--font-display);
-          font-size: 1.3rem;
-          font-weight: 800;
-          color: #0F172A;
-          margin: 0;
-          letter-spacing: -0.02em;
-        }
-
-        .google-subtitle {
-          font-size: 0.84rem;
-          color: #64748B;
-          margin: 0.2rem 0 0;
-        }
-
-        .google-cta-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.45rem;
-          background: #FFFFFF;
-          color: #0F172A;
-          border: 1.5px solid #CBD5E1;
-          padding: 0.55rem 1.05rem;
-          border-radius: 999px;
-          font-size: 0.82rem;
-          font-weight: 700;
-          text-decoration: none;
-          white-space: nowrap;
-          box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-          transition: all 0.15s ease;
-        }
-
-        .google-cta-btn:hover {
-          background: #0F172A;
-          color: #FFFFFF;
-          border-color: #0F172A;
-        }
-
-        /* Continuous Marquee Animation */
+        /* Continuous Smooth Carousel */
         .google-marquee-viewport {
           position: relative;
           width: 100%;
           overflow: hidden;
-          padding: 0.5rem 0 1rem;
+          padding: 0.5rem 0 1.4rem;
         }
 
         .google-marquee-viewport::before,
@@ -321,7 +325,7 @@ export const GoogleReviews: React.FC = () => {
           position: absolute;
           top: 0;
           bottom: 0;
-          width: 60px;
+          width: 48px;
           z-index: 2;
           pointer-events: none;
         }
@@ -338,9 +342,11 @@ export const GoogleReviews: React.FC = () => {
 
         .google-marquee-track {
           display: flex;
-          gap: 1.25rem;
+          align-items: stretch;
+          gap: 1.15rem;
           width: max-content;
-          animation: marqueeScroll 45s linear infinite;
+          animation: marqueeScroll 42s linear infinite;
+          padding-left: 1rem;
         }
 
         .google-marquee-track:hover {
@@ -357,30 +363,42 @@ export const GoogleReviews: React.FC = () => {
         }
 
         .review-card {
-          width: 320px;
+          width: 310px;
           flex-shrink: 0;
           background: #FFFFFF;
-          border: 1px solid #E2E8F0;
-          border-radius: 14px;
-          padding: 1.25rem;
-          box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+          border: 1.5px solid #E2E8F0;
+          border-radius: 16px;
+          padding: 1.2rem;
+          box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
           transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
           display: flex;
           flex-direction: column;
-          gap: 0.65rem;
-          text-decoration: none;
+          gap: 0.6rem;
         }
 
         .review-card:hover {
           transform: translateY(-3px);
-          box-shadow: 0 10px 24px -4px rgba(15, 23, 42, 0.09);
+          box-shadow: 0 12px 26px -4px rgba(15, 23, 42, 0.1);
           border-color: #CBD5E1;
+        }
+
+        .review-card-top {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.5rem;
         }
 
         .review-card-head {
           display: flex;
           align-items: center;
-          gap: 0.75rem;
+          gap: 0.7rem;
+          min-width: 0;
+        }
+
+        .review-g-mini {
+          flex-shrink: 0;
+          opacity: 0.9;
         }
 
         .review-avatar {
@@ -392,7 +410,7 @@ export const GoogleReviews: React.FC = () => {
           align-items: center;
           justify-content: center;
           font-weight: 800;
-          font-size: 0.95rem;
+          font-size: 0.92rem;
           flex-shrink: 0;
         }
 
@@ -414,7 +432,7 @@ export const GoogleReviews: React.FC = () => {
         .review-verified-row {
           display: flex;
           align-items: center;
-          gap: 0.35rem;
+          gap: 0.3rem;
           font-size: 0.72rem;
           color: #64748B;
         }
@@ -438,120 +456,237 @@ export const GoogleReviews: React.FC = () => {
           line-height: 1.5;
           color: #334155;
           margin: 0;
-          display: -webkit-box;
-          -webkit-line-clamp: 4;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
+          flex: 1;
         }
 
-        /* Official Direct Google Reviews Card */
-        .google-direct-card {
-          background: #FFFFFF;
+        /* Optional Customer Review Photo Thumbnail */
+        .review-photo-thumb {
+          position: relative;
+          width: 100%;
+          height: 112px;
+          border-radius: 10px;
+          overflow: hidden;
           border: 1px solid #E2E8F0;
+          background: #F8FAFC;
+          padding: 0;
+          cursor: pointer;
+          margin-top: 0.25rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: border-color 0.15s ease;
+        }
+
+        .review-photo-thumb:hover {
+          border-color: #16A34A;
+        }
+
+        .review-photo-thumb img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          background: #F8FAFC;
+          padding: 0.35rem;
+          display: block;
+          transition: transform 0.25s ease;
+        }
+
+        .review-photo-thumb:hover img {
+          transform: scale(1.04);
+        }
+
+        .review-photo-pill {
+          position: absolute;
+          right: 8px;
+          bottom: 8px;
+          display: inline-flex;
+          align-items: center;
+          gap: 0.3rem;
+          background: rgba(15, 23, 42, 0.78);
+          backdrop-filter: blur(4px);
+          color: #FFFFFF;
+          font-size: 0.68rem;
+          font-weight: 700;
+          padding: 0.22rem 0.55rem;
+          border-radius: 999px;
+        }
+
+        /* Polished Bottom Action Strip */
+        .google-actions-strip {
+          background: #FFFFFF;
+          border: 1.5px solid #E2E8F0;
           border-radius: 16px;
-          padding: 1.6rem 1.75rem;
+          padding: 1.15rem 1.4rem;
           box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 1.5rem;
+          gap: 1.1rem;
           flex-wrap: wrap;
         }
 
-        .google-direct-left {
-          max-width: 640px;
-        }
-
-        .google-direct-stars {
+        .google-actions-copy {
           display: flex;
-          align-items: center;
-          gap: 0.25rem;
-          margin-bottom: 0.55rem;
+          flex-direction: column;
+          gap: 0.3rem;
+          max-width: 520px;
         }
 
         .google-direct-tag {
-          margin-left: 0.5rem;
-          font-size: 0.7rem;
+          align-self: flex-start;
+          font-size: 0.68rem;
           font-weight: 800;
           text-transform: uppercase;
           letter-spacing: 0.06em;
           color: #15803D;
           background: #DCFCE7;
-          padding: 0.2rem 0.55rem;
+          padding: 0.2rem 0.6rem;
           border-radius: 999px;
         }
 
-        .google-direct-heading {
-          font-family: var(--font-display);
-          font-size: 1.1rem;
-          font-weight: 800;
-          color: #0F172A;
-          margin: 0 0 0.35rem;
-        }
-
-        .google-direct-desc {
+        .google-actions-text {
           font-size: 0.86rem;
-          color: #64748B;
+          color: #475569;
           margin: 0;
-          line-height: 1.5;
+          line-height: 1.45;
+          font-weight: 500;
         }
 
         .google-direct-actions {
           display: flex;
-          gap: 0.75rem;
+          align-items: center;
+          gap: 0.7rem;
           flex-wrap: wrap;
         }
 
         .google-direct-btn-primary {
           display: inline-flex;
           align-items: center;
-          gap: 0.45rem;
-          background: #16A34A;
-          color: #FFFFFF;
-          padding: 0.68rem 1.2rem;
-          border-radius: 8px;
-          font-size: 0.84rem;
-          font-weight: 700;
+          justify-content: center;
+          gap: 0.5rem;
+          background: #FFFFFF;
+          color: #0F172A;
+          border: 1.5px solid #CBD5E1;
+          padding: 0.72rem 1.25rem;
+          border-radius: 999px;
+          font-family: var(--font-display);
+          font-size: 0.85rem;
+          font-weight: 800;
           text-decoration: none;
-          transition: background 0.15s ease;
+          white-space: nowrap;
+          box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+          transition: all 0.18s ease;
         }
 
         .google-direct-btn-primary:hover {
-          background: #15803D;
+          border-color: #0F172A;
+          background: #F8FAFC;
+          transform: translateY(-1px);
         }
 
         .google-direct-btn-secondary {
           display: inline-flex;
           align-items: center;
-          gap: 0.45rem;
-          background: #F8FAFC;
-          color: #0F172A;
-          border: 1px solid #CBD5E1;
-          padding: 0.68rem 1.15rem;
-          border-radius: 8px;
-          font-size: 0.84rem;
-          font-weight: 700;
+          justify-content: center;
+          gap: 0.5rem;
+          background: #16A34A;
+          color: #FFFFFF;
+          border: 1.5px solid #16A34A;
+          padding: 0.72rem 1.3rem;
+          border-radius: 999px;
+          font-family: var(--font-display);
+          font-size: 0.85rem;
+          font-weight: 800;
           text-decoration: none;
-          transition: background 0.15s ease, border-color 0.15s ease;
+          white-space: nowrap;
+          box-shadow: 0 4px 14px rgba(22, 163, 74, 0.28);
+          transition: all 0.18s ease;
         }
 
         .google-direct-btn-secondary:hover {
-          background: #F1F5F9;
-          border-color: #94A3B8;
+          background: #15803D;
+          border-color: #15803D;
+          transform: translateY(-1px);
         }
 
-        @media (max-width: 600px) {
-          .google-direct-card {
-            padding: 1.25rem;
+        @media (max-width: 640px) {
+          .google-reviews-header {
+            align-items: flex-start;
+          }
+          .google-badge-box {
+            width: 100%;
+          }
+          .review-card {
+            width: 280px;
+          }
+          .google-actions-strip {
+            padding: 1.15rem;
           }
           .google-direct-actions {
             width: 100%;
+            flex-direction: column;
           }
           .google-direct-btn-primary,
           .google-direct-btn-secondary {
-            flex: 1;
-            justify-content: center;
+            width: 100%;
           }
+        }
+
+        /* Lightbox */
+        .review-lightbox-backdrop {
+          position: fixed;
+          inset: 0;
+          background: rgba(15, 23, 42, 0.78);
+          backdrop-filter: blur(4px);
+          z-index: 9999;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 1.25rem;
+        }
+
+        .review-lightbox-box {
+          position: relative;
+          background: #FFFFFF;
+          border-radius: 16px;
+          padding: 1rem;
+          max-width: 480px;
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 0.75rem;
+          box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+        }
+
+        .review-lightbox-box img {
+          max-height: 65vh;
+          width: 100%;
+          object-fit: contain;
+          border-radius: 10px;
+          background: #F8FAFC;
+        }
+
+        .review-lightbox-caption {
+          font-size: 0.82rem;
+          font-weight: 600;
+          color: #475569;
+        }
+
+        .review-lightbox-close {
+          position: absolute;
+          top: 10px;
+          right: 10px;
+          width: 34px;
+          height: 34px;
+          border-radius: 50%;
+          border: 1px solid #E2E8F0;
+          background: #FFFFFF;
+          color: #0F172A;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
         }
       `}</style>
     </section>

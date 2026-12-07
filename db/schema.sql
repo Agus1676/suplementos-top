@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS store_settings (
   instagram_handle TEXT NOT NULL DEFAULT '@suplementos_topp',
   instagram_reel_urls JSONB NOT NULL DEFAULT '[]'::jsonb,
   google_reviews_url TEXT NOT NULL DEFAULT 'https://share.google/PDpjMxsu4OHKJft0u',
+  google_write_review_url TEXT NOT NULL DEFAULT 'https://www.google.com/search?kgmid=/g/11zzzv7wvh&hl=es-419&q=Suplementos+Top#lkt=LocalPoiReviews',
   google_rating TEXT NOT NULL DEFAULT '5.0',
   google_reviews JSONB NOT NULL DEFAULT '[]'::jsonb,
   hours_description TEXT NOT NULL DEFAULT 'Lunes a Viernes de 8:00 a 23:00 hs | Sábados de 10:00 a 18:00 hs',

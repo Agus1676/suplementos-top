@@ -355,7 +355,7 @@ export default async function handler(req, res) {
             INSERT INTO store_settings (
               id, store_name, legal_name, support_phone, support_email,
               instagram, instagram_handle, instagram_reel_urls,
-              google_reviews_url, google_rating, google_reviews,
+              google_reviews_url, google_write_review_url, google_rating, google_reviews,
               hours_description, pickup_address, dispatch_address,
               free_shipping_threshold_in_cents, flat_shipping_rate_in_cents,
               shipping_rates, transfer_discount_percent, bank_alias, bank_cvu, bank_holder, updated_at
@@ -369,6 +369,7 @@ export default async function handler(req, res) {
               ${s.instagramHandle || '@suplementos_topp'},
               ${JSON.stringify(s.instagramReelUrls || [])}::jsonb,
               ${s.googleReviewsUrl || ''},
+              ${s.googleWriteReviewUrl || 'https://www.google.com/search?kgmid=/g/11zzzv7wvh&hl=es-419&q=Suplementos+Top#lkt=LocalPoiReviews'},
               ${s.googleRating || '5.0'},
               ${JSON.stringify(s.googleReviews || [])}::jsonb,
               ${s.hoursDescription || ''},
@@ -392,6 +393,7 @@ export default async function handler(req, res) {
               instagram_handle = EXCLUDED.instagram_handle,
               instagram_reel_urls = EXCLUDED.instagram_reel_urls,
               google_reviews_url = EXCLUDED.google_reviews_url,
+              google_write_review_url = EXCLUDED.google_write_review_url,
               google_rating = EXCLUDED.google_rating,
               google_reviews = EXCLUDED.google_reviews,
               hours_description = EXCLUDED.hours_description,

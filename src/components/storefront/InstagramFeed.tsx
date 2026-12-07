@@ -1,9 +1,28 @@
 import React from 'react';
-import { Instagram, ExternalLink, MapPin, ShieldCheck, MessageCircle, Play } from 'lucide-react';
+import { ExternalLink, Play } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 
 const OFFICIAL_IG_URL =
   'https://www.instagram.com/suplementos_topp?jplx=MXI4bXl5aGUweWtucw%3D%3D&utm_source=qr';
+
+const InstagramLogoSvg: React.FC<{ size?: number }> = ({ size = 18 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <rect x="2" y="2" width="20" height="20" rx="5.5" stroke="currentColor" strokeWidth="2.1" />
+    <circle cx="12" cy="12" r="4.3" stroke="currentColor" strokeWidth="2.1" />
+    <circle cx="17.6" cy="6.4" r="1.25" fill="currentColor" />
+  </svg>
+);
+
+const WhatsAppLogoSvg: React.FC<{ size?: number }> = ({ size = 20 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
+    <path
+      fillRule="evenodd"
+      clipRule="evenodd"
+      d="M16.004 3C8.832 3 3 8.832 3 16.004c0 2.536.732 4.902 1.998 6.901L3.31 29l6.283-1.648A12.94 12.94 0 0 0 16.004 29C23.176 29 29 23.176 29 16.004 29 8.832 23.176 3 16.004 3Zm0 23.62a10.56 10.56 0 0 1-5.388-1.473l-.387-.23-3.729.978.995-3.635-.252-.401a10.565 10.565 0 0 1-1.62-5.635c0-5.855 4.764-10.62 10.62-10.62 2.836 0 5.502 1.105 7.507 3.112a10.553 10.553 0 0 1 3.112 7.508c0 5.855-4.764 10.62-10.62 10.62l-.238-.224Zm5.826-7.953c-.32-.16-1.89-.932-2.183-1.038-.293-.107-.506-.16-.72.16-.213.32-.826 1.038-1.012 1.252-.187.213-.373.24-.693.08-.32-.16-1.35-.497-2.571-1.586-.95-.847-1.592-1.893-1.778-2.213-.186-.32-.02-.493.14-.652.144-.143.32-.373.48-.56.16-.186.213-.32.32-.533.106-.213.053-.4-.027-.56-.08-.16-.72-1.733-.986-2.372-.26-.623-.524-.539-.72-.549l-.613-.011c-.213 0-.56.08-.853.4-.293.32-1.12 1.093-1.12 2.666 0 1.573 1.146 3.093 1.306 3.306.16.213 2.255 3.443 5.464 4.828.763.33 1.359.527 1.824.674.766.244 1.464.209 2.015.127.615-.092 1.89-.773 2.156-1.52.266-.746.266-1.386.186-1.52-.08-.133-.293-.213-.613-.373Z"
+      fill="currentColor"
+    />
+  </svg>
+);
 
 /**
  * Extracts the Instagram shortcode from any Reel or Post URL and builds
@@ -32,6 +51,7 @@ export const InstagramFeed: React.FC = () => {
   const profileUrl = settings.instagram || OFFICIAL_IG_URL;
   const username = extractInstagramUsername(profileUrl, settings.instagramHandle);
   const handle = `@${username}`;
+  const whatsappUrl = `https://wa.me/${(settings.supportPhone || '5491165652990').replace(/[^0-9]/g, '')}`;
 
   const reelEmbeds = (settings.instagramReelUrls || [])
     .map((url) => ({
@@ -45,7 +65,7 @@ export const InstagramFeed: React.FC = () => {
   return (
     <section className="ig-feed-section" aria-label="Instagram oficial de Suplementos Top">
       <div className="container">
-        {/* Section Header */}
+        {/* Clean Section Header (removed redundant info box & duplicate follow button above profile) */}
         <div className="ig-header-row">
           <div className="ig-header-copy">
             <span className="ig-eyebrow">INSTAGRAM OFICIAL · {handle}</span>
@@ -53,43 +73,6 @@ export const InstagramFeed: React.FC = () => {
             <p className="ig-subtitle">
               Ingresos de stock, asesoramiento real desde Recoleta y envíos diarios a todo el país.
             </p>
-          </div>
-          <a
-            href={profileUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ig-follow-btn"
-          >
-            <Instagram size={17} />
-            <span>Seguinos {handle}</span>
-            <ExternalLink size={14} />
-          </a>
-        </div>
-
-        {/* Authentic Brand Info Bar (no inflated fake numbers) */}
-        <div className="ig-trust-strip">
-          <div className="ig-trust-item">
-            <Instagram size={18} className="ig-trust-icon" />
-            <div>
-              <strong>{handle}</strong>
-              <span>Cuenta oficial verificada del local</span>
-            </div>
-          </div>
-          <div className="ig-trust-divider" />
-          <div className="ig-trust-item">
-            <MapPin size={18} className="ig-trust-icon" />
-            <div>
-              <strong>Recoleta, CABA</strong>
-              <span>Gimnasio Top Shape · Uriburu 1163</span>
-            </div>
-          </div>
-          <div className="ig-trust-divider" />
-          <div className="ig-trust-item">
-            <ShieldCheck size={18} className="ig-trust-icon" />
-            <div>
-              <strong>100% Originales</strong>
-              <span>Stock real con precinto de fábrica</span>
-            </div>
           </div>
         </div>
 
@@ -122,7 +105,7 @@ export const InstagramFeed: React.FC = () => {
             ))}
           </div>
         ) : (
-          /* Official Live Profile Embed directly from Instagram (@suplementos_topp) with polished typography header */
+          /* Official Live Profile Embed directly from Instagram (@suplementos_topp) */
           <div className="ig-profile-embed-card">
             <div className="ig-custom-profile-head">
               <a
@@ -153,11 +136,12 @@ export const InstagramFeed: React.FC = () => {
                 rel="noopener noreferrer"
                 className="ig-head-follow-cta"
               >
-                <Instagram size={15} />
+                <InstagramLogoSvg size={16} />
                 <span>Ver perfil</span>
               </a>
             </div>
 
+            {/* Tight responsive 3x2 grid viewport — zero trailing white gap */}
             <div className="ig-profile-embed-frame-wrap">
               <div className="ig-profile-iframe-scaler">
                 <iframe
@@ -166,15 +150,18 @@ export const InstagramFeed: React.FC = () => {
                   className="ig-profile-embed-iframe"
                   loading="lazy"
                   scrolling="no"
-                  allowTransparency
                 />
               </div>
             </div>
+
+            {/* Clean Bottom CTA Bar with Official Instagram & WhatsApp Pills */}
             <div className="ig-profile-embed-bar">
               <div className="ig-profile-embed-info">
-                <Instagram size={18} className="ig-bar-icon" />
+                <span className="ig-bar-badge-icon">
+                  <InstagramLogoSvg size={18} />
+                </span>
                 <span>
-                  Mirá todos los Reels, ingresos y promociones en vivo desde <strong>{handle}</strong>
+                  Mirá todos los Reels, ingresos y promos en vivo desde <strong>{handle}</strong>
                 </span>
               </div>
               <div className="ig-profile-embed-actions">
@@ -182,20 +169,20 @@ export const InstagramFeed: React.FC = () => {
                   href={profileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="ig-btn-primary"
+                  className="ig-pill-instagram"
                 >
-                  <Instagram size={15} />
+                  <InstagramLogoSvg size={17} />
                   <span>Ver Reels en Instagram</span>
                   <ExternalLink size={13} />
                 </a>
                 <a
-                  href={`https://wa.me/${(settings.supportPhone || '5491165652990').replace(/[^0-9]/g, '')}`}
+                  href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="ig-btn-secondary"
+                  className="ig-pill-whatsapp"
                 >
-                  <MessageCircle size={15} />
-                  <span>Consultar por WhatsApp</span>
+                  <WhatsAppLogoSvg size={20} />
+                  <span>WhatsApp</span>
                 </a>
               </div>
             </div>
@@ -205,7 +192,7 @@ export const InstagramFeed: React.FC = () => {
 
       <style>{`
         .ig-feed-section {
-          padding: 2.75rem 0 3.25rem;
+          padding: 2.75rem 0 2.75rem;
           background: #FFFFFF;
           border-top: 1px solid #E2E8F0;
         }
@@ -215,7 +202,7 @@ export const InstagramFeed: React.FC = () => {
           align-items: flex-end;
           justify-content: space-between;
           gap: 1.25rem;
-          margin-bottom: 1.4rem;
+          margin-bottom: 1.25rem;
           flex-wrap: wrap;
         }
 
@@ -235,7 +222,7 @@ export const InstagramFeed: React.FC = () => {
 
         .ig-title {
           font-family: var(--font-display);
-          font-size: clamp(1.25rem, 1.8vw, 1.7rem);
+          font-size: clamp(1.3rem, 1.9vw, 1.7rem);
           font-weight: 800;
           color: #0F172A;
           letter-spacing: -0.02em;
@@ -248,88 +235,6 @@ export const InstagramFeed: React.FC = () => {
           color: #64748B;
           margin: 0;
           line-height: 1.45;
-        }
-
-        .ig-follow-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.45rem;
-          background: #0F172A;
-          color: #FFFFFF;
-          border: 1.5px solid #0F172A;
-          border-radius: 999px;
-          padding: 0.6rem 1.2rem;
-          font-size: 0.84rem;
-          font-weight: 700;
-          text-decoration: none;
-          box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
-          transition: transform 0.18s ease, background 0.18s ease;
-          white-space: nowrap;
-        }
-
-        .ig-follow-btn:hover {
-          background: #16A34A;
-          border-color: #16A34A;
-          transform: translateY(-1px);
-        }
-
-        /* Real Brand Info Strip */
-        .ig-trust-strip {
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 0.9rem;
-          background: #F8FAFC;
-          border: 1px solid #E2E8F0;
-          border-radius: 14px;
-          padding: 1rem 1.25rem;
-          margin-bottom: 1.5rem;
-          box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-        }
-
-        @media (min-width: 768px) {
-          .ig-trust-strip {
-            grid-template-columns: 1fr auto 1fr auto 1fr;
-            align-items: center;
-          }
-        }
-
-        .ig-trust-item {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-        }
-
-        .ig-trust-icon {
-          color: #16A34A;
-          flex-shrink: 0;
-        }
-
-        .ig-trust-item strong {
-          display: block;
-          font-family: var(--font-display);
-          font-size: 0.88rem;
-          font-weight: 800;
-          color: #0F172A;
-          line-height: 1.2;
-        }
-
-        .ig-trust-item span {
-          display: block;
-          font-size: 0.76rem;
-          color: #64748B;
-        }
-
-        .ig-trust-divider {
-          display: none;
-        }
-
-        @media (min-width: 768px) {
-          .ig-trust-divider {
-            display: block;
-            width: 1px;
-            height: 32px;
-            background: #E2E8F0;
-          }
         }
 
         /* Real Embedded Reels Grid */
@@ -399,9 +304,9 @@ export const InstagramFeed: React.FC = () => {
         .ig-profile-embed-card {
           background: #FFFFFF;
           border: 1.5px solid #E2E8F0;
-          border-radius: 16px;
+          border-radius: 18px;
           overflow: hidden;
-          box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+          box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
         }
 
         .ig-custom-profile-head {
@@ -424,8 +329,8 @@ export const InstagramFeed: React.FC = () => {
         }
 
         .ig-avatar-ring {
-          width: 54px;
-          height: 54px;
+          width: 52px;
+          height: 52px;
           border-radius: 999px;
           padding: 2.5px;
           background: linear-gradient(135deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%);
@@ -468,13 +373,13 @@ export const InstagramFeed: React.FC = () => {
         }
 
         .ig-profile-verified-dot {
-          font-size: 0.65rem;
+          font-size: 0.64rem;
           font-weight: 800;
           text-transform: uppercase;
           letter-spacing: 0.05em;
           color: #15803D;
           background: #DCFCE7;
-          padding: 0.12rem 0.45rem;
+          padding: 0.12rem 0.48rem;
           border-radius: 999px;
         }
 
@@ -508,45 +413,49 @@ export const InstagramFeed: React.FC = () => {
         .ig-head-follow-cta {
           display: inline-flex;
           align-items: center;
-          gap: 0.4rem;
+          gap: 0.45rem;
           background: #0F172A;
           color: #FFFFFF;
-          padding: 0.5rem 0.95rem;
-          border-radius: 8px;
-          font-size: 0.8rem;
+          padding: 0.55rem 1.05rem;
+          border-radius: 999px;
+          font-family: var(--font-display);
+          font-size: 0.82rem;
           font-weight: 700;
           text-decoration: none;
           white-space: nowrap;
-          transition: background 0.15s ease;
+          transition: background 0.15s ease, transform 0.15s ease;
         }
 
         .ig-head-follow-cta:hover {
           background: #16A34A;
+          transform: translateY(-1px);
         }
 
+        /* Tight 3x2 Grid Frame — crops Instagram's redundant header and removes trailing white gap */
         .ig-profile-embed-frame-wrap {
           width: 100%;
-          background: #FAFAFA;
+          background: #FFFFFF;
           display: flex;
           justify-content: center;
-          padding: 0.75rem;
+          padding: 0.65rem 0.75rem 0.5rem;
           overflow: hidden;
         }
 
         .ig-profile-iframe-scaler {
+          position: relative;
           width: 100%;
-          max-width: 960px;
-          height: 460px;
+          max-width: 720px;
+          aspect-ratio: 3 / 2.02;
           overflow: hidden;
           border-radius: 12px;
           background: #FFFFFF;
-          border: 1px solid #F1F5F9;
+          isolation: isolate;
         }
 
         .ig-profile-embed-iframe {
           width: 100%;
-          height: 550px;
-          margin-top: -88px;
+          height: calc(100% + 135px);
+          margin-top: -116px;
           border: 0;
           display: block;
           background: #FFFFFF;
@@ -561,7 +470,7 @@ export const InstagramFeed: React.FC = () => {
             height: 46px;
           }
           .ig-profile-handle {
-            font-size: 0.9rem;
+            font-size: 0.92rem;
           }
           .ig-profile-stats {
             font-size: 0.74rem;
@@ -571,101 +480,125 @@ export const InstagramFeed: React.FC = () => {
             justify-content: center;
           }
           .ig-profile-embed-frame-wrap {
-            padding: 0.45rem;
+            padding: 0.45rem 0.5rem 0.35rem;
           }
           .ig-profile-iframe-scaler {
-            height: 390px;
+            aspect-ratio: 3 / 2.02;
           }
           .ig-profile-embed-iframe {
-            width: 125%;
-            height: 600px;
-            margin-top: -86px;
-            transform: scale(0.8);
-            transform-origin: top left;
+            width: 100%;
+            height: calc(100% + 135px);
+            margin-top: -112px;
           }
         }
 
+        /* Bottom Action Bar with Official Brand Pills */
         .ig-profile-embed-bar {
           display: flex;
           align-items: center;
           justify-content: space-between;
           flex-wrap: wrap;
           gap: 1rem;
-          padding: 1rem 1.25rem;
-          background: #FFFFFF;
+          padding: 1.05rem 1.25rem;
+          background: #F8FAFC;
           border-top: 1px solid #E2E8F0;
         }
 
         .ig-profile-embed-info {
           display: flex;
           align-items: center;
-          gap: 0.6rem;
-          font-size: 0.85rem;
+          gap: 0.65rem;
+          font-size: 0.86rem;
           color: #334155;
+          line-height: 1.4;
         }
 
-        .ig-bar-icon {
-          color: #E1306C;
+        .ig-bar-badge-icon {
+          width: 34px;
+          height: 34px;
+          border-radius: 10px;
+          background: linear-gradient(135deg, #F58529 0%, #DD2A7B 52%, #8134AF 100%);
+          color: #FFFFFF;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
           flex-shrink: 0;
         }
 
         .ig-profile-embed-actions {
           display: flex;
           align-items: center;
-          gap: 0.65rem;
+          gap: 0.7rem;
           flex-wrap: wrap;
         }
 
-        .ig-btn-primary {
+        .ig-pill-instagram {
           display: inline-flex;
           align-items: center;
-          gap: 0.45rem;
-          background: #16A34A;
+          justify-content: center;
+          gap: 0.5rem;
+          height: 44px;
+          padding: 0 1.25rem;
+          border-radius: 9999px;
+          background: linear-gradient(135deg, #E1306C 0%, #C13584 55%, #833AB4 100%);
           color: #FFFFFF;
-          padding: 0.55rem 1.05rem;
-          border-radius: 8px;
-          font-size: 0.82rem;
-          font-weight: 700;
+          font-family: var(--font-display);
+          font-size: 0.86rem;
+          font-weight: 800;
+          letter-spacing: -0.01em;
           text-decoration: none;
-          transition: background 0.15s ease;
+          white-space: nowrap;
+          box-shadow: 0 5px 14px rgba(225, 48, 108, 0.28);
+          transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
         }
 
-        .ig-btn-primary:hover {
-          background: #15803D;
+        .ig-pill-instagram:hover {
+          transform: translateY(-1px);
+          filter: brightness(1.06);
+          box-shadow: 0 8px 20px rgba(225, 48, 108, 0.36);
+          color: #FFFFFF;
         }
 
-        .ig-btn-secondary {
+        .ig-pill-whatsapp {
           display: inline-flex;
           align-items: center;
-          gap: 0.45rem;
-          background: #F8FAFC;
-          color: #0F172A;
-          border: 1px solid #CBD5E1;
-          padding: 0.55rem 1rem;
-          border-radius: 8px;
-          font-size: 0.82rem;
-          font-weight: 700;
+          justify-content: center;
+          gap: 0.5rem;
+          height: 44px;
+          padding: 0 1.4rem;
+          border-radius: 9999px;
+          background: #25D366;
+          color: #FFFFFF;
+          font-family: var(--font-display);
+          font-size: 0.92rem;
+          font-weight: 800;
+          letter-spacing: -0.01em;
           text-decoration: none;
-          transition: background 0.15s ease, border-color 0.15s ease;
+          white-space: nowrap;
+          box-shadow: 0 5px 14px rgba(37, 211, 102, 0.32);
+          transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
         }
 
-        .ig-btn-secondary:hover {
-          background: #F1F5F9;
-          border-color: #94A3B8;
+        .ig-pill-whatsapp:hover {
+          background: #20BD5A;
+          transform: translateY(-1px);
+          box-shadow: 0 8px 20px rgba(37, 211, 102, 0.4);
+          color: #FFFFFF;
         }
 
-        @media (max-width: 540px) {
-          .ig-follow-btn {
-            width: 100%;
-            justify-content: center;
+        @media (max-width: 580px) {
+          .ig-profile-embed-bar {
+            padding: 1rem;
           }
           .ig-profile-embed-actions {
             width: 100%;
+            flex-direction: column;
+            gap: 0.6rem;
           }
-          .ig-btn-primary,
-          .ig-btn-secondary {
-            flex: 1;
-            justify-content: center;
+          .ig-pill-instagram,
+          .ig-pill-whatsapp {
+            width: 100%;
+            height: 46px;
           }
         }
       `}</style>

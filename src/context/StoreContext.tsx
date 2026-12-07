@@ -52,7 +52,7 @@ const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
 const ORDERS_KEY = 'suplementos_top_orders_v3';
 const PRODUCTS_KEY = 'suplementos_top_products_v6';
-const SETTINGS_KEY = 'suplementos_top_settings_v4';
+const SETTINGS_KEY = 'suplementos_top_settings_v5';
 
 export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [products, setProducts] = useState<Product[]>(() => {

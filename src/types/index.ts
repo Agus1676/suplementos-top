@@ -149,6 +149,7 @@ export interface GoogleReviewEntry {
   date: string;
   rating: number;
   comment: string;
+  photoUrl?: string;
 }
 
 export interface StoreSettings {
@@ -160,6 +161,7 @@ export interface StoreSettings {
   instagramHandle?: string;
   instagramReelUrls?: string[];
   googleReviewsUrl?: string;
+  googleWriteReviewUrl?: string;
   googleRating?: string;
   googleReviews?: GoogleReviewEntry[];
   hoursDescription: string;

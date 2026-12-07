@@ -5,6 +5,7 @@ import {
   Phone,
   ArrowRight,
   Clock,
+  ShieldCheck,
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { ProductCard } from '../../components/storefront/ProductCard';
@@ -429,38 +430,55 @@ export const HomePage: React.FC = () => {
       {/* 9. Human Community & Instagram Reels (Estilo ProteViking) */}
       <InstagramFeed />
 
-      {/* 10. Local SEO Semantic Authority Section */}
+      {/* 10. Local SEO Semantic Authority Section — Individual Cards */}
       <section className="seo-local-authority-section" aria-label="Información local de Suplementos Top en Recoleta">
         <div className="container">
-          <div className="seo-authority-card">
+          <div className="seo-authority-header">
+            <span className="section-eyebrow">SEDE OFICIAL CABA</span>
             <h2 className="seo-authority-title">
-              Tu Tienda de Suplementos Deportivos en Recoleta • Gimnasio Top Shape
+              Tu Tienda de Suplementos Deportivos en Recoleta · Gimnasio Top Shape
             </h2>
-            <div className="seo-authority-grid">
-              <div className="seo-authority-item">
+          </div>
+
+          <div className="seo-authority-grid">
+            <article className="seo-authority-item">
+              <div className="seo-authority-item-head">
+                <span className="seo-authority-icon">
+                  <MapPin size={18} />
+                </span>
                 <span className="seo-authority-tag">UBICACIÓN ESTRATÉGICA</span>
-                <h3>Sede Recoleta / Barrio Norte</h3>
-                <p>
-                  Estamos ubicados en <strong>Pres. José E. Uriburu 1163</strong> (entre Av. Santa Fe y Arenales), a solo una cuadra de Av. Pueyrredón y a pasos de la estación Pueyrredón (Subte Líneas D y H). Zona de fácil acceso en CABA con múltiples líneas de transporte.
-                </p>
               </div>
+              <h3>Sede Recoleta / Barrio Norte</h3>
+              <p>
+                Estamos ubicados en <strong>Pres. José E. Uriburu 1163</strong> (entre Av. Santa Fe y Arenales), a solo una cuadra de Av. Pueyrredón y a pasos de la estación Pueyrredón (Subte Líneas D y H). Zona de fácil acceso en CABA con múltiples líneas de transporte.
+              </p>
+            </article>
 
-              <div className="seo-authority-item">
+            <article className="seo-authority-item">
+              <div className="seo-authority-item-head">
+                <span className="seo-authority-icon">
+                  <Clock size={18} />
+                </span>
                 <span className="seo-authority-tag">RETIRO EN EL DÍA</span>
-                <h3>Mostrador Gimnasio Top Shape</h3>
-                <p>
-                  Comprá online con <strong>10% OFF por transferencia</strong> y retirá tu proteína, creatina o pre-entreno en el día sin costo de envío. Horarios amplios de Lunes a Viernes de 8:00 a 23:00 hs y Sábados de 10:00 a 18:00 hs.
-                </p>
               </div>
+              <h3>Mostrador Gimnasio Top Shape</h3>
+              <p>
+                Comprá online con <strong>10% OFF por transferencia</strong> y retirá tu proteína, creatina o pre-entreno en el día sin costo de envío. Horarios amplios de Lunes a Viernes de 8:00 a 23:00 hs y Sábados de 10:00 a 18:00 hs.
+              </p>
+            </article>
 
-              <div className="seo-authority-item">
+            <article className="seo-authority-item">
+              <div className="seo-authority-item-head">
+                <span className="seo-authority-icon">
+                  <ShieldCheck size={18} />
+                </span>
                 <span className="seo-authority-tag">CALIDAD CERTIFICADA</span>
-                <h3>Marcas Oficiales ANMAT</h3>
-                <p>
-                  Punto de venta autorizado de <strong>Star Nutrition, ENA Sport, Optimum Nutrition (Gold Standard), One Fit, Dymatize y Gentech</strong>. Suplementos 100% originales con precinto de seguridad y vencimiento visible.
-                </p>
               </div>
-            </div>
+              <h3>Marcas Oficiales ANMAT</h3>
+              <p>
+                Punto de venta autorizado de <strong>Star Nutrition, ENA Sport, Optimum Nutrition (Gold Standard), One Fit, Dymatize y Gentech</strong>. Suplementos 100% originales con precinto de seguridad y vencimiento visible.
+              </p>
+            </article>
           </div>
         </div>
       </section>
@@ -905,59 +923,93 @@ export const HomePage: React.FC = () => {
           }
         }
 
-        /* 9. SEO Local Authority Section */
+        /* 9. SEO Local Authority Section — Individual Cards */
         .seo-local-authority-section {
-          padding: 2.5rem 0 3.5rem;
-          background: var(--color-bg-main);
+          padding: 2.75rem 0 3.25rem;
+          background: #F8FAFC;
+          border-top: 1px solid #E2E8F0;
         }
-        .seo-authority-card {
-          background: var(--color-bg-secondary);
-          border: 1px solid var(--color-border);
-          border-radius: 16px;
-          padding: 2.25rem 2rem;
+        .seo-authority-header {
+          text-align: center;
+          margin-bottom: 1.75rem;
         }
         .seo-authority-title {
-          font-size: 1.35rem;
+          font-family: var(--font-display);
+          font-size: clamp(1.25rem, 2vw, 1.55rem);
           font-weight: 800;
-          color: var(--color-text-main);
+          color: #0F172A;
           letter-spacing: -0.02em;
-          margin: 0 0 1.75rem 0;
-          text-align: center;
+          margin: 0.25rem 0 0;
+          line-height: 1.25;
         }
         .seo-authority-grid {
           display: grid;
           grid-template-columns: 1fr;
-          gap: 1.5rem;
+          gap: 1rem;
         }
         @media (min-width: 768px) {
           .seo-authority-grid {
             grid-template-columns: repeat(3, 1fr);
-            gap: 2rem;
+            gap: 1.25rem;
           }
         }
         .seo-authority-item {
           display: flex;
           flex-direction: column;
-          gap: 0.5rem;
+          gap: 0.6rem;
+          background: #FFFFFF;
+          border: 1.5px solid #E2E8F0;
+          border-radius: 16px;
+          padding: 1.45rem 1.35rem;
+          box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+          transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .seo-authority-item:hover {
+          transform: translateY(-2px);
+          border-color: #CBD5E1;
+          box-shadow: 0 12px 26px -6px rgba(15, 23, 42, 0.09);
+        }
+        .seo-authority-item-head {
+          display: flex;
+          align-items: center;
+          gap: 0.6rem;
+          margin-bottom: 0.1rem;
+        }
+        .seo-authority-icon {
+          width: 34px;
+          height: 34px;
+          border-radius: 10px;
+          background: #F0FDF4;
+          border: 1px solid #DCFCE7;
+          color: #16A34A;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
         }
         .seo-authority-tag {
-          font-size: 0.70rem;
+          font-size: 0.7rem;
           font-weight: 800;
-          letter-spacing: 0.06em;
+          letter-spacing: 0.07em;
           color: var(--color-accent);
           text-transform: uppercase;
         }
         .seo-authority-item h3 {
-          font-size: 1.05rem;
-          font-weight: 700;
-          color: var(--color-text-main);
+          font-family: var(--font-display);
+          font-size: 1.08rem;
+          font-weight: 800;
+          color: #0F172A;
           margin: 0;
+          letter-spacing: -0.01em;
         }
         .seo-authority-item p {
-          font-size: 0.85rem;
-          color: var(--color-text-muted);
-          line-height: 1.55;
+          font-size: 0.87rem;
+          color: #475569;
+          line-height: 1.6;
           margin: 0;
+        }
+        .seo-authority-item p strong {
+          color: #0F172A;
         }
 
         /* NEON THEME HOME PAGE OVERRIDES */

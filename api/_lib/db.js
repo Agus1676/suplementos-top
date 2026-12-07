@@ -132,6 +132,7 @@ export function mapSettingsRow(row) {
     instagramHandle: row.instagram_handle || '@suplementos_topp',
     instagramReelUrls: Array.isArray(row.instagram_reel_urls) ? row.instagram_reel_urls : [],
     googleReviewsUrl: row.google_reviews_url || '',
+    googleWriteReviewUrl: row.google_write_review_url || 'https://www.google.com/search?kgmid=/g/11zzzv7wvh&hl=es-419&q=Suplementos+Top#lkt=LocalPoiReviews',
     googleRating: row.google_rating || '5.0',
     googleReviews: Array.isArray(row.google_reviews) ? row.google_reviews : [],
     hoursDescription: row.hours_description,
