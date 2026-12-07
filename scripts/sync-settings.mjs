@@ -44,12 +44,9 @@ await sql`
 await sql`
   UPDATE store_settings
   SET
+    google_reviews_url = ${STORE_SETTINGS.googleReviewsUrl},
     google_write_review_url = ${STORE_SETTINGS.googleWriteReviewUrl},
-    google_reviews = CASE
-      WHEN jsonb_array_length(COALESCE(google_reviews, '[]'::jsonb)) = 0
-      THEN ${JSON.stringify(STORE_SETTINGS.googleReviews)}::jsonb
-      ELSE google_reviews
-    END,
+    google_reviews = ${JSON.stringify(STORE_SETTINGS.googleReviews)}::jsonb,
     updated_at = NOW()
   WHERE id = 'default'
 `;

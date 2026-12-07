@@ -8,48 +8,108 @@ export const STORE_SETTINGS: StoreSettings = {
   instagram: 'https://www.instagram.com/suplementos_topp?jplx=MXI4bXl5aGUweWtucw%3D%3D&utm_source=qr',
   instagramHandle: '@suplementos_topp',
   instagramReelUrls: [],
-  googleReviewsUrl: 'https://share.google/PDpjMxsu4OHKJft0u',
-  googleWriteReviewUrl: 'https://www.google.com/search?kgmid=/g/11zzzv7wvh&hl=es-419&q=Suplementos+Top#lkt=LocalPoiReviews',
+  googleReviewsUrl:
+    'https://www.google.com/search?kgmid=/g/11zzzv7wvh&hl=es-419&q=Suplementos+Top&shem=epsd1,esd2e,ltae,rimspwouoe,sdpie&shndl=30&source=sh/x/loc/osrp/m5/1&kgs=929f2f8a20a5035d&utm_source=epsd1,esd2e,ltae,rimspwouoe,sdpie,sh/x/loc/osrp/m5/1#lrd=0x95bccb8e0be55e2d:0x69c3046a73d1ee2a,1,,,,',
+  googleWriteReviewUrl:
+    'https://www.google.com/search?kgmid=/g/11zzzv7wvh&hl=es-419&q=Suplementos+Top&shem=epsd1,esd2e,ltae,rimspwouoe,sdpie&shndl=30&source=sh/x/loc/osrp/m5/1&kgs=929f2f8a20a5035d&utm_source=epsd1,esd2e,ltae,rimspwouoe,sdpie,sh/x/loc/osrp/m5/1#lrd=0x95bccb8e0be55e2d:0x69c3046a73d1ee2a,3,,,,',
   googleRating: '5.0',
   googleReviews: [
     {
       id: 'grev-1',
-      name: 'Martín F.',
-      date: 'Hace 2 semanas',
+      name: 'Micaela Zapata',
+      date: 'Hace un mes',
       rating: 5,
-      comment: 'Excelente atención y precios muy buenos en Recoleta. Compré la Whey de Star Nutrition y creatina, retiré en el día en Top Shape todo sellado de fábrica.',
-      photoUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/WheyProteinMSF.png?v=1790251671',
+      comment:
+        'Super recomendable! Compré una creatina y proteína y la experiencia fue excelente de principio a fin. La atención, la amabilidad de cami, la predisposición para ayudar, todo impecable. Encima el envío me llegó el mismo día! Muchas gracias chicos! Sin dudas los volveremos a elegir, los recomiendo 100%.',
+      photoUrl: '/reviews/micaela-zapata.jpg',
     },
     {
       id: 'grev-2',
-      name: 'Camila R.',
-      date: 'Hace 3 semanas',
+      name: 'Brenda Finelli',
+      date: 'Hace un mes',
       rating: 5,
-      comment: 'Súper confiables! Me asesoraron por WhatsApp al toque, pagué por transferencia con el 10% OFF y me llegó a casa en el mismo día.',
-      photoUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/Creatine_300.png?v=1719589258',
+      comment:
+        'Super bien!! Cami y nico super de confianza, hable mucho con ellos para que me asesoren en que es lo que estaba buscando, fueron muy atentos y me hicieron sentir muy segura de comprar, ya que soy nueva en este mundo de los suplementos. Recomiendo sin dudas!!!',
+      photoUrl: '/reviews/brenda-finelli.jpg',
     },
     {
       id: 'grev-3',
-      name: 'Lucas M.',
-      date: 'Hace 1 mes',
+      name: 'Aaron Gonzalez',
+      date: '2 semanas atrás',
       rating: 5,
-      comment: 'Los mejores precios de la zona y horarios re amplios para pasar después de entrenar. Productos 100% originales con precinto y vencimiento largo.',
+      comment:
+        'Muy buena atención de parte online... El producto llego bien y con linda presentación. La verdad que muy bien.',
     },
     {
       id: 'grev-4',
-      name: 'Sofía G.',
-      date: 'Hace 1 mes',
+      name: 'Gabriel Visosky',
+      date: '3 semanas atrás',
       rating: 5,
-      comment: 'Llevé colágeno y citrato de magnesio, excelente trato y predisposición. Se nota que saben de lo que recomiendan. Volveré sin dudas!',
-      photoUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/collagensport.png?v=1738085374',
+      comment:
+        'Me atendieron de maravilla. Estuve en contacto con Cami, quien me tuvo muchísima paciencia con todas mis preguntas y me asesoró súper bien. ¡Muchas gracias por todo! Y sí, ya pueden decir: ¡cliente nuevo!',
     },
     {
       id: 'grev-5',
-      name: 'Tomás D.',
-      date: 'Hace 2 meses',
+      name: 'Manuel Hwang',
+      date: 'Hace un mes',
       rating: 5,
-      comment: 'Pedí el Pump V8 y una creatina de 300g, todo impecable y rapidísimo. Muy recomendable para comprar suplementos originales en CABA.',
-      photoUrl: 'https://cdn.shopify.com/s/files/1/0567/4716/3735/files/PumpV8-ACAI_0a4d191e-85bc-450f-9bed-63e0f4a9cb6a.png?v=1719843200',
+      comment:
+        'Productos de primera y excelente atención al cliente! Hace poco empecé a tomar suplementos y el joven se tomó el tiempo de darme toda una explicación para que no me queden dudas al respecto. Un genio.',
+    },
+    {
+      id: 'grev-6',
+      name: 'Agustina Badaracco',
+      date: 'Hace un mes',
+      rating: 5,
+      comment:
+        'Siempre compro mis suplementos con ellos y super recomiendo! Buena atención, buenos precios y te asesoran con mucha paciencia si estás arrancando.',
+    },
+    {
+      id: 'grev-7',
+      name: 'Juan Abieri',
+      date: 'Hace un mes',
+      rating: 5,
+      comment:
+        'Calidad-precio impecable. Además me asesoran cada vez que me animo a algo nuevo. Todo muy pro.',
+    },
+    {
+      id: 'grev-8',
+      name: 'Nicolas Fernandez Garavano',
+      date: 'Hace un mes',
+      rating: 5,
+      comment:
+        'Es donde siempre compro proteína y creatina, la atención de 10 y los productos súper bien. Muy recomendable!!',
+    },
+    {
+      id: 'grev-9',
+      name: 'Matias Mendez Collado',
+      date: 'Hace un mes',
+      rating: 5,
+      comment:
+        'De lo mejor que encontré en variedad y calidad, pero sobre todo en cuanto a precios y facilidad de compra es la mejor alternativa. Ya encontré mi proveedor de suplementos.',
+    },
+    {
+      id: 'grev-10',
+      name: 'Matias Breitfeld',
+      date: 'Hace un mes',
+      rating: 5,
+      comment:
+        'Excelentes productos relación precio/calidad pero sobre todo la atención de los chicos. Compro el citrato de magnesio desde hace 6 meses!!',
+    },
+    {
+      id: 'grev-11',
+      name: 'Sebastián Ramos',
+      date: 'Hace un mes',
+      rating: 5,
+      comment:
+        'La atención súper cordial. Los precios re competitivos. La verdad que muy recomendables.',
+    },
+    {
+      id: 'grev-12',
+      name: 'Rocio Lama',
+      date: 'Hace un mes',
+      rating: 5,
+      comment: 'Los chicos siempre atentos y dispuestos a asesorarte 💛',
     },
   ],
   hoursDescription: 'Lunes a Viernes de 8:00 a 23:00 hs | Sábados de 10:00 a 18:00 hs',

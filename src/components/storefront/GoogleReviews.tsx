@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { Star, CheckCircle2, ExternalLink, MessageSquarePlus, Camera, X } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 
-const OFFICIAL_GOOGLE_REVIEWS_URL = 'https://share.google/PDpjMxsu4OHKJft0u';
+const OFFICIAL_GOOGLE_REVIEWS_URL =
+  'https://www.google.com/search?kgmid=/g/11zzzv7wvh&hl=es-419&q=Suplementos+Top&shem=epsd1,esd2e,ltae,rimspwouoe,sdpie&shndl=30&source=sh/x/loc/osrp/m5/1&kgs=929f2f8a20a5035d&utm_source=epsd1,esd2e,ltae,rimspwouoe,sdpie,sh/x/loc/osrp/m5/1#lrd=0x95bccb8e0be55e2d:0x69c3046a73d1ee2a,1,,,,';
 const OFFICIAL_GOOGLE_WRITE_REVIEW_URL =
-  'https://www.google.com/search?kgmid=/g/11zzzv7wvh&hl=es-419&q=Suplementos+Top#lkt=LocalPoiReviews';
+  'https://www.google.com/search?kgmid=/g/11zzzv7wvh&hl=es-419&q=Suplementos+Top&shem=epsd1,esd2e,ltae,rimspwouoe,sdpie&shndl=30&source=sh/x/loc/osrp/m5/1&kgs=929f2f8a20a5035d&utm_source=epsd1,esd2e,ltae,rimspwouoe,sdpie,sh/x/loc/osrp/m5/1#lrd=0x95bccb8e0be55e2d:0x69c3046a73d1ee2a,3,,,,';
 
 const AVATAR_COLORS = ['#16A34A', '#2563EB', '#7C3AED', '#D97706', '#DB2777', '#0891B2'];
 
@@ -78,7 +79,7 @@ export const GoogleReviews: React.FC = () => {
                   ))}
                 </div>
               </div>
-              <span className="google-score-text">Google Maps · Sede Recoleta</span>
+              <span className="google-score-text">20 opiniones en Google · Sede Recoleta</span>
             </div>
           </a>
         </div>
@@ -345,7 +346,7 @@ export const GoogleReviews: React.FC = () => {
           align-items: stretch;
           gap: 1.15rem;
           width: max-content;
-          animation: marqueeScroll 42s linear infinite;
+          animation: marqueeScroll 68s linear infinite;
           padding-left: 1rem;
         }
 
@@ -484,9 +485,8 @@ export const GoogleReviews: React.FC = () => {
         .review-photo-thumb img {
           width: 100%;
           height: 100%;
-          object-fit: contain;
+          object-fit: cover;
           background: #F8FAFC;
-          padding: 0.35rem;
           display: block;
           transition: transform 0.25s ease;
         }
