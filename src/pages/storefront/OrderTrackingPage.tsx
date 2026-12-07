@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Search, AlertCircle } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { formatARS, formatDate } from '../../lib/utils';
+import { fetchOrderByNumber } from '../../lib/api';
 import { Order } from '../../types';
 
 export const OrderTrackingPage: React.FC = () => {
@@ -12,23 +13,39 @@ export const OrderTrackingPage: React.FC = () => {
   const [query, setQuery] = useState(initialQuery);
   const [foundOrder, setFoundOrder] = useState<Order | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
 
   useEffect(() => {
     if (initialQuery) {
-      handleSearch(initialQuery);
+      void handleSearch(initialQuery);
     }
-  }, [initialQuery, orders]);
+  }, [initialQuery]);
 
-  const handleSearch = (searchVal: string) => {
+  const handleSearch = async (searchVal: string) => {
     const term = searchVal.trim().toUpperCase();
     if (!term) return;
 
+    setIsSearching(true);
+    // 1. Check live PostgreSQL database first
+    const remoteOrder = await fetchOrderByNumber(term);
+    if (remoteOrder) {
+      setFoundOrder(remoteOrder);
+      setHasSearched(true);
+      setIsSearching(false);
+      return;
+    }
+
+    // 2. Fallback to local browser cache (e.g. just-placed order in offline dev)
     const matched = orders.find(
-      (o) => o.orderNumber.toUpperCase() === term || o.customerDni.includes(term) || o.customerEmail.toLowerCase() === term.toLowerCase()
+      (o) =>
+        o.orderNumber.toUpperCase() === term ||
+        o.customerDni.includes(term) ||
+        o.customerEmail.toLowerCase() === term.toLowerCase()
     );
 
     setFoundOrder(matched || null);
     setHasSearched(true);
+    setIsSearching(false);
   };
 
   return (
@@ -58,8 +75,8 @@ export const OrderTrackingPage: React.FC = () => {
               autoComplete="off"
             />
           </div>
-          <button type="submit" className="btn btn-primary tracking-search-btn">
-            BUSCAR PEDIDO
+          <button type="submit" className="btn btn-primary tracking-search-btn" disabled={isSearching}>
+            {isSearching ? 'BUSCANDO...' : 'BUSCAR PEDIDO'}
           </button>
         </form>
       </div>
@@ -83,13 +100,19 @@ export const OrderTrackingPage: React.FC = () => {
             </div>
             <div className="status-pill-wrap">
               <span className="status-pill status-approved">
-                PAGO ACREDITADO (MP)
+                {foundOrder.paymentStatus === 'approved' && 'PAGO ACREDITADO'}
+                {foundOrder.paymentStatus === 'pending' && 'PAGO PENDIENTE'}
+                {foundOrder.paymentStatus === 'rejected' && 'PAGO RECHAZADO'}
+                {foundOrder.paymentStatus === 'cancelled' && 'CANCELADO'}
+                {foundOrder.paymentStatus === 'refunded' && 'REEMBOLSADO'}
               </span>
               <span className="status-pill status-logistic">
+                {foundOrder.fulfillmentStatus === 'unfulfilled' && 'RECIBIDO'}
                 {foundOrder.fulfillmentStatus === 'preparing' && 'PREPARANDO EN RECOLETA'}
                 {foundOrder.fulfillmentStatus === 'ready_for_pickup' && 'LISTO PARA RETIRO EN LOCAL'}
                 {foundOrder.fulfillmentStatus === 'shipped' && 'DESPACHADO EN CAMINO'}
                 {foundOrder.fulfillmentStatus === 'delivered' && 'ENTREGADO'}
+                {foundOrder.fulfillmentStatus === 'cancelled' && 'CANCELADO'}
               </span>
             </div>
           </div>

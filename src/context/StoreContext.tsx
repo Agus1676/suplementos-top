@@ -1,15 +1,36 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { Product, Category, StoreSettings, Order } from '../types';
-import { PRODUCTS as INITIAL_PRODUCTS, CATEGORIES as INITIAL_CATEGORIES, STORE_SETTINGS as INITIAL_STORE_SETTINGS, INITIAL_ORDERS } from '../lib/mockData';
+import {
+  PRODUCTS as INITIAL_PRODUCTS,
+  CATEGORIES as INITIAL_CATEGORIES,
+  STORE_SETTINGS as INITIAL_STORE_SETTINGS,
+} from '../lib/mockData';
+import {
+  fetchStoreData,
+  fetchAdminDataApi,
+  submitOrderToDb,
+  postAdminActionApi,
+  getAdminToken,
+} from '../lib/api';
+
+export type DbSyncStatus = 'syncing' | 'live' | 'local';
 
 interface StoreContextType {
   products: Product[];
   categories: Category[];
   orders: Order[];
   settings: StoreSettings;
+  dbStatus: DbSyncStatus;
+  refreshStore: () => Promise<void>;
+  refreshAdminData: () => Promise<boolean>;
   updateProductStock: (productId: string, variantId: string, newStock: number) => void;
   createOrder: (newOrder: Order) => void;
-  updateOrderStatus: (orderId: string, paymentStatus?: Order['paymentStatus'], fulfillmentStatus?: Order['fulfillmentStatus'], trackingNumber?: string) => void;
+  updateOrderStatus: (
+    orderId: string,
+    paymentStatus?: Order['paymentStatus'],
+    fulfillmentStatus?: Order['fulfillmentStatus'],
+    trackingNumber?: string
+  ) => void;
   updateSettings: (newSettings: Partial<StoreSettings>) => void;
   addProduct: (product: Product) => void;
   updateProduct: (product: Product) => void;
@@ -29,9 +50,9 @@ interface StoreContextType {
 
 const StoreContext = createContext<StoreContextType | undefined>(undefined);
 
-const ORDERS_KEY = 'suplementos_top_orders_v2';
-const PRODUCTS_KEY = 'suplementos_top_products_v5';
-const SETTINGS_KEY = 'suplementos_top_settings_v3';
+const ORDERS_KEY = 'suplementos_top_orders_v3';
+const PRODUCTS_KEY = 'suplementos_top_products_v6';
+const SETTINGS_KEY = 'suplementos_top_settings_v4';
 
 export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [products, setProducts] = useState<Product[]>(() => {
@@ -43,14 +64,14 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   });
 
-  const [categories] = useState<Category[]>(INITIAL_CATEGORIES);
+  const [categories, setCategories] = useState<Category[]>(INITIAL_CATEGORIES);
 
   const [orders, setOrders] = useState<Order[]>(() => {
     try {
       const saved = localStorage.getItem(ORDERS_KEY);
-      return saved ? JSON.parse(saved) : INITIAL_ORDERS;
+      return saved ? JSON.parse(saved) : [];
     } catch {
-      return INITIAL_ORDERS;
+      return [];
     }
   });
 
@@ -63,7 +84,9 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }
   });
 
-  // Tema único: diseño claro (blanco) profesional. Se eliminó el modo neón.
+  const [dbStatus, setDbStatus] = useState<DbSyncStatus>('syncing');
+
+  // Tema único: diseño claro (blanco) profesional.
   const theme: 'neon' | 'light' = 'light';
 
   useEffect(() => {
@@ -74,6 +97,60 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       console.error(e);
     }
   }, []);
+
+  const refreshStore = useCallback(async () => {
+    const remote = await fetchStoreData(false);
+    if (remote && remote.configured) {
+      if (Array.isArray(remote.categories) && remote.categories.length > 0) {
+        setCategories(remote.categories);
+      }
+      if (Array.isArray(remote.products) && remote.products.length > 0) {
+        setProducts(remote.products);
+      }
+      if (remote.settings) {
+        setSettings((prev) => ({ ...prev, ...remote.settings }));
+      }
+      setDbStatus('live');
+    } else {
+      setDbStatus('local');
+    }
+  }, []);
+
+  const refreshAdminData = useCallback(async () => {
+    const adminData = await fetchAdminDataApi();
+    if (!adminData) return false;
+    if (Array.isArray(adminData.categories) && adminData.categories.length > 0) {
+      setCategories(adminData.categories);
+    }
+    if (Array.isArray(adminData.products)) {
+      setProducts(adminData.products);
+    }
+    if (Array.isArray(adminData.orders)) {
+      setOrders(adminData.orders);
+    }
+    if (adminData.settings) {
+      setSettings((prev) => ({ ...prev, ...adminData.settings }));
+    }
+    setDbStatus('live');
+    return true;
+  }, []);
+
+  // Hydrate live storefront data from Neon Postgres on mount
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      if (getAdminToken()) {
+        const ok = await refreshAdminData();
+        if (ok || !active) return;
+      }
+      if (active) {
+        await refreshStore();
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [refreshStore, refreshAdminData]);
 
   const toggleTheme = () => {};
 
@@ -102,21 +179,23 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   }, [settings]);
 
   const updateProductStock = (productId: string, variantId: string, newStock: number) => {
+    const clampedStock = Math.max(0, newStock);
     setProducts((prev) =>
       prev.map((prod) => {
         if (prod.id !== productId) return prod;
         const updatedVariants = prod.variants.map((v) =>
-          v.id === variantId ? { ...v, stock: Math.max(0, newStock) } : v
+          v.id === variantId ? { ...v, stock: clampedStock } : v
         );
         return { ...prod, variants: updatedVariants };
       })
     );
+    void postAdminActionApi('update_stock', { productId, variantId, newStock: clampedStock });
   };
 
   const createOrder = (newOrder: Order) => {
     setOrders((prev) => [newOrder, ...prev]);
 
-    // Descontar stock atómicamente de cada producto y variante comprada
+    // Descontar stock optimísticamente en memoria
     setProducts((prevProducts) =>
       prevProducts.map((prod) => {
         const boughtItems = newOrder.items.filter((item) => item.productId === prod.id);
@@ -133,6 +212,9 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         return { ...prod, variants: updatedVariants };
       })
     );
+
+    // Persistir pedido + descuento de stock atómico en PostgreSQL
+    void submitOrderToDb(newOrder);
   };
 
   const updateOrderStatus = (
@@ -152,22 +234,35 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         };
       })
     );
+    void postAdminActionApi('update_order_status', {
+      orderId,
+      paymentStatus,
+      fulfillmentStatus,
+      trackingNumber,
+    });
   };
 
   const updateSettings = (newSettings: Partial<StoreSettings>) => {
-    setSettings((prev) => ({ ...prev, ...newSettings }));
+    setSettings((prev) => {
+      const merged = { ...prev, ...newSettings };
+      void postAdminActionApi('update_settings', { settings: merged });
+      return merged;
+    });
   };
 
   const addProduct = (newProd: Product) => {
     setProducts((prev) => [newProd, ...prev]);
+    void postAdminActionApi('add_product', { product: newProd });
   };
 
   const updateProduct = (updatedProd: Product) => {
     setProducts((prev) => prev.map((p) => (p.id === updatedProd.id ? updatedProd : p)));
+    void postAdminActionApi('update_product', { product: updatedProd });
   };
 
   const deleteProduct = (productId: string) => {
     setProducts((prev) => prev.filter((p) => p.id !== productId));
+    void postAdminActionApi('delete_product', { productId });
   };
 
   const applyBulkPriceAdjustment = ({
@@ -205,7 +300,6 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           }
 
           if (roundHundreds) {
-            // Round to nearest 100 pesos (10,000 cents)
             const pesos = price / 100;
             const roundedPesos = Math.round(pesos / 100) * 100;
             price = roundedPesos * 100;
@@ -214,14 +308,29 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
           return { ...v, priceInCents: price };
         });
 
-        return { ...prod, variants: updatedVariants };
+        const minPrice =
+          updatedVariants.length > 0
+            ? Math.min(...updatedVariants.map((v) => v.priceInCents))
+            : prod.basePriceInCents;
+
+        return { ...prod, basePriceInCents: minPrice, variants: updatedVariants };
       })
     );
+
+    void postAdminActionApi('bulk_price_adjustment', {
+      targetCategory,
+      targetBrand,
+      direction,
+      type,
+      amount,
+      roundHundreds,
+    });
   };
 
   const resetToFactoryProducts = () => {
     setProducts(INITIAL_PRODUCTS);
     localStorage.removeItem(PRODUCTS_KEY);
+    void postAdminActionApi('reset_factory_products', { products: INITIAL_PRODUCTS });
   };
 
   return (
@@ -231,6 +340,9 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         categories,
         orders,
         settings,
+        dbStatus,
+        refreshStore,
+        refreshAdminData,
         updateProductStock,
         createOrder,
         updateOrderStatus,

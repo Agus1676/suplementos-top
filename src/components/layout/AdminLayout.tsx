@@ -19,38 +19,84 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
+import {
+  loginAdminApi,
+  checkAdminSessionApi,
+  clearAdminToken,
+  getAdminToken,
+} from '../../lib/api';
 
-const ADMIN_MASTER_KEY = 'suplementos2026';
+const LOCAL_FALLBACK_PIN = 'suplementos2026';
 
 export const AdminLayout: React.FC = () => {
   const location = useLocation();
-  const { orders, products } = useStore();
+  const { orders, products, dbStatus, refreshAdminData } = useStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Security Gate State
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return sessionStorage.getItem('st_admin_session') === 'active';
+    return Boolean(getAdminToken()) || sessionStorage.getItem('st_admin_session') === 'active';
   });
   const [enteredPin, setEnteredPin] = useState('');
   const [pinError, setPinError] = useState('');
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [failedAttempts, setFailedAttempts] = useState(0);
   const [isLockedTemporarily, setIsLockedTemporarily] = useState(false);
+
+  // Verify server token & load live PostgreSQL orders/products on mount
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let active = true;
+    (async () => {
+      const status = await checkAdminSessionApi();
+      if (!active) return;
+      if (status === 'invalid') {
+        clearAdminToken();
+        setIsAuthenticated(false);
+        return;
+      }
+      if (status === 'valid') {
+        await refreshAdminData();
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated, refreshAdminData]);
 
   // Close sidebar on navigation change
   useEffect(() => {
     setSidebarOpen(false);
   }, [location.pathname]);
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isLockedTemporarily) return;
+    if (isLockedTemporarily || isAuthenticating) return;
 
-    if (enteredPin === ADMIN_MASTER_KEY) {
-      sessionStorage.setItem('st_admin_session', 'active');
+    setIsAuthenticating(true);
+    setPinError('');
+
+    const apiRes = await loginAdminApi(enteredPin);
+    setIsAuthenticating(false);
+
+    // If serverless API is reachable, trust server verification strictly
+    let authenticated = apiRes.ok;
+    if (apiRes.networkUnavailable) {
+      // Pure Vite local dev fallback without serverless backend
+      if (enteredPin === LOCAL_FALLBACK_PIN) {
+        sessionStorage.setItem('st_admin_session', 'active');
+        authenticated = true;
+      }
+    }
+
+    if (authenticated) {
       setIsAuthenticated(true);
       setPinError('');
       setEnteredPin('');
       setFailedAttempts(0);
+      if (apiRes.ok) {
+        await refreshAdminData();
+      }
     } else {
       const nextAttempts = failedAttempts + 1;
       setFailedAttempts(nextAttempts);
@@ -65,13 +111,13 @@ export const AdminLayout: React.FC = () => {
           setPinError('');
         }, 30000);
       } else {
-        setPinError(`Clave incorrecta. Te quedan ${5 - nextAttempts} intentos.`);
+        setPinError(apiRes.error || `Clave incorrecta. Te quedan ${5 - nextAttempts} intentos.`);
       }
     }
   };
 
   const handleLogout = () => {
-    sessionStorage.removeItem('st_admin_session');
+    clearAdminToken();
     setIsAuthenticated(false);
   };
 
@@ -129,10 +175,10 @@ export const AdminLayout: React.FC = () => {
 
             <button
               type="submit"
-              disabled={!enteredPin.trim() || isLockedTemporarily}
+              disabled={!enteredPin.trim() || isLockedTemporarily || isAuthenticating}
               className="admin-lock-submit-btn"
             >
-              <span>Ingresar al Panel</span>
+              <span>{isAuthenticating ? 'Verificando...' : 'Ingresar al Panel'}</span>
               <ArrowRight size={16} />
             </button>
           </form>
@@ -479,9 +525,12 @@ export const AdminLayout: React.FC = () => {
               <Send size={13} />
               <span>WhatsApp: 11 6565-2990</span>
             </a>
-            <div className="admin__topbar-avatar">
-              <span className="avatar-dot" />
-              <span>Admin Activo</span>
+            <div className="admin__topbar-avatar" title={dbStatus === 'live' ? 'Conectado a Neon PostgreSQL' : 'Modo local'}>
+              <span
+                className="avatar-dot"
+                style={{ backgroundColor: dbStatus === 'live' ? '#16A34A' : '#F59E0B' }}
+              />
+              <span>{dbStatus === 'live' ? 'PostgreSQL en vivo' : 'Admin Activo'}</span>
             </div>
           </div>
         </header>
