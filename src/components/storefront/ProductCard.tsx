@@ -96,11 +96,16 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             </div>
             <div className="pv-mp-brand-row">
               <span>con</span>
-              <img 
-                src="https://http2.mlstatic.com/frontend-assets/ui-navigation/5.19.5/mercadopago/logo__small@2x.png" 
-                alt="Mercado Pago" 
-                className="pv-mp-logo"
-              />
+              <span className="pv-mp-brand-lockup" aria-label="Mercado Pago">
+                <img
+                  src="https://http2.mlstatic.com/frontend-assets/ui-navigation/5.19.5/mercadopago/logo__small@2x.png"
+                  alt=""
+                  className="pv-mp-logo"
+                />
+                <span className="pv-mp-wordmark">
+                  mercado<span className="pv-mp-wordmark-pago">pago</span>
+                </span>
+              </span>
             </div>
           </div>
         </div>
@@ -256,16 +261,39 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           display: flex;
           align-items: center;
           gap: 0.3rem;
-          font-size: 0.72rem;
+          font-size: 0.71rem;
           color: #3F3F46;
           font-weight: 600;
+          flex-wrap: nowrap;
+        }
+        .pv-mp-brand-lockup {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.25rem;
+          white-space: nowrap;
         }
         .pv-mp-logo {
-          height: 15px;
+          height: 14px;
           width: auto;
           object-fit: contain;
           vertical-align: middle;
           display: inline-block;
+          flex-shrink: 0;
+        }
+        .pv-mp-wordmark {
+          font-family: 'Montserrat', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+          font-size: 0.74rem;
+          font-weight: 800;
+          letter-spacing: -0.03em;
+          color: #2D3277;
+          line-height: 1;
+          display: inline-flex;
+          align-items: baseline;
+          gap: 1.5px;
+        }
+        .pv-mp-wordmark-pago {
+          color: #009EE3;
+          font-weight: 700;
         }
         .pv-add-btn {
           width: 100%;

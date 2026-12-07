@@ -117,7 +117,7 @@ const BRAND_SHOWCASE = [
   {
     name: 'Gentech',
     filter: 'Gentech',
-    logoUrl: '/brands/gentech.png',
+    logoUrl: '/brands/gentech.svg',
   },
 ];
 
@@ -267,14 +267,15 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 5. Dual Product Promo Banners with Real Packshots */}
+      {/* 5. Dual Product Promo Banners with Atmospheric Gym Photos & Transparent Packshots */}
       <section className="promotional-banners-section">
         <div className="container">
           <div className="promo-banners-grid">
-            <Link to="/catalogo?categoria=proteinas" className="promo-banner-card promo-banner-dark">
+            <Link to="/catalogo?categoria=proteinas" className="promo-banner-card promo-banner-photo promo-banner-photo--whey">
+              <div className="promo-banner-overlay" aria-hidden="true" />
               <div className="promo-banner-content">
                 <span className="promo-badge-red">10% OFF POR TRANSFERENCIA</span>
-                <h3 className="promo-title">Proteínas Whey & Isolate</h3>
+                <h3 className="promo-title">Proteínas Whey &amp; Isolate</h3>
                 <p className="promo-desc">
                   Star Nutrition, ENA True Made y One Fit en doypack de 2 lb y baldes de 3 kg.
                 </p>
@@ -283,14 +284,15 @@ export const HomePage: React.FC = () => {
                 </span>
               </div>
               <img
-                src="https://acdn-us.mitiendanube.com/stores/001/247/962/products/3kg-ban-f6002d8b105495880e17326433478591-640-0.webp"
+                src="https://cdn.shopify.com/s/files/1/0567/4716/3735/files/WheyProteinMSF.png?v=1790251671"
                 alt="Proteínas Whey"
                 className="promo-banner-packshot"
                 loading="lazy"
               />
             </Link>
 
-            <Link to="/catalogo?categoria=creatinas" className="promo-banner-card promo-banner-dark-alt">
+            <Link to="/catalogo?categoria=creatinas" className="promo-banner-card promo-banner-photo promo-banner-photo--creatine">
+              <div className="promo-banner-overlay" aria-hidden="true" />
               <div className="promo-banner-content">
                 <span className="promo-badge-green">6 CUOTAS SIN INTERÉS</span>
                 <h3 className="promo-title">Creatinas Micronizadas 100% Puras</h3>
@@ -302,7 +304,7 @@ export const HomePage: React.FC = () => {
                 </span>
               </div>
               <img
-                src="https://acdn-us.mitiendanube.com/stores/001/247/962/products/crea1-43ecc9d7c95f3dd32316495194702323-640-0.webp"
+                src="https://cdn.shopify.com/s/files/1/0794/9991/9627/files/EU_ON_CreatinePowder_317g_93sv_Unflavoured_6079780_1__aligned.png?v=1787657746"
                 alt="Creatinas Micronizadas"
                 className="promo-banner-packshot"
                 loading="lazy"
@@ -529,7 +531,7 @@ export const HomePage: React.FC = () => {
         .cat-card-overlay-top {
           position: relative;
           z-index: 4;
-          padding: 0.95rem 1.05rem 0;
+          padding: 0.85rem 0.95rem 0;
           pointer-events: none;
         }
         .cat-card-header-title {
@@ -551,38 +553,39 @@ export const HomePage: React.FC = () => {
           display: flex;
           align-items: flex-end;
           justify-content: center;
-          padding: 0 0.35rem 0.55rem;
+          padding: 0 0 0.12rem;
         }
         .cat-png-item {
           object-fit: contain;
           user-select: none;
-          filter: drop-shadow(0 10px 14px rgba(12, 42, 6, 0.36));
+          filter: drop-shadow(0 12px 16px rgba(12, 42, 6, 0.38));
           transition: transform 0.28s ease;
         }
         .cat-png-item--center {
           position: relative;
           z-index: 3;
-          height: 92%;
-          max-height: 195px;
-          max-width: 68%;
+          height: 108%;
+          max-height: 240px;
+          max-width: 82%;
+          margin-bottom: -6px;
         }
         .cat-png-item--left {
           position: absolute;
-          left: 6%;
-          bottom: 0.65rem;
+          left: -4%;
+          bottom: 0.15rem;
           z-index: 2;
-          height: 78%;
-          max-height: 162px;
-          max-width: 50%;
+          height: 94%;
+          max-height: 208px;
+          max-width: 64%;
         }
         .cat-png-item--right {
           position: absolute;
-          right: 6%;
-          bottom: 0.65rem;
+          right: -4%;
+          bottom: 0.15rem;
           z-index: 2;
-          height: 78%;
-          max-height: 162px;
-          max-width: 50%;
+          height: 94%;
+          max-height: 208px;
+          max-width: 64%;
         }
         .cat-card-viking:hover .cat-png-item--center {
           transform: translateY(-4px) scale(1.045);
@@ -621,64 +624,79 @@ export const HomePage: React.FC = () => {
           }
         }
         .promo-banner-card {
-          border-radius: 8px;
+          position: relative;
+          border-radius: 14px;
           padding: 1.5rem;
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 1.25rem;
-          border: 1px solid var(--color-border);
+          gap: 1rem;
+          border: 1px solid #1E293B;
           text-decoration: none;
           overflow: hidden;
-          transition: transform 0.2s ease, box-shadow 0.2s ease;
+          min-height: 170px;
+          box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.28);
+          transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+        .promo-banner-photo {
+          background-color: #0B0E14;
+          background-size: cover;
+          background-position: center;
+          color: #FFFFFF;
+        }
+        .promo-banner-photo--whey {
+          background-image: url('https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=1200&q=80');
+        }
+        .promo-banner-photo--creatine {
+          background-image: url('https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?auto=format&fit=crop&w=1200&q=80');
+        }
+        .promo-banner-overlay {
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+          background: linear-gradient(
+            95deg,
+            rgba(11, 14, 20, 0.90) 0%,
+            rgba(11, 14, 20, 0.74) 58%,
+            rgba(11, 14, 20, 0.45) 100%
+          );
+          pointer-events: none;
+        }
+        .promo-banner-photo .promo-title {
+          color: #FFFFFF;
+          text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+        .promo-banner-photo .promo-desc {
+          color: #E2E8F0;
+          text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
         }
         @media (max-width: 480px) {
           .promo-banner-card {
-            padding: 1.15rem 1rem;
-            gap: 0.75rem;
+            padding: 1.2rem 1rem;
+            gap: 0.65rem;
           }
           .promo-banner-packshot {
-            width: 90px !important;
-            height: 90px !important;
+            width: 102px !important;
+            height: 112px !important;
           }
           .promo-title {
-            font-size: 1.1rem !important;
+            font-size: 1.12rem !important;
           }
           .promo-desc {
-            font-size: 0.76rem !important;
+            font-size: 0.78rem !important;
           }
         }
         .promo-banner-card:hover {
           transform: translateY(-2px);
-          box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.18);
-        }
-        .promo-banner-dark {
-          background: linear-gradient(135deg, #09090B 0%, #18181B 60%, #0F172A 100%);
-          color: #FFFFFF;
-          border-color: #27272A;
-        }
-        .promo-banner-dark .promo-title {
-          color: #FFFFFF;
-        }
-        .promo-banner-dark .promo-desc {
-          color: #CBD5E1;
-        }
-        .promo-banner-dark-alt {
-          background: linear-gradient(135deg, #0F172A 0%, #1E293B 60%, #09090B 100%);
-          color: #FFFFFF;
-          border-color: #1E293B;
-        }
-        .promo-banner-dark-alt .promo-title {
-          color: #FFFFFF;
-        }
-        .promo-banner-dark-alt .promo-desc {
-          color: #CBD5E1;
+          box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.35);
         }
         .promo-banner-content {
+          position: relative;
+          z-index: 2;
           display: flex;
           flex-direction: column;
           align-items: flex-start;
-          gap: 0.55rem;
+          gap: 0.5rem;
           flex: 1;
         }
         .promo-badge-red {
@@ -687,8 +705,8 @@ export const HomePage: React.FC = () => {
           letter-spacing: 0.06em;
           background-color: var(--color-accent);
           color: #FFFFFF;
-          padding: 0.22rem 0.55rem;
-          border-radius: 4px;
+          padding: 0.24rem 0.6rem;
+          border-radius: 5px;
         }
         .promo-badge-green {
           font-size: 0.65rem;
@@ -696,11 +714,11 @@ export const HomePage: React.FC = () => {
           letter-spacing: 0.06em;
           background-color: #16A34A;
           color: #FFFFFF;
-          padding: 0.22rem 0.55rem;
-          border-radius: 4px;
+          padding: 0.24rem 0.6rem;
+          border-radius: 5px;
         }
         .promo-title {
-          font-size: 1.3rem;
+          font-size: 1.32rem;
           font-weight: 800;
           line-height: 1.2;
           letter-spacing: -0.01em;
@@ -715,7 +733,7 @@ export const HomePage: React.FC = () => {
           display: inline-flex;
           align-items: center;
           gap: 0.35rem;
-          font-size: 0.8rem;
+          font-size: 0.82rem;
           font-weight: 700;
           color: #FFFFFF;
           margin-top: 0.25rem;
@@ -728,19 +746,25 @@ export const HomePage: React.FC = () => {
           color: #4ADE80;
         }
         .promo-banner-packshot {
-          width: 120px;
-          height: 120px;
+          position: relative;
+          z-index: 2;
+          width: 126px;
+          height: 136px;
           object-fit: contain;
-          background: #FFFFFF;
-          border-radius: 8px;
-          padding: 0.4rem;
+          background: transparent;
+          border-radius: 0;
+          padding: 0;
           flex-shrink: 0;
-          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+          filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.7));
+          transition: transform 0.25s ease;
+        }
+        .promo-banner-card:hover .promo-banner-packshot {
+          transform: scale(1.06) translateY(-2px);
         }
         @media (min-width: 900px) {
           .promo-banner-packshot {
-            width: 140px;
-            height: 140px;
+            width: 148px;
+            height: 158px;
           }
         }
 

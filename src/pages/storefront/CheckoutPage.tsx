@@ -1148,6 +1148,19 @@ export const CheckoutPage: React.FC = () => {
         }
         .pay-submit-btn {
           margin-top: 0.5rem;
+          width: 100%;
+          min-height: 50px;
+          height: auto;
+          padding: 0.85rem 1rem;
+          white-space: normal;
+          text-align: center;
+          line-height: 1.3;
+          font-size: clamp(0.78rem, 3.2vw, 0.92rem);
+          letter-spacing: 0.01em;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-sizing: border-box;
         }
         .post-payment-guarantee {
           display: flex;
