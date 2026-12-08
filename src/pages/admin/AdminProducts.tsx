@@ -1117,8 +1117,13 @@ export const AdminProducts: React.FC = () => {
         }
         .form-row-2 {
           display: grid;
-          grid-template-columns: 1fr 1fr;
+          grid-template-columns: 1fr;
           gap: 0.75rem;
+        }
+        @media (min-width: 600px) {
+          .form-row-2 {
+            grid-template-columns: 1fr 1fr;
+          }
         }
         .checkbox-wrap {
           display: flex;
@@ -1132,6 +1137,7 @@ export const AdminProducts: React.FC = () => {
           display: flex;
           justify-content: flex-end;
           gap: 0.75rem;
+          flex-wrap: wrap;
         }
       `}</style>
     </div>

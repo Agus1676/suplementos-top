@@ -565,6 +565,12 @@ export const AdminLayout: React.FC = () => {
           background-color: #FFFFFF;
           color: #0F172A;
           font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+          overflow-x: clip;
+        }
+        .table-responsive {
+          width: 100%;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
         }
 
         /* Mobile Header */

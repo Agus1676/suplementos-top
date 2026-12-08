@@ -487,7 +487,7 @@ export const AdminReports: React.FC = () => {
           font-size: 0.86rem;
           color: #0F172A;
         }
-        .comp-info span {
+        .comp-info span:not(.pill-ico) {
           display: block;
           font-size: 0.74rem;
           color: #64748B;
@@ -505,13 +505,14 @@ export const AdminReports: React.FC = () => {
           color: #16A34A;
           font-weight: 700;
         }
-        .pill-ico {
-          width: 30px;
-          height: 30px;
-          border-radius: 6px;
-          display: flex;
+        .comp-info .pill-ico {
+          width: 34px;
+          height: 34px;
+          border-radius: 8px;
+          display: inline-flex;
           align-items: center;
           justify-content: center;
+          flex-shrink: 0;
         }
         .icon-green-sm { background: #DCFCE7; color: #166534; }
         .icon-blue-sm { background: #DBEAFE; color: #1D4ED8; }
@@ -520,6 +521,31 @@ export const AdminReports: React.FC = () => {
           border: 1px solid #E2E8F0;
           border-radius: 12px;
           overflow: hidden;
+        }
+        .table-scroll {
+          width: 100%;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        @media (max-width: 640px) {
+          .reports-metrics-grid {
+            grid-template-columns: 1fr;
+          }
+          .comp-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.65rem;
+          }
+          .comp-amount {
+            text-align: left;
+            padding-left: 2.75rem;
+          }
+          .card-header-flex {
+            padding: 1rem;
+          }
+          .payment-filter-btns {
+            flex-wrap: wrap;
+          }
         }
         .card-header-flex {
           padding: 1.25rem 1.5rem;
