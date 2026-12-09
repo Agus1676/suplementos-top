@@ -553,49 +553,49 @@ export const HomePage: React.FC = () => {
           display: flex;
           align-items: center;
           justify-content: center;
-          padding: 0 0 0.85rem;
+          padding: 0.15rem 0.4rem 1.05rem;
         }
         .cat-png-item {
           object-fit: contain;
           user-select: none;
-          filter: drop-shadow(0 12px 16px rgba(12, 42, 6, 0.38));
+          filter: drop-shadow(0 12px 16px rgba(12, 42, 6, 0.36));
           transition: transform 0.28s ease;
         }
         .cat-png-item--center {
           position: relative;
           z-index: 3;
-          height: 102%;
-          max-height: 230px;
-          max-width: 78%;
+          height: 84%;
+          max-height: 188px;
+          max-width: 72%;
         }
         .cat-png-item--left {
           position: absolute;
-          left: -2%;
+          left: 3%;
           top: 50%;
-          transform: translateY(-52%);
+          transform: translateY(-54%);
           z-index: 2;
-          height: 88%;
-          max-height: 196px;
-          max-width: 60%;
+          height: 72%;
+          max-height: 158px;
+          max-width: 54%;
         }
         .cat-png-item--right {
           position: absolute;
-          right: -2%;
+          right: 3%;
           top: 50%;
-          transform: translateY(-52%);
+          transform: translateY(-54%);
           z-index: 2;
-          height: 88%;
-          max-height: 196px;
-          max-width: 60%;
+          height: 72%;
+          max-height: 158px;
+          max-width: 54%;
         }
         .cat-card-viking:hover .cat-png-item--center {
           transform: translateY(-4px) scale(1.045);
         }
         .cat-card-viking:hover .cat-png-item--left {
-          transform: translateY(-52%) translateX(-3px) scale(1.03);
+          transform: translateY(-54%) translateX(-3px) scale(1.03);
         }
         .cat-card-viking:hover .cat-png-item--right {
-          transform: translateY(-52%) translateX(3px) scale(1.03);
+          transform: translateY(-54%) translateX(3px) scale(1.03);
         }
 
         /* 4. Products Showcase */
