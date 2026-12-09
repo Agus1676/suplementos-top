@@ -338,10 +338,19 @@ export const PaymentResultPage: React.FC = () => {
         }
         @media (max-width: 600px) {
           .result-card {
-            padding: 1.25rem 1rem;
+            padding: 1.25rem 0.95rem;
           }
           .result-title {
-            font-size: 1.4rem !important;
+            font-size: 1.35rem !important;
+          }
+          .bank-transfer-card {
+            padding: 1.1rem 0.9rem !important;
+          }
+          .bank-data-grid {
+            padding: 0.85rem 0.9rem !important;
+          }
+          .result-actions-row .btn {
+            width: 100%;
           }
         }
         .result-header {
@@ -490,10 +499,11 @@ export const PaymentResultPage: React.FC = () => {
         }
         .bank-data-code {
           font-family: monospace;
-          font-size: 0.95rem;
+          font-size: 0.92rem;
           font-weight: 800;
           color: #0F172A;
-          letter-spacing: 0.03em;
+          letter-spacing: 0.02em;
+          word-break: break-all;
         }
         .copy-data-btn {
           display: inline-flex;
@@ -536,18 +546,27 @@ export const PaymentResultPage: React.FC = () => {
           gap: 0.5rem;
         }
         .wa-receipt-btn {
+          width: 100% !important;
           background: #25D366 !important;
           border-color: #25D366 !important;
           color: #FFFFFF !important;
           font-weight: 800 !important;
-          display: inline-flex !important;
+          display: flex !important;
           align-items: center !important;
           justify-content: center !important;
           gap: 0.5rem !important;
-          padding: 0.9rem 1.25rem !important;
-          font-size: 0.95rem !important;
+          padding: 0.85rem 1rem !important;
+          font-size: clamp(0.76rem, 3.2vw, 0.92rem) !important;
+          line-height: 1.3 !important;
+          white-space: normal !important;
+          text-align: center !important;
           border-radius: var(--radius-sm) !important;
           box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+          box-sizing: border-box !important;
+        }
+        .wa-receipt-btn svg,
+        .wa-dispatch-btn svg {
+          flex-shrink: 0;
         }
         .wa-receipt-btn:hover {
           background: #1EBE5D !important;
@@ -593,15 +612,22 @@ export const PaymentResultPage: React.FC = () => {
           margin: 0;
         }
         .wa-dispatch-btn {
+          width: 100% !important;
           margin-top: 0.5rem;
           background: #25D366 !important;
           border-color: #25D366 !important;
           color: #FFFFFF !important;
           font-weight: 800 !important;
-          display: inline-flex !important;
+          display: flex !important;
           align-items: center !important;
           justify-content: center !important;
           gap: 0.5rem !important;
+          padding: 0.85rem 1rem !important;
+          font-size: clamp(0.76rem, 3.2vw, 0.92rem) !important;
+          line-height: 1.3 !important;
+          white-space: normal !important;
+          text-align: center !important;
+          box-sizing: border-box !important;
         }
         .wa-dispatch-btn:hover {
           background: #1EBE5D !important;
@@ -617,7 +643,12 @@ export const PaymentResultPage: React.FC = () => {
         .status-flex {
           display: flex;
           align-items: flex-start;
-          gap: 1rem;
+          gap: 0.85rem;
+        }
+        .status-flex svg {
+          flex-shrink: 0;
+          min-width: 24px;
+          margin-top: 2px;
         }
         .status-flex h4 {
           font-size: 0.85rem;

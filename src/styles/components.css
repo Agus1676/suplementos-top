@@ -19,7 +19,10 @@
   text-decoration: none;
   cursor: pointer;
   transition: all var(--transition-fast);
-  white-space: nowrap;
+  white-space: normal;
+  line-height: 1.25;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .btn-primary {
