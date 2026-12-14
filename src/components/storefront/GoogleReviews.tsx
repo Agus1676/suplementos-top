@@ -1,5 +1,14 @@
-import React, { useState } from 'react';
-import { Star, CheckCircle2, ExternalLink, MessageSquarePlus, Camera, X } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  Star,
+  CheckCircle2,
+  ExternalLink,
+  MessageSquarePlus,
+  Camera,
+  X,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 
 const OFFICIAL_GOOGLE_REVIEWS_URL =
@@ -33,6 +42,14 @@ const GoogleGIcon: React.FC<{ size?: number }> = ({ size = 20 }) => (
 export const GoogleReviews: React.FC = () => {
   const { settings } = useStore();
   const [lightboxImg, setLightboxImg] = useState<{ url: string; author: string } | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const pauseUntilRef = useRef<number>(0);
+  const isHoveredRef = useRef<boolean>(false);
+  const dragStateRef = useRef<{ active: boolean; startX: number; scrollLeft: number }>({
+    active: false,
+    startX: 0,
+    scrollLeft: 0,
+  });
 
   const reviewsUrl = settings.googleReviewsUrl || OFFICIAL_GOOGLE_REVIEWS_URL;
   const writeReviewUrl = settings.googleWriteReviewUrl || OFFICIAL_GOOGLE_WRITE_REVIEW_URL;
@@ -41,11 +58,85 @@ export const GoogleReviews: React.FC = () => {
     (r) => r.name.trim() && r.comment.trim()
   );
 
-  // Duplicate list so marquee loops seamlessly without jumps
+  // Duplicate list so infinite auto-scroll & manual swipe loop seamlessly
   const marqueeReviews =
     realReviews.length > 0
       ? [...realReviews, ...realReviews, ...(realReviews.length < 4 ? realReviews : [])]
       : [];
+
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el || marqueeReviews.length === 0) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    let carry = 0;
+
+    const tick = (now: number) => {
+      const dt = Math.min(64, now - lastTime);
+      lastTime = now;
+
+      const isPaused = isHoveredRef.current || dragStateRef.current.active || now < pauseUntilRef.current;
+      if (!isPaused && el.scrollWidth > el.clientWidth) {
+        carry += (dt / 1000) * 38; // ~38px per second smooth glide
+        if (carry >= 1) {
+          const step = Math.floor(carry);
+          carry -= step;
+          el.scrollLeft += step;
+          const half = el.scrollWidth / 2;
+          if (el.scrollLeft >= half) {
+            el.scrollLeft -= half;
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [marqueeReviews.length]);
+
+  const scrollByCards = (direction: -1 | 1) => {
+    const el = viewportRef.current;
+    if (!el) return;
+    pauseUntilRef.current = performance.now() + 2500;
+    el.scrollBy({ left: direction * 328, behavior: 'smooth' });
+  };
+
+  const handleTouchStart = () => {
+    pauseUntilRef.current = performance.now() + 3000;
+  };
+
+  const handleTouchEnd = () => {
+    pauseUntilRef.current = performance.now() + 1800;
+  };
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = viewportRef.current;
+    if (!el) return;
+    dragStateRef.current = {
+      active: true,
+      startX: e.pageX - el.offsetLeft,
+      scrollLeft: el.scrollLeft,
+    };
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = viewportRef.current;
+    if (!el || !dragStateRef.current.active) return;
+    e.preventDefault();
+    const x = e.pageX - el.offsetLeft;
+    const walk = (x - dragStateRef.current.startX) * 1.25;
+    el.scrollLeft = dragStateRef.current.scrollLeft - walk;
+  };
+
+  const stopDragging = () => {
+    if (dragStateRef.current.active) {
+      dragStateRef.current.active = false;
+      pauseUntilRef.current = performance.now() + 1800;
+    }
+  };
 
   return (
     <section className="google-reviews-section" aria-label="Opiniones reales de clientes en Google">
@@ -85,12 +176,37 @@ export const GoogleReviews: React.FC = () => {
         </div>
       </div>
 
-      {/* Continuous Moving Carousel with Photo Support */}
+      {/* Hybrid Auto-Scrolling + Manually Swipeable/Draggable Carousel */}
       {marqueeReviews.length > 0 && (
-        <div className="google-marquee-viewport">
-          <div className="google-marquee-track">
-            {marqueeReviews.map((rev, index) => (
-              <article key={`${rev.id}-${index}`} className="review-card">
+        <div
+          className="google-marquee-outer"
+          onMouseEnter={() => { isHoveredRef.current = true; }}
+          onMouseLeave={() => {
+            isHoveredRef.current = false;
+            stopDragging();
+          }}
+        >
+          <button
+            type="button"
+            className="google-nav-arrow google-nav-arrow--prev"
+            onClick={() => scrollByCards(-1)}
+            aria-label="Reseña anterior"
+          >
+            <ChevronLeft size={18} />
+          </button>
+
+          <div
+            ref={viewportRef}
+            className="google-marquee-viewport"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={stopDragging}
+          >
+            <div className="google-marquee-track">
+              {marqueeReviews.map((rev, index) => (
+                <article key={`${rev.id}-${index}`} className="review-card">
                 <div className="review-card-top">
                   <div className="review-card-head">
                     <div
@@ -145,8 +261,18 @@ export const GoogleReviews: React.FC = () => {
                   </button>
                 )}
               </article>
-            ))}
+              ))}
+            </div>
           </div>
+
+          <button
+            type="button"
+            className="google-nav-arrow google-nav-arrow--next"
+            onClick={() => scrollByCards(1)}
+            aria-label="Siguiente reseña"
+          >
+            <ChevronRight size={18} />
+          </button>
         </div>
       )}
 
@@ -312,33 +438,52 @@ export const GoogleReviews: React.FC = () => {
           margin-top: 2px;
         }
 
-        /* Continuous Smooth Carousel */
-        .google-marquee-viewport {
+        /* Hybrid Auto-Scrolling + Manually Swipeable Carousel */
+        .google-marquee-outer {
           position: relative;
           width: 100%;
-          overflow: hidden;
-          padding: 0.5rem 0 1.4rem;
         }
 
-        .google-marquee-viewport::before,
-        .google-marquee-viewport::after {
+        .google-marquee-outer::before,
+        .google-marquee-outer::after {
           content: '';
           position: absolute;
           top: 0;
           bottom: 0;
-          width: 48px;
+          width: 44px;
           z-index: 2;
           pointer-events: none;
         }
 
-        .google-marquee-viewport::before {
+        .google-marquee-outer::before {
           left: 0;
           background: linear-gradient(90deg, #F8FAFC 0%, rgba(248, 250, 252, 0) 100%);
         }
 
-        .google-marquee-viewport::after {
+        .google-marquee-outer::after {
           right: 0;
           background: linear-gradient(-90deg, #F8FAFC 0%, rgba(248, 250, 252, 0) 100%);
+        }
+
+        .google-marquee-viewport {
+          position: relative;
+          width: 100%;
+          overflow-x: auto;
+          overflow-y: hidden;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+          -ms-overflow-style: none;
+          cursor: grab;
+          padding: 0.5rem 0 1.4rem;
+          user-select: none;
+        }
+
+        .google-marquee-viewport:active {
+          cursor: grabbing;
+        }
+
+        .google-marquee-viewport::-webkit-scrollbar {
+          display: none;
         }
 
         .google-marquee-track {
@@ -346,20 +491,44 @@ export const GoogleReviews: React.FC = () => {
           align-items: stretch;
           gap: 1.15rem;
           width: max-content;
-          animation: marqueeScroll 68s linear infinite;
-          padding-left: 1rem;
+          padding: 0 1rem;
         }
 
-        .google-marquee-track:hover {
-          animation-play-state: paused;
+        .google-nav-arrow {
+          display: none;
+          position: absolute;
+          top: 50%;
+          transform: translateY(-55%);
+          z-index: 4;
+          width: 36px;
+          height: 36px;
+          border-radius: 50%;
+          border: 1px solid #E2E8F0;
+          background: rgba(255, 255, 255, 0.95);
+          color: #0F172A;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+          transition: transform 0.15s ease, background 0.15s ease;
         }
 
-        @keyframes marqueeScroll {
-          0% {
-            transform: translateX(0);
-          }
-          100% {
-            transform: translateX(-50%);
+        .google-nav-arrow:hover {
+          background: #FFFFFF;
+          transform: translateY(-55%) scale(1.06);
+        }
+
+        .google-nav-arrow--prev {
+          left: 12px;
+        }
+
+        .google-nav-arrow--next {
+          right: 12px;
+        }
+
+        @media (min-width: 768px) {
+          .google-nav-arrow {
+            display: inline-flex;
           }
         }
 
