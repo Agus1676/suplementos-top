@@ -79,12 +79,15 @@ export async function submitOrderToDb(order: Order): Promise<boolean> {
   }
 }
 
-export async function loginAdminApi(pin: string): Promise<{ ok: boolean; token?: string; error?: string; networkUnavailable?: boolean }> {
+export async function loginAdminApi(
+  pin: string,
+  totpCode?: string
+): Promise<{ ok: boolean; token?: string; requires2fa?: boolean; error?: string; networkUnavailable?: boolean }> {
   try {
     const res = await fetch('/api/admin-auth', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ pin }),
+      body: JSON.stringify({ pin, ...(totpCode ? { totpCode } : {}) }),
     });
     // Pure local Vite dev server without serverless API returns 404 HTML
     const contentType = res.headers.get('content-type') || '';
@@ -95,6 +98,9 @@ export async function loginAdminApi(pin: string): Promise<{ ok: boolean; token?:
     if (res.ok && data?.ok && data?.token) {
       setAdminToken(data.token);
       return { ok: true, token: data.token };
+    }
+    if (data?.requires2fa) {
+      return { ok: false, requires2fa: true, error: data?.error };
     }
     return { ok: false, error: data?.error || 'Clave incorrecta.' };
   } catch {
@@ -192,5 +198,69 @@ export async function testOrderEmailApi(email: string): Promise<{
     return data;
   } catch {
     return { ok: false, error: 'No se pudo conectar con la API de notificaciones.' };
+  }
+}
+
+export async function fetchAdmin2faStatusApi(): Promise<{ twoFactorEnabled: boolean; twoFactorSource: string } | null> {
+  const token = getAdminToken();
+  if (!token) return null;
+  try {
+    const res = await fetch('/api/admin', {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return {
+      twoFactorEnabled: Boolean(data?.twoFactorEnabled),
+      twoFactorSource: String(data?.twoFactorSource || 'db'),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function setup2faApi(): Promise<{ ok: boolean; secret?: string; otpauthUrl?: string; error?: string }> {
+  const token = getAdminToken();
+  if (!token) return { ok: false, error: 'Sesión expirada.' };
+  try {
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ action: 'setup_2fa', payload: {} }),
+    });
+    return await res.json().catch(() => ({ ok: false, error: 'Error de respuesta' }));
+  } catch {
+    return { ok: false, error: 'Error de red' };
+  }
+}
+
+export async function enable2faApi(code: string): Promise<{ ok: boolean; twoFactorEnabled?: boolean; error?: string }> {
+  const token = getAdminToken();
+  if (!token) return { ok: false, error: 'Sesión expirada.' };
+  try {
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ action: 'enable_2fa', payload: { code } }),
+    });
+    return await res.json().catch(() => ({ ok: false, error: 'Error de respuesta' }));
+  } catch {
+    return { ok: false, error: 'Error de red' };
+  }
+}
+
+export async function disable2faApi(code: string): Promise<{ ok: boolean; twoFactorEnabled?: boolean; error?: string }> {
+  const token = getAdminToken();
+  if (!token) return { ok: false, error: 'Sesión expirada.' };
+  try {
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ action: 'disable_2fa', payload: { code } }),
+    });
+    return await res.json().catch(() => ({ ok: false, error: 'Error de respuesta' }));
+  } catch {
+    return { ok: false, error: 'Error de red' };
   }
 }

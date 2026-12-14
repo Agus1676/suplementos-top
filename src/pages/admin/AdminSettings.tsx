@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import QRCode from 'qrcode';
 import { 
   Save, 
   Check, 
@@ -14,11 +15,19 @@ import {
   Instagram,
   Star,
   Plus,
-  Trash2
+  Trash2,
+  Lock,
+  Copy
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { formatARS } from '../../lib/utils';
-import { testOrderEmailApi } from '../../lib/api';
+import {
+  testOrderEmailApi,
+  fetchAdmin2faStatusApi,
+  setup2faApi,
+  enable2faApi,
+  disable2faApi,
+} from '../../lib/api';
 import { GoogleReviewEntry } from '../../types';
 
 export const AdminSettings: React.FC = () => {
@@ -34,6 +43,74 @@ export const AdminSettings: React.FC = () => {
   const [testingEmail, setTestingEmail] = useState(false);
   const [testEmailResult, setTestEmailResult] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [importMessage, setImportMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  // 2FA TOTP Security State
+  const [twoFaEnabled, setTwoFaEnabled] = useState(false);
+  const [twoFaSource, setTwoFaSource] = useState('db');
+  const [twoFaSetup, setTwoFaSetup] = useState<{ secret: string; qrDataUrl: string } | null>(null);
+  const [twoFaCode, setTwoFaCode] = useState('');
+  const [twoFaLoading, setTwoFaLoading] = useState(false);
+  const [twoFaMsg, setTwoFaMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchAdmin2faStatusApi().then((st) => {
+      if (!active || !st) return;
+      setTwoFaEnabled(st.twoFactorEnabled);
+      setTwoFaSource(st.twoFactorSource);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleStart2faSetup = async () => {
+    setTwoFaLoading(true);
+    setTwoFaMsg(null);
+    const res = await setup2faApi();
+    if (res.ok && res.secret && res.otpauthUrl) {
+      const qrDataUrl = await QRCode.toDataURL(res.otpauthUrl, { width: 200, margin: 2 });
+      setTwoFaSetup({ secret: res.secret, qrDataUrl });
+      setTwoFaCode('');
+    } else {
+      setTwoFaMsg({ type: 'error', text: res.error || 'No se pudo iniciar la configuración 2FA.' });
+    }
+    setTwoFaLoading(false);
+  };
+
+  const handleEnable2fa = async () => {
+    if (twoFaCode.length !== 6) return;
+    setTwoFaLoading(true);
+    setTwoFaMsg(null);
+    const res = await enable2faApi(twoFaCode);
+    setTwoFaLoading(false);
+    if (res.ok) {
+      setTwoFaEnabled(true);
+      setTwoFaSetup(null);
+      setTwoFaCode('');
+      setTwoFaMsg({ type: 'success', text: '¡2FA TOTP activado! En tu próximo ingreso al panel te pedirá el código de 6 dígitos.' });
+    } else {
+      setTwoFaMsg({ type: 'error', text: res.error || 'Código inválido.' });
+    }
+  };
+
+  const handleDisable2fa = async () => {
+    if (twoFaCode.length !== 6) {
+      setTwoFaMsg({ type: 'error', text: 'Ingresá tu código actual de 6 dígitos para desactivar 2FA.' });
+      return;
+    }
+    setTwoFaLoading(true);
+    setTwoFaMsg(null);
+    const res = await disable2faApi(twoFaCode);
+    setTwoFaLoading(false);
+    if (res.ok) {
+      setTwoFaEnabled(false);
+      setTwoFaCode('');
+      setTwoFaMsg({ type: 'success', text: '2FA desactivado correctamente.' });
+    } else {
+      setTwoFaMsg({ type: 'error', text: res.error || 'No se pudo desactivar 2FA.' });
+    }
+  };
 
   const handleTestOrderEmail = async () => {
     setTestingEmail(true);
@@ -650,6 +727,164 @@ export const AdminSettings: React.FC = () => {
           <span>Guardar Configuración General</span>
         </button>
       </form>
+
+      {/* 2FA TOTP Security Card */}
+      <div className="card settings-card backup-section">
+        <div className="card-title-icon" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Lock size={20} style={{ color: '#0F172A' }} />
+            <h2>Seguridad del Panel — Autenticación 2FA (TOTP)</h2>
+          </div>
+          <span
+            style={{
+              fontSize: '0.76rem',
+              fontWeight: 700,
+              padding: '4px 10px',
+              borderRadius: '999px',
+              background: twoFaEnabled ? '#DCFCE7' : '#F1F5F9',
+              color: twoFaEnabled ? '#166534' : '#475569',
+            }}
+          >
+            {twoFaEnabled ? '2FA ACTIVO' : '2FA DESACTIVADO'}
+          </span>
+        </div>
+        <p className="text-muted" style={{ margin: 0, fontSize: '0.88rem' }}>
+          Protegé el Panel Administrador con Google Authenticator, Authy o Microsoft Authenticator (código temporal de 6 dígitos cada 30 segundos).
+        </p>
+
+        {twoFaMsg && (
+          <div className={`alert-banner ${twoFaMsg.type === 'success' ? 'alert-success' : 'alert-error'}`}>
+            <AlertCircle size={18} />
+            <span>{twoFaMsg.text}</span>
+          </div>
+        )}
+
+        {!twoFaEnabled && !twoFaSetup && (
+          <div>
+            <button
+              type="button"
+              onClick={handleStart2faSetup}
+              disabled={twoFaLoading}
+              className="btn-black-primary"
+            >
+              <ShieldCheck size={17} />
+              <span>{twoFaLoading ? 'Generando QR...' : 'Configurar y Activar 2FA'}</span>
+            </button>
+          </div>
+        )}
+
+        {!twoFaEnabled && twoFaSetup && (
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '1.25rem',
+              alignItems: 'center',
+              padding: '1rem',
+              background: '#F8FAFC',
+              border: '1px solid #E2E8F0',
+              borderRadius: '10px',
+            }}
+          >
+            <img
+              src={twoFaSetup.qrDataUrl}
+              alt="Código QR 2FA"
+              width={180}
+              height={180}
+              style={{ borderRadius: '8px', border: '1px solid #CBD5E1', background: '#FFFFFF' }}
+            />
+            <div style={{ flex: 1, minWidth: '240px', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div style={{ fontSize: '0.85rem', color: '#334155', lineHeight: 1.5 }}>
+                <strong>Paso 1:</strong> Escaneá el QR con <strong>Google Authenticator</strong> o <strong>Authy</strong>, o copiá la clave manual:
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                <code
+                  style={{
+                    padding: '6px 10px',
+                    background: '#FFFFFF',
+                    border: '1px solid #CBD5E1',
+                    borderRadius: '6px',
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                    letterSpacing: '0.06em',
+                  }}
+                >
+                  {twoFaSetup.secret}
+                </code>
+                <button
+                  type="button"
+                  className="btn-secondary-action"
+                  onClick={() => navigator.clipboard?.writeText(twoFaSetup.secret)}
+                  style={{ height: '34px', padding: '0 10px', fontSize: '0.78rem' }}
+                >
+                  <Copy size={14} />
+                  <span>Copiar</span>
+                </button>
+              </div>
+              <div style={{ fontSize: '0.85rem', color: '#334155' }}>
+                <strong>Paso 2:</strong> Ingresá el código de 6 dígitos que muestra la app para confirmar:
+              </div>
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="000000"
+                  value={twoFaCode}
+                  onChange={(e) => setTwoFaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  className="form-input"
+                  style={{ width: '140px', textAlign: 'center', letterSpacing: '0.2em', fontWeight: 700 }}
+                />
+                <button
+                  type="button"
+                  onClick={handleEnable2fa}
+                  disabled={twoFaCode.length !== 6 || twoFaLoading}
+                  className="btn-black-primary"
+                  style={{ height: '42px' }}
+                >
+                  <Check size={16} />
+                  <span>{twoFaLoading ? 'Activando...' : 'Confirmar y Activar'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTwoFaSetup(null);
+                    setTwoFaCode('');
+                  }}
+                  className="btn-secondary-action"
+                  style={{ height: '42px' }}
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {twoFaEnabled && twoFaSource !== 'env' && (
+          <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', alignItems: 'center' }}>
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="Código 2FA actual"
+              value={twoFaCode}
+              onChange={(e) => setTwoFaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              className="form-input"
+              style={{ width: '165px', textAlign: 'center', letterSpacing: '0.16em', fontWeight: 700 }}
+            />
+            <button
+              type="button"
+              onClick={handleDisable2fa}
+              disabled={twoFaLoading || twoFaCode.length !== 6}
+              className="btn-secondary-action btn-danger-action"
+              style={{ height: '42px' }}
+            >
+              <span>{twoFaLoading ? 'Procesando...' : 'Desactivar 2FA'}</span>
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* Backup & Catalog Recovery (Jokers UI Engine feature) */}
       <div className="card settings-card backup-section">

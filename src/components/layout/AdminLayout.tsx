@@ -36,6 +36,8 @@ export const AdminLayout: React.FC = () => {
     return Boolean(getAdminToken()) || sessionStorage.getItem('st_admin_session') === 'active';
   });
   const [enteredPin, setEnteredPin] = useState('');
+  const [requires2fa, setRequires2fa] = useState(false);
+  const [totpCode, setTotpCode] = useState('');
   const [pinError, setPinError] = useState('');
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [failedAttempts, setFailedAttempts] = useState(0);
@@ -74,7 +76,7 @@ export const AdminLayout: React.FC = () => {
     setIsAuthenticating(true);
     setPinError('');
 
-    const apiRes = await loginAdminApi(enteredPin);
+    const apiRes = await loginAdminApi(enteredPin, requires2fa ? totpCode : undefined);
     setIsAuthenticating(false);
 
     // If serverless API is reachable, trust server verification strictly
@@ -88,10 +90,19 @@ export const AdminLayout: React.FC = () => {
       }
     }
 
+    if (apiRes.requires2fa && !apiRes.error) {
+      setRequires2fa(true);
+      setTotpCode('');
+      setPinError('');
+      return;
+    }
+
     if (authenticated) {
       setIsAuthenticated(true);
       setPinError('');
       setEnteredPin('');
+      setRequires2fa(false);
+      setTotpCode('');
       setFailedAttempts(0);
       if (apiRes.ok) {
         await refreshAdminData();
@@ -99,7 +110,11 @@ export const AdminLayout: React.FC = () => {
     } else {
       const nextAttempts = failedAttempts + 1;
       setFailedAttempts(nextAttempts);
-      setEnteredPin('');
+      if (requires2fa) {
+        setTotpCode('');
+      } else {
+        setEnteredPin('');
+      }
 
       if (nextAttempts >= 5) {
         setIsLockedTemporarily(true);
@@ -149,21 +164,64 @@ export const AdminLayout: React.FC = () => {
           </div>
 
           <form onSubmit={handleLoginSubmit} className="admin-lock-form">
-            <div className="admin-lock-input-wrap">
-              <Lock size={17} className="lock-icon" />
-              <input
-                type="password"
-                placeholder="Contraseña de administrador"
-                value={enteredPin}
-                onChange={(e) => {
-                  setEnteredPin(e.target.value);
-                  setPinError('');
-                }}
-                disabled={isLockedTemporarily}
-                className="admin-lock-input"
-                autoFocus
-              />
-            </div>
+            {!requires2fa ? (
+              <div className="admin-lock-input-wrap">
+                <Lock size={17} className="lock-icon" />
+                <input
+                  type="password"
+                  placeholder="Contraseña de administrador"
+                  value={enteredPin}
+                  onChange={(e) => {
+                    setEnteredPin(e.target.value);
+                    setPinError('');
+                  }}
+                  disabled={isLockedTemporarily}
+                  className="admin-lock-input"
+                  autoFocus
+                />
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div className="admin-lock-input-wrap">
+                  <ShieldCheck size={17} className="lock-icon" />
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    placeholder="Código 2FA de 6 dígitos"
+                    value={totpCode}
+                    onChange={(e) => {
+                      setTotpCode(e.target.value.replace(/\D/g, '').slice(0, 6));
+                      setPinError('');
+                    }}
+                    disabled={isLockedTemporarily}
+                    className="admin-lock-input"
+                    style={{ letterSpacing: '0.25em', fontWeight: 700 }}
+                    autoFocus
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRequires2fa(false);
+                    setTotpCode('');
+                    setPinError('');
+                  }}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#64748B',
+                    fontSize: '0.78rem',
+                    cursor: 'pointer',
+                    alignSelf: 'flex-start',
+                    padding: 0,
+                  }}
+                >
+                  ← Cambiar clave
+                </button>
+              </div>
+            )}
 
             {pinError && (
               <div className="admin-lock-error">
@@ -174,10 +232,10 @@ export const AdminLayout: React.FC = () => {
 
             <button
               type="submit"
-              disabled={!enteredPin.trim() || isLockedTemporarily || isAuthenticating}
+              disabled={(requires2fa ? totpCode.length !== 6 : !enteredPin.trim()) || isLockedTemporarily || isAuthenticating}
               className="admin-lock-submit-btn"
             >
-              <span>{isAuthenticating ? 'Verificando...' : 'Ingresar al Panel'}</span>
+              <span>{isAuthenticating ? 'Verificando...' : requires2fa ? 'Verificar Código 2FA' : 'Ingresar al Panel'}</span>
               <ArrowRight size={16} />
             </button>
           </form>

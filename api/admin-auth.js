@@ -1,6 +1,10 @@
 import {
   applyCors,
   checkRateLimit,
+  isDbConfigured,
+  getSql,
+  get2faStatus,
+  verifyTotpCode,
   verifyPin,
   signAdminToken,
   extractBearerToken,
@@ -23,14 +27,29 @@ export default async function handler(req, res) {
     return res.status(valid ? 200 : 401).json({ authenticated: valid });
   }
 
-  // POST /api/admin-auth — Verify admin PIN server-side (rate-limited against brute-force)
+  // POST /api/admin-auth — Verify admin PIN (+ 2FA TOTP when enabled), rate-limited against brute-force
   if (req.method === 'POST') {
     if (!checkRateLimit(req, res, 'admin-auth', { max: 8, windowMs: 15 * 60_000 })) {
       return;
     }
-    const { pin } = req.body || {};
+    const { pin, totpCode } = req.body || {};
     if (!verifyPin(String(pin || ''))) {
       return res.status(401).json({ ok: false, error: 'Clave incorrecta.' });
+    }
+
+    const sql = isDbConfigured() ? getSql() : null;
+    const twoFa = await get2faStatus(sql);
+    if (twoFa.enabled) {
+      if (!totpCode) {
+        return res.status(200).json({ ok: false, requires2fa: true });
+      }
+      if (!verifyTotpCode(twoFa.secret, String(totpCode))) {
+        return res.status(401).json({
+          ok: false,
+          requires2fa: true,
+          error: 'Código 2FA inválido o expirado.',
+        });
+      }
     }
 
     const token = signAdminToken();

@@ -181,6 +181,111 @@ export function requireAdmin(req, res) {
 }
 
 // ============================================================================
+// 2FA TOTP (RFC 6238 — Pure Node crypto, zero external dependencies)
+// ============================================================================
+const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+export function generateBase32Secret(byteLength = 20) {
+  const bytes = crypto.randomBytes(byteLength);
+  let bits = 0;
+  let value = 0;
+  let output = '';
+  for (const byte of bytes) {
+    value = (value << 8) | byte;
+    bits += 8;
+    while (bits >= 5) {
+      output += BASE32_ALPHABET[(value >>> (bits - 5)) & 31];
+      bits -= 5;
+    }
+  }
+  if (bits > 0) {
+    output += BASE32_ALPHABET[(value << (5 - bits)) & 31];
+  }
+  return output;
+}
+
+function base32Decode(str) {
+  const clean = String(str || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+  let bits = 0;
+  let value = 0;
+  const out = [];
+  for (const ch of clean) {
+    const idx = BASE32_ALPHABET.indexOf(ch);
+    if (idx === -1) continue;
+    value = (value << 5) | idx;
+    bits += 5;
+    if (bits >= 8) {
+      out.push((value >>> (bits - 8)) & 0xff);
+      bits -= 8;
+    }
+  }
+  return Buffer.from(out);
+}
+
+export function generateTotpCode(secretBase32, counter) {
+  const key = base32Decode(secretBase32);
+  if (key.length === 0) return '';
+  const buf = Buffer.alloc(8);
+  buf.writeBigUInt64BE(BigInt(counter));
+  const hmac = crypto.createHmac('sha1', key).update(buf).digest();
+  const offset = hmac[hmac.length - 1] & 0x0f;
+  const binCode =
+    ((hmac[offset] & 0x7f) << 24) |
+    ((hmac[offset + 1] & 0xff) << 16) |
+    ((hmac[offset + 2] & 0xff) << 8) |
+    (hmac[offset + 3] & 0xff);
+  return String(binCode % 1_000_000).padStart(6, '0');
+}
+
+export function verifyTotpCode(secretBase32, candidateCode) {
+  const clean = String(candidateCode || '').replace(/\s+/g, '');
+  if (!/^\d{6}$/.test(clean) || !secretBase32) return false;
+  const currentCounter = Math.floor(Date.now() / 1000 / 30);
+  const candidateBuf = Buffer.from(clean, 'utf8');
+  for (let delta = -1; delta <= 1; delta++) {
+    const expected = generateTotpCode(secretBase32, currentCounter + delta);
+    const expectedBuf = Buffer.from(expected, 'utf8');
+    if (expectedBuf.length === candidateBuf.length && crypto.timingSafeEqual(candidateBuf, expectedBuf)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export async function ensureAdminSecurityTable(sql) {
+  await sql`
+    CREATE TABLE IF NOT EXISTS admin_security (
+      id TEXT PRIMARY KEY DEFAULT 'default',
+      totp_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+      totp_secret TEXT,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+}
+
+export async function get2faStatus(sql) {
+  const envSecret = process.env.ADMIN_TOTP_SECRET?.trim();
+  if (envSecret) {
+    return { enabled: true, source: 'env', secret: envSecret };
+  }
+  if (!sql) {
+    return { enabled: false, source: 'none', secret: null };
+  }
+  try {
+    await ensureAdminSecurityTable(sql);
+    const rows = await sql`SELECT totp_enabled, totp_secret FROM admin_security WHERE id = 'default' LIMIT 1`;
+    const row = rows[0];
+    return {
+      enabled: Boolean(row?.totp_enabled && row?.totp_secret),
+      source: 'db',
+      secret: row?.totp_secret || null,
+    };
+  } catch {
+    return { enabled: false, source: 'none', secret: null };
+  }
+}
+
+// ============================================================================
 // ROW MAPPERS (Postgres snake_case -> Frontend camelCase)
 // ============================================================================
 export function mapSettingsRow(row) {

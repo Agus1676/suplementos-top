@@ -7,6 +7,10 @@ import {
   fetchStorefrontPayload,
   mapOrdersWithItems,
   getOwnerNotificationEmail,
+  ensureAdminSecurityTable,
+  generateBase32Secret,
+  verifyTotpCode,
+  get2faStatus,
 } from './_lib/db.js';
 
 async function upsertProductInTx(client, p, sortOrder = 0) {
@@ -159,10 +163,11 @@ export default async function handler(req, res) {
   if (req.method === 'GET') {
     try {
       const sql = getSql();
-      const [storeData, orderRows, itemRows] = await Promise.all([
+      const [storeData, orderRows, itemRows, twoFa] = await Promise.all([
         fetchStorefrontPayload(sql, { includeAllStatuses: true }),
         sql`SELECT * FROM orders ORDER BY created_at DESC LIMIT 500`,
         sql`SELECT * FROM order_items`,
+        get2faStatus(sql),
       ]);
 
       const orders = mapOrdersWithItems(orderRows, itemRows);
@@ -171,6 +176,8 @@ export default async function handler(req, res) {
         ok: true,
         ...storeData,
         orders,
+        twoFactorEnabled: twoFa.enabled,
+        twoFactorSource: twoFa.source,
       });
     } catch (err) {
       console.error('[api/admin GET] Error:', err);
@@ -466,6 +473,58 @@ export default async function handler(req, res) {
             deliveredTo: targetEmail,
             id: testData?.id,
           });
+        }
+
+        case 'setup_2fa': {
+          const twoFa = await get2faStatus(sql);
+          if (twoFa.source === 'env' && twoFa.enabled) {
+            return res.status(400).json({ error: '2FA ya está gestionado por variable de entorno ADMIN_TOTP_SECRET.' });
+          }
+          await ensureAdminSecurityTable(sql);
+          const secret = generateBase32Secret(20);
+          await sql`
+            INSERT INTO admin_security (id, totp_enabled, totp_secret, updated_at)
+            VALUES ('default', FALSE, ${secret}, NOW())
+            ON CONFLICT (id) DO UPDATE SET
+              totp_secret = EXCLUDED.totp_secret,
+              totp_enabled = FALSE,
+              updated_at = NOW()
+          `;
+          const otpauthUrl = `otpauth://totp/Suplementos%20Top:Admin?secret=${secret}&issuer=Suplementos%20Top&algorithm=SHA1&digits=6&period=30`;
+          return res.status(200).json({ ok: true, secret, otpauthUrl });
+        }
+
+        case 'enable_2fa': {
+          const code = String(payload?.code || '').trim();
+          await ensureAdminSecurityTable(sql);
+          const rows = await sql`SELECT totp_secret FROM admin_security WHERE id = 'default' LIMIT 1`;
+          const secret = rows[0]?.totp_secret;
+          if (!secret) {
+            return res.status(400).json({ error: 'Primero generá el código QR de 2FA.' });
+          }
+          if (!verifyTotpCode(secret, code)) {
+            return res.status(400).json({ error: 'Código de 6 dígitos incorrecto. Verificá la hora de tu teléfono.' });
+          }
+          await sql`
+            UPDATE admin_security SET totp_enabled = TRUE, updated_at = NOW() WHERE id = 'default'
+          `;
+          return res.status(200).json({ ok: true, twoFactorEnabled: true });
+        }
+
+        case 'disable_2fa': {
+          const code = String(payload?.code || '').trim();
+          const twoFa = await get2faStatus(sql);
+          if (twoFa.source === 'env') {
+            return res.status(400).json({ error: '2FA está forzado por ADMIN_TOTP_SECRET en Vercel.' });
+          }
+          if (twoFa.enabled && !verifyTotpCode(twoFa.secret, code)) {
+            return res.status(400).json({ error: 'Ingresá tu código actual de 6 dígitos para desactivar 2FA.' });
+          }
+          await ensureAdminSecurityTable(sql);
+          await sql`
+            UPDATE admin_security SET totp_enabled = FALSE, totp_secret = NULL, updated_at = NOW() WHERE id = 'default'
+          `;
+          return res.status(200).json({ ok: true, twoFactorEnabled: false });
         }
 
         case 'reset_factory_products': {

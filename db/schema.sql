@@ -148,6 +148,13 @@ CREATE TABLE IF NOT EXISTS payment_events (
   processed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS admin_security (
+  id TEXT PRIMARY KEY DEFAULT 'default',
+  totp_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+  totp_secret TEXT,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 -- Indexes for fast storefront reads, admin queries, and foreign key joins
 CREATE INDEX IF NOT EXISTS idx_products_category_id ON products(category_id);
 CREATE INDEX IF NOT EXISTS idx_products_status_sort ON products(status, sort_order);
