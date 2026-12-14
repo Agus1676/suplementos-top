@@ -1,6 +1,8 @@
 // Vercel Serverless Function: /api/create-preference
 // Creates an official Mercado Pago Checkout Pro preference using MERCADOPAGO_ACCESS_TOKEN.
-// Hardened with strict payload validation, price sanitization, and anti-injection defenses.
+// Hardened with strict CORS, rate limiting, and server-side DB price verification.
+
+import { applyCors, checkRateLimit, isDbConfigured, getSql } from './_lib/db.js';
 
 function sanitizeText(val, maxLen = 100) {
   if (typeof val !== 'string') return '';
@@ -15,21 +17,7 @@ function isValidEmail(email) {
 }
 
 export default async function handler(req, res) {
-  const origin = req.headers.origin || '';
-  const allowedOrigins = [
-    'https://suplementos-top.vercel.app',
-    'http://localhost:3000',
-    'http://localhost:5173',
-  ];
-
-  if (allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-  } else {
-    res.setHeader('Access-Control-Allow-Origin', 'https://suplementos-top.vercel.app');
-  }
-
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  applyCors(req, res, 'POST, OPTIONS');
 
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -37,6 +25,10 @@ export default async function handler(req, res) {
 
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  if (!checkRateLimit(req, res, 'create-preference', { max: 10, windowMs: 5 * 60_000 })) {
+    return;
   }
 
   const accessToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
@@ -50,7 +42,6 @@ export default async function handler(req, res) {
   try {
     const { items, customer, shippingFeeInCents = 0, orderNumber, siteUrl } = req.body || {};
 
-    // 1. Strict validation of cart items
     if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
       return res.status(400).json({ error: 'Lista de productos inválida o vacía.' });
     }
@@ -59,7 +50,6 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Datos de comprador inválidos.' });
     }
 
-    // 2. Validate and sanitize customer information
     const cleanFirstName = sanitizeText(customer.firstName, 60);
     const cleanLastName = sanitizeText(customer.lastName, 60);
     const cleanEmail = String(customer.email || '').trim().toLowerCase();
@@ -79,29 +69,54 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'DNI inválido.' });
     }
 
-    // 3. Strict item price & quantity validation to prevent price tampering
+    // Look up authoritative prices from Neon DB when configured
+    const variantPriceMap = new Map();
+    if (isDbConfigured()) {
+      const sql = getSql();
+      const variantIds = items
+        .map((i) => sanitizeText(String(i.variantId || ''), 80))
+        .filter(Boolean);
+      if (variantIds.length > 0) {
+        const rows = await sql`
+          SELECT v.id, v.price_in_cents, v.title, p.name AS product_name
+          FROM product_variants v
+          JOIN products p ON p.id = v.product_id
+          WHERE v.id = ANY(${variantIds}) AND p.status = 'published'
+        `;
+        for (const r of rows) {
+          variantPriceMap.set(r.id, r);
+        }
+      }
+    }
+
     const mpItems = [];
     for (const item of items) {
-      const priceCents = Math.round(Number(item.priceInCents));
+      const variantId = sanitizeText(String(item.variantId || ''), 80);
       const quantity = Math.round(Number(item.quantity));
 
-      // Guard: unit price must be positive integer between 100 pesos and 10 million pesos
-      if (!Number.isFinite(priceCents) || priceCents <= 0 || priceCents > 1000000000) {
-        return res.status(400).json({ error: 'Monto de producto inválido detectado.' });
-      }
-
-      // Guard: quantity must be between 1 and 99
       if (!Number.isFinite(quantity) || quantity < 1 || quantity > 99) {
         return res.status(400).json({ error: 'Cantidad de unidades inválida detectada.' });
       }
 
-      const cleanTitle = sanitizeText(
-        `${item.productName || 'Producto'}${item.variantTitle ? ` (${item.variantTitle})` : ''}`,
-        120
-      );
+      const dbVariant = variantId ? variantPriceMap.get(variantId) : null;
+      if (isDbConfigured() && variantPriceMap.size > 0 && !dbVariant) {
+        return res.status(400).json({ error: 'Producto no encontrado o no disponible.' });
+      }
+
+      const priceCents = dbVariant
+        ? Math.round(Number(dbVariant.price_in_cents))
+        : Math.round(Number(item.priceInCents));
+
+      if (!Number.isFinite(priceCents) || priceCents <= 0 || priceCents > 1000000000) {
+        return res.status(400).json({ error: 'Monto de producto inválido detectado.' });
+      }
+
+      const cleanTitle = dbVariant
+        ? sanitizeText(`${dbVariant.product_name} (${dbVariant.title})`, 120)
+        : sanitizeText(`${item.productName || 'Producto'}${item.variantTitle ? ` (${item.variantTitle})` : ''}`, 120);
 
       mpItems.push({
-        id: sanitizeText(String(item.variantId || item.productId || 'item'), 40),
+        id: variantId || sanitizeText(String(item.productId || 'item'), 40),
         title: cleanTitle,
         unit_price: Number((priceCents / 100).toFixed(2)),
         quantity,
@@ -109,7 +124,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // 4. Validate shipping fee
     const cleanShippingFee = Math.round(Number(shippingFeeInCents));
     if (cleanShippingFee > 0 && cleanShippingFee <= 5000000) {
       mpItems.push({
@@ -122,7 +136,7 @@ export default async function handler(req, res) {
     }
 
     const baseOrigin =
-      siteUrl && (siteUrl.startsWith('https://') || siteUrl.startsWith('http://localhost'))
+      siteUrl && (siteUrl.startsWith('https://suplementos-top') || siteUrl.startsWith('http://localhost'))
         ? siteUrl
         : 'https://suplementos-top.vercel.app';
 

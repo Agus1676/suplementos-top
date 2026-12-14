@@ -26,36 +26,98 @@ export function createPool() {
 }
 
 // ============================================================================
-// CORS HELPER
+// CORS HELPER (Strict Origin Allowlist)
 // ============================================================================
 export function applyCors(req, res, methods = 'GET, POST, OPTIONS') {
   const origin = req.headers.origin || '';
-  const allowedOrigins = [
-    'https://suplementos-top.vercel.app',
-    'http://localhost:3010',
-    'http://localhost:3000',
-    'http://localhost:5173',
-  ];
+  const isLocalDev = /^http:\/\/localhost:(3000|3010|5173)$/.test(origin);
+  const isOwnVercelPreview = /^https:\/\/suplementos-top(-[a-z0-9-]+)?\.vercel\.app$/i.test(origin);
 
-  if (allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
+  if (origin === 'https://suplementos-top.vercel.app' || isOwnVercelPreview || isLocalDev) {
     res.setHeader('Access-Control-Allow-Origin', origin);
   } else {
     res.setHeader('Access-Control-Allow-Origin', 'https://suplementos-top.vercel.app');
   }
 
+  res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', methods);
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 }
 
 // ============================================================================
+// IN-MEMORY SLIDING-WINDOW RATE LIMITER & SECURITY HELPERS
+// ============================================================================
+const rateLimitStore = new Map();
+
+export function getClientIp(req) {
+  const fwd = req.headers['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd.trim()) {
+    return fwd.split(',')[0].trim();
+  }
+  return req.headers['x-real-ip'] || req.socket?.remoteAddress || 'unknown';
+}
+
+export function checkRateLimit(req, res, scope, { max = 20, windowMs = 60_000 } = {}) {
+  const ip = getClientIp(req);
+  const key = `${scope}:${ip}`;
+  const now = Date.now();
+  const windowStart = now - windowMs;
+
+  // Periodic cleanup to avoid unbounded map growth
+  if (rateLimitStore.size > 2000) {
+    for (const [k, ts] of rateLimitStore.entries()) {
+      const fresh = ts.filter((t) => t > windowStart);
+      if (fresh.length === 0) rateLimitStore.delete(k);
+      else rateLimitStore.set(k, fresh);
+    }
+  }
+
+  const timestamps = (rateLimitStore.get(key) || []).filter((t) => t > windowStart);
+  if (timestamps.length >= max) {
+    const oldest = timestamps[0];
+    const retryAfterSec = Math.max(1, Math.ceil((oldest + windowMs - now) / 1000));
+    res.setHeader('Retry-After', String(retryAfterSec));
+    res.setHeader('X-RateLimit-Remaining', '0');
+    res.status(429).json({
+      error: `Demasiadas solicitudes. Intentá nuevamente en ${retryAfterSec} segundos.`,
+    });
+    return false;
+  }
+
+  timestamps.push(now);
+  rateLimitStore.set(key, timestamps);
+  res.setHeader('X-RateLimit-Remaining', String(Math.max(0, max - timestamps.length)));
+  return true;
+}
+
+export function escapeHtml(str) {
+  if (typeof str !== 'string') return '';
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+// ============================================================================
 // ADMIN AUTH (HMAC-SHA256 stateless token, timing-safe PIN check)
 // ============================================================================
+const EPHEMERAL_FALLBACK_SECRET = crypto.randomBytes(32).toString('hex');
+
 function getAdminPin() {
   return process.env.ADMIN_PIN || 'suplementos2026';
 }
 
 function getSigningSecret() {
-  return process.env.ADMIN_SESSION_SECRET || getDatabaseUrl() || 'suplementos-top-fallback-secret';
+  if (process.env.ADMIN_SESSION_SECRET) {
+    return process.env.ADMIN_SESSION_SECRET;
+  }
+  const dbUrl = getDatabaseUrl();
+  if (dbUrl) {
+    return crypto.createHmac('sha256', dbUrl).update(getAdminPin()).digest('hex');
+  }
+  return EPHEMERAL_FALLBACK_SECRET;
 }
 
 export function verifyPin(candidate) {
@@ -276,6 +338,61 @@ export function mapOrdersWithItems(orderRows, itemRows) {
     trackingNumber: o.tracking_number || undefined,
     shippingCarrier: o.shipping_carrier || undefined,
   }));
+}
+
+function maskName(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'Cliente';
+  if (parts.length === 1) return parts[0];
+  return `${parts[0]} ${parts[1][0]}.`;
+}
+
+function maskEmail(email) {
+  const [user, domain] = String(email || '').split('@');
+  if (!user || !domain) return '***';
+  return `${user.slice(0, 2)}***@${domain}`;
+}
+
+export function mapPublicOrderTracking(order) {
+  if (!order) return null;
+  const addr = order.shippingAddress;
+  return {
+    id: order.id,
+    orderNumber: order.orderNumber,
+    createdAt: order.createdAt,
+    customerName: maskName(order.customerName),
+    customerEmail: maskEmail(order.customerEmail),
+    customerPhone: '***',
+    customerDni: '***',
+    deliveryMethod: order.deliveryMethod,
+    shippingAddress: addr
+      ? {
+          firstName: maskName(order.customerName),
+          lastName: '',
+          email: maskEmail(order.customerEmail),
+          phone: '***',
+          dni: '***',
+          deliveryMethod: order.deliveryMethod,
+          shippingZone: addr.shippingZone,
+          shippingZoneName: addr.shippingZoneName,
+          street: addr.city || 'Destino confirmado',
+          number: '',
+          city: addr.city || '',
+          province: addr.province || '',
+          postalCode: addr.postalCode || '',
+        }
+      : undefined,
+    items: order.items,
+    subtotalInCents: order.subtotalInCents,
+    shippingFeeInCents: order.shippingFeeInCents,
+    discountInCents: order.discountInCents,
+    totalInCents: order.totalInCents,
+    paymentStatus: order.paymentStatus,
+    fulfillmentStatus: order.fulfillmentStatus,
+    paymentMethod: order.paymentMethod,
+    trackingNumber: order.trackingNumber,
+    shippingCarrier: order.shippingCarrier,
+  };
 }
 
 export async function fetchStorefrontPayload(sql, { includeAllStatuses = false } = {}) {

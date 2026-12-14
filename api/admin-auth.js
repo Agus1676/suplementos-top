@@ -1,4 +1,11 @@
-import { applyCors, verifyPin, signAdminToken, extractBearerToken, verifyAdminToken } from './_lib/db.js';
+import {
+  applyCors,
+  checkRateLimit,
+  verifyPin,
+  signAdminToken,
+  extractBearerToken,
+  verifyAdminToken,
+} from './_lib/db.js';
 
 export default async function handler(req, res) {
   applyCors(req, res, 'GET, POST, OPTIONS');
@@ -16,8 +23,11 @@ export default async function handler(req, res) {
     return res.status(valid ? 200 : 401).json({ authenticated: valid });
   }
 
-  // POST /api/admin-auth — Verify admin PIN server-side and return signed token
+  // POST /api/admin-auth — Verify admin PIN server-side (rate-limited against brute-force)
   if (req.method === 'POST') {
+    if (!checkRateLimit(req, res, 'admin-auth', { max: 8, windowMs: 15 * 60_000 })) {
+      return;
+    }
     const { pin } = req.body || {};
     if (!verifyPin(String(pin || ''))) {
       return res.status(401).json({ ok: false, error: 'Clave incorrecta.' });

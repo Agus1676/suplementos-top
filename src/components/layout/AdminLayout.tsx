@@ -26,8 +26,6 @@ import {
   getAdminToken,
 } from '../../lib/api';
 
-const LOCAL_FALLBACK_PIN = 'suplementos2026';
-
 export const AdminLayout: React.FC = () => {
   const location = useLocation();
   const { orders, products, dbStatus, refreshAdminData } = useStore();
@@ -81,9 +79,10 @@ export const AdminLayout: React.FC = () => {
 
     // If serverless API is reachable, trust server verification strictly
     let authenticated = apiRes.ok;
-    if (apiRes.networkUnavailable) {
-      // Pure Vite local dev fallback without serverless backend
-      if (enteredPin === LOCAL_FALLBACK_PIN) {
+    if (import.meta.env.DEV && apiRes.networkUnavailable) {
+      // Pure Vite local dev fallback without serverless backend (stripped from prod bundle)
+      const devPin = import.meta.env.VITE_DEV_ADMIN_PIN || '';
+      if (devPin && enteredPin === devPin) {
         sessionStorage.setItem('st_admin_session', 'active');
         authenticated = true;
       }

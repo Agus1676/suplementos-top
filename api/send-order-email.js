@@ -1,19 +1,22 @@
 // Vercel Serverless Function: /api/send-order-email
 // Sends the complete dispatch sheet to suplementostopparg@gmail.com (and buyer confirmation) via Resend API.
-// Hardened against HTML injection, email header tampering, and XSS.
+// Hardened with strict CORS, rate limiting, anti-relay DB verification, and XSS/header-injection defenses.
 
-import { isDbConfigured, getSql, getOwnerNotificationEmail } from './_lib/db.js';
+import {
+  applyCors,
+  checkRateLimit,
+  isDbConfigured,
+  getSql,
+  getOwnerNotificationEmail,
+  extractBearerToken,
+  verifyAdminToken,
+  escapeHtml,
+} from './_lib/db.js';
 
 const FALLBACK_OWNER_EMAIL = process.env.OWNER_EMAIL || 'suplementostopparg@gmail.com';
 
-function escapeHtml(str) {
-  if (typeof str !== 'string') return '';
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
+function stripHeaderControl(str, maxLen = 140) {
+  return String(str || '').replace(/[\r\n\t]/g, ' ').trim().slice(0, maxLen);
 }
 
 function buildOwnerHtml(order) {
@@ -128,12 +131,14 @@ function buildBuyerHtml(order) {
 }
 
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  applyCors(req, res, 'POST, OPTIONS');
 
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+  if (!checkRateLimit(req, res, 'send-order-email', { max: 8, windowMs: 10 * 60_000 })) {
+    return;
+  }
 
   const resendApiKey = process.env.RESEND_API_KEY;
   const order = req.body;
@@ -150,6 +155,49 @@ export default async function handler(req, res) {
     });
   }
 
+  const isAdmin = verifyAdminToken(extractBearerToken(req));
+  const cleanOrderNumber = stripHeaderControl(order.orderNumber, 40);
+
+  // Anti-relay protection: public callers can only trigger email once for a real persisted DB order
+  if (isDbConfigured() && !isAdmin) {
+    try {
+      const sql = getSql();
+      let dbOrders = await sql`
+        SELECT id, order_number FROM orders WHERE UPPER(order_number) = UPPER(${cleanOrderNumber}) LIMIT 1
+      `;
+      if (dbOrders.length === 0) {
+        await new Promise((r) => setTimeout(r, 600));
+        dbOrders = await sql`
+          SELECT id, order_number FROM orders WHERE UPPER(order_number) = UPPER(${cleanOrderNumber}) LIMIT 1
+        `;
+      }
+      if (dbOrders.length === 0) {
+        return res.status(403).json({ error: 'Pedido no verificado en base de datos.' });
+      }
+      const eventKey = `email-${dbOrders[0].order_number}`;
+      const inserted = await sql`
+        INSERT INTO payment_events (provider, event_id, order_number, status, payload)
+        VALUES ('resend', ${eventKey}, ${dbOrders[0].order_number}, 'sent', '{}'::jsonb)
+        ON CONFLICT (event_id) DO NOTHING
+        RETURNING id
+      `;
+      if (inserted.length === 0) {
+        return res.status(200).json({ sent: true, deduplicated: true });
+      }
+    } catch (guardErr) {
+      console.error('[send-order-email] Guard warning:', guardErr);
+    }
+  }
+
+  const safeSubject = stripHeaderControl(
+    `NUEVA VENTA #${cleanOrderNumber} — ${order.customerName || 'Cliente'} (${order.totalFormatted || ''})`,
+    160
+  );
+  const safeReplyTo =
+    typeof order.customerEmail === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(order.customerEmail.trim())
+      ? order.customerEmail.trim()
+      : undefined;
+
   try {
     const fromAddress = process.env.EMAIL_FROM || 'Suplementos Top <onboarding@resend.dev>';
     const ownerEmail = isDbConfigured() ? await getOwnerNotificationEmail(getSql()) : FALLBACK_OWNER_EMAIL;
@@ -164,8 +212,8 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         from: fromAddress,
         to: [ownerEmail],
-        reply_to: order.customerEmail || undefined,
-        subject: `NUEVA VENTA #${order.orderNumber} — ${order.customerName} (${order.totalFormatted})`,
+        reply_to: safeReplyTo,
+        subject: safeSubject,
         html: buildOwnerHtml(order),
       }),
     });
@@ -190,8 +238,8 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           from: fromAddress,
           to: [sandboxEmail],
-          reply_to: order.customerEmail || undefined,
-          subject: `NUEVA VENTA #${order.orderNumber} — ${order.customerName} (${order.totalFormatted})`,
+          reply_to: safeReplyTo,
+          subject: safeSubject,
           html: buildOwnerHtml(order),
         }),
       });
