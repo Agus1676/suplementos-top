@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 import { Star } from 'lucide-react';
 import { Product } from '../../types';
 import { formatARS } from '../../lib/utils';
+import { getListPriceFromTransfer } from '../../lib/pricing';
 import { useCart } from '../../context/CartContext';
 
-const TRANSFER_DISCOUNT = 0.10;
 const INSTALLMENTS_COUNT = 6;
 const FALLBACK_PACKSHOT =
   'https://acdn-us.mitiendanube.com/stores/001/247/962/products/truemade_vainilla_2lb-webp1-0f17ea0eb698979f4916826203173730-640-0.webp';
@@ -25,8 +25,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     sku: 'ST-DEF',
   };
 
-  const listPrice = primaryVariant.priceInCents;
-  const transferPrice = Math.round(listPrice * (1 - TRANSFER_DISCOUNT));
+  // Catalog prices are already the Transferencia / Efectivo price
+  const transferPrice = primaryVariant.priceInCents;
+  const listPrice = getListPriceFromTransfer(transferPrice);
   const installmentPrice = Math.round(listPrice / INSTALLMENTS_COUNT);
 
   const beforePrice =

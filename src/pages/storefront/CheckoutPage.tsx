@@ -16,6 +16,7 @@ import {
 import { useCart } from '../../context/CartContext';
 import { useStore } from '../../context/StoreContext';
 import { formatARS, formatInstallments } from '../../lib/utils';
+import { getListPriceFromTransfer } from '../../lib/pricing';
 import { Order, OrderItem } from '../../types';
 import { SHIPPING_ZONES_CONFIG } from '../../lib/mockData';
 import { supabase, isSupabaseConfigured } from '../../lib/supabaseClient';
@@ -101,8 +102,12 @@ export const CheckoutPage: React.FC = () => {
     ? 0 
     : currentZoneRateInCents;
 
-  const transferDiscountInCents = paymentChoice === 'transfer' ? Math.round(subtotalInCents * 0.10) : 0;
-  const finalTotalInCents = subtotalInCents - transferDiscountInCents + effectiveShippingCost;
+  // Catalog prices (`subtotalInCents`) are already the Transferencia / Efectivo price
+  const discountPct = settings.transferDiscountPercent ?? 10;
+  const listSubtotalInCents = getListPriceFromTransfer(subtotalInCents, discountPct);
+  const transferDiscountInCents = paymentChoice === 'transfer' ? Math.max(0, listSubtotalInCents - subtotalInCents) : 0;
+  const finalTotalInCents =
+    (paymentChoice === 'transfer' ? subtotalInCents : listSubtotalInCents) + effectiveShippingCost;
 
   const onSubmit = async (data: CheckoutFormData) => {
     setIsProcessing(true);
@@ -153,7 +158,7 @@ export const CheckoutPage: React.FC = () => {
               : data.deliveryNotes,
         } : undefined,
         items: orderItems,
-        subtotalInCents,
+        subtotalInCents: listSubtotalInCents,
         shippingFeeInCents: effectiveShippingCost,
         discountInCents: transferDiscountInCents,
         totalInCents: finalTotalInCents,
@@ -180,7 +185,7 @@ export const CheckoutPage: React.FC = () => {
           shippingAddress: newOrder.shippingAddress,
           paymentMethod: newOrder.paymentMethod,
           paymentStatus: newOrder.paymentStatus,
-          subtotalFormatted: formatARS(subtotalInCents),
+          subtotalFormatted: formatARS(listSubtotalInCents),
           discountFormatted: transferDiscountInCents > 0 ? formatARS(transferDiscountInCents) : null,
           shippingFormatted: effectiveShippingCost === 0 ? 'GRATIS' : formatARS(effectiveShippingCost),
           totalFormatted: formatARS(finalTotalInCents),
@@ -216,7 +221,7 @@ export const CheckoutPage: React.FC = () => {
                 variantId: i.variantId,
                 productName: i.productName,
                 variantTitle: i.variantTitle,
-                priceInCents: i.priceInCents,
+                priceInCents: getListPriceFromTransfer(i.priceInCents, discountPct),
                 quantity: i.quantity,
               })),
             }),
@@ -595,13 +600,13 @@ export const CheckoutPage: React.FC = () => {
 
               <div className="summary-financials">
                 <div className="financial-row">
-                  <span>Subtotal:</span>
-                  <span>{formatARS(subtotalInCents)}</span>
+                  <span>Subtotal (Lista):</span>
+                  <span>{formatARS(listSubtotalInCents)}</span>
                 </div>
 
                 {transferDiscountInCents > 0 && (
                   <div className="financial-row">
-                    <span>Descuento 10% Transferencia:</span>
+                    <span>Descuento {discountPct}% Transferencia / Efectivo:</span>
                     <strong className="text-green-600 font-bold">-{formatARS(transferDiscountInCents)}</strong>
                   </div>
                 )}
@@ -685,8 +690,8 @@ export const CheckoutPage: React.FC = () => {
                       onChange={() => setPaymentChoice('transfer')}
                     />
                     <div>
-                      <strong style={{ display: 'block', color: '#166534' }}>Transferencia Bancaria / Efectivo (10% OFF)</strong>
-                      <span style={{ fontSize: '0.74rem', color: '#15803D' }}>Ahorrás {formatARS(Math.round(subtotalInCents * 0.10))} en tu compra</span>
+                      <strong style={{ display: 'block', color: '#166534' }}>Transferencia Bancaria / Efectivo ({discountPct}% OFF)</strong>
+                      <span style={{ fontSize: '0.74rem', color: '#15803D' }}>Ahorrás {formatARS(Math.max(0, listSubtotalInCents - subtotalInCents))} vs. precio de lista</span>
                     </div>
                   </label>
 

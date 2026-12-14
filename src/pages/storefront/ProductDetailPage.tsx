@@ -23,6 +23,7 @@ import { useStore } from '../../context/StoreContext';
 import { useCart } from '../../context/CartContext';
 import { formatARS, calculateDiscountPercentage } from '../../lib/utils';
 import { getProductGuide } from '../../lib/productGuides';
+import { getListPriceFromTransfer } from '../../lib/pricing';
 import { ProductVariant } from '../../types';
 import { SEO } from '../../components/common/SEO';
 
@@ -335,7 +336,7 @@ export const ProductDetailPage: React.FC = () => {
                 </span>
               )}
               <span className="detail-current-price">
-                {formatARS(selectedVariant.priceInCents)},00
+                {formatARS(getListPriceFromTransfer(selectedVariant.priceInCents))},00
               </span>
             </div>
 
@@ -343,9 +344,9 @@ export const ProductDetailPage: React.FC = () => {
             <div className="pdp-transfer-box">
               <div className="pdp-transfer-content">
                 <span className="pdp-transfer-price">
-                  {formatARS(Math.round(selectedVariant.priceInCents * 0.90))}
+                  {formatARS(selectedVariant.priceInCents)}
                 </span>
-                <span className="pdp-transfer-label">por Transferencia Bancaria</span>
+                <span className="pdp-transfer-label">por Transferencia / Efectivo</span>
               </div>
               <span className="pdp-transfer-badge">10% OFF</span>
             </div>
@@ -353,7 +354,7 @@ export const ProductDetailPage: React.FC = () => {
             {/* Mercado Pago 6 Cuotas Sin Interés Box */}
             <div className="pdp-installments-box">
               <span className="pdp-inst-highlight">
-                6 x {formatARS(Math.round(selectedVariant.priceInCents / 6))} sin interés
+                6 x {formatARS(Math.round(getListPriceFromTransfer(selectedVariant.priceInCents) / 6))} sin interés
               </span>
               <span className="pdp-inst-sub">
                 con <img 

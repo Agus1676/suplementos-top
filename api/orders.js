@@ -182,8 +182,11 @@ export default async function handler(req, res) {
         paymentMethod.toLowerCase().includes('transferencia') ||
         paymentMethod.toLowerCase().includes('efectivo');
       const discountPercent = Math.max(0, Math.min(50, Number(settingsRow.transfer_discount_percent ?? 10)));
+      const factor = Math.max(0.5, 1 - discountPercent / 100);
+      // Catalog prices (`serverSubtotalInCents`) are already the Transferencia / Efectivo price
+      const listSubtotalInCents = Math.round(serverSubtotalInCents / factor);
       const serverDiscountInCents = isTransferOrCash
-        ? Math.round(serverSubtotalInCents * (discountPercent / 100))
+        ? Math.max(0, listSubtotalInCents - serverSubtotalInCents)
         : 0;
 
       const shippingZone = sanitizeText(String(order.shippingAddress?.shippingZone || ''), 30);
@@ -195,7 +198,7 @@ export default async function handler(req, res) {
       );
       const serverTotalInCents = Math.max(
         0,
-        serverSubtotalInCents - serverDiscountInCents + serverShippingFeeInCents
+        (isTransferOrCash ? serverSubtotalInCents : listSubtotalInCents) + serverShippingFeeInCents
       );
 
       // Public order creation always starts as pending/unfulfilled (never client-self-approved)
@@ -221,7 +224,7 @@ export default async function handler(req, res) {
           customerDni || '-',
           deliveryMethod,
           order.shippingAddress ? JSON.stringify(order.shippingAddress) : null,
-          serverSubtotalInCents,
+          listSubtotalInCents,
           serverShippingFeeInCents,
           serverDiscountInCents,
           serverTotalInCents,

@@ -71,8 +71,12 @@ export default async function handler(req, res) {
 
     // Look up authoritative prices from Neon DB when configured
     const variantPriceMap = new Map();
+    let listFactor = 0.9;
     if (isDbConfigured()) {
       const sql = getSql();
+      const settingsRows = await sql`SELECT transfer_discount_percent FROM store_settings WHERE id = 'default' LIMIT 1`;
+      const discountPct = Math.max(0, Math.min(50, Number(settingsRows[0]?.transfer_discount_percent ?? 10)));
+      listFactor = Math.max(0.5, 1 - discountPct / 100);
       const variantIds = items
         .map((i) => sanitizeText(String(i.variantId || ''), 80))
         .filter(Boolean);
@@ -104,7 +108,7 @@ export default async function handler(req, res) {
       }
 
       const priceCents = dbVariant
-        ? Math.round(Number(dbVariant.price_in_cents))
+        ? Math.round(Number(dbVariant.price_in_cents) / listFactor)
         : Math.round(Number(item.priceInCents));
 
       if (!Number.isFinite(priceCents) || priceCents <= 0 || priceCents > 1000000000) {
