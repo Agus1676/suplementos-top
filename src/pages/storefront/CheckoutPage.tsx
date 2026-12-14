@@ -34,14 +34,16 @@ const checkoutSchema = z.object({
   city: z.string().optional(),
   province: z.string().optional(),
   postalCode: z.string().optional(),
+  deliveryPhone: z.string().optional(),
   deliveryNotes: z.string().optional(),
 }).refine((data) => {
   if (data.deliveryMethod === 'shipping') {
-    return Boolean(data.street && data.number && data.city && data.province && data.postalCode);
+    const phoneDigits = (data.deliveryPhone || data.phone || '').replace(/\D/g, '');
+    return Boolean(data.street && data.number && data.city && data.province && data.postalCode && phoneDigits.length >= 8);
   }
   return true;
 }, {
-  message: 'Para el envío a domicilio es necesario completar calle, número, localidad, provincia y código postal.',
+  message: 'Para el envío a domicilio es necesario completar calle, número, localidad, provincia, código postal y celular para la entrega.',
   path: ['street'],
 });
 
@@ -133,7 +135,7 @@ export const CheckoutPage: React.FC = () => {
         shippingAddress: data.deliveryMethod === 'shipping' ? {
           fullName: `${data.firstName} ${data.lastName}`,
           email: data.email,
-          phone: data.phone,
+          phone: data.deliveryPhone?.trim() || data.phone,
           dni: data.dni,
           deliveryMethod: 'shipping',
           shippingZone: selectedZone,
@@ -145,7 +147,10 @@ export const CheckoutPage: React.FC = () => {
           city: data.city || '',
           province: data.province || '',
           postalCode: data.postalCode || '',
-          deliveryNotes: data.deliveryNotes,
+          deliveryNotes:
+            data.deliveryPhone?.trim() && data.deliveryPhone.trim() !== data.phone
+              ? `Celular entrega: ${data.deliveryPhone.trim()}${data.deliveryNotes ? ` · ${data.deliveryNotes}` : ''}`
+              : data.deliveryNotes,
         } : undefined,
         items: orderItems,
         subtotalInCents,
@@ -534,6 +539,16 @@ export const CheckoutPage: React.FC = () => {
                         {...register('postalCode')}
                       />
                     </div>
+                  </div>
+
+                  <div className="form-group">
+                    <label className="form-label">Número de celular para la entrega *</label>
+                    <input
+                      type="tel"
+                      className="form-input"
+                      placeholder="Ej: 11 6565-2990 (para coordinar con el repartidor)"
+                      {...register('deliveryPhone')}
+                    />
                   </div>
 
                   <div className="form-group">

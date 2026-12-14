@@ -22,6 +22,7 @@ import {
 import { useStore } from '../../context/StoreContext';
 import { useCart } from '../../context/CartContext';
 import { formatARS, calculateDiscountPercentage } from '../../lib/utils';
+import { getProductGuide } from '../../lib/productGuides';
 import { ProductVariant } from '../../types';
 import { SEO } from '../../components/common/SEO';
 
@@ -109,17 +110,8 @@ export const ProductDetailPage: React.FC = () => {
     }
   };
 
-  // Default nutritional table fallback if not provided in product
-  const nutritionalRows = product.nutritionalTable || [
-    { nutrient: 'Valor Energético', perServing: '124 kcal = 518 kJ', dailyValue: '6%' },
-    { nutrient: 'Proteínas', perServing: '27 g', dailyValue: '36%' },
-    { nutrient: 'Carbohidratos Totales', perServing: '1.2 g', dailyValue: '0%' },
-    { nutrient: 'Grasas Totales', perServing: '0.8 g', dailyValue: '1%' },
-    { nutrient: 'Grasas Saturadas', perServing: '0.3 g', dailyValue: '1%' },
-    { nutrient: 'Sodio', perServing: '95 mg', dailyValue: '4%' },
-    { nutrient: 'BCAA (Leucina, Isoleucina, Valina)', perServing: '5.8 g', dailyValue: '-' },
-    { nutrient: 'Glutamina & Precursores', perServing: '4.6 g', dailyValue: '-' }
-  ];
+  const guide = getProductGuide(product);
+  const nutritionalRows = guide.nutritionalRows;
 
   const waProductLink = `https://wa.me/5491165652990?text=${encodeURIComponent(
     `Hola! Quisiera consultar sobre el producto: ${product.name} (${selectedVariant.title}) - Precio: ${formatARS(selectedVariant.priceInCents)}`
@@ -627,56 +619,58 @@ export const ProductDetailPage: React.FC = () => {
           )}
         </div>
 
-        {/* Accordion Item 2: Tabla Nutricional Oficial */}
-        <div className={`accordion-card ${openSections.nutrition ? 'expanded' : ''}`}>
-          <button 
-            type="button"
-            onClick={() => toggleSection('nutrition')}
-            className="accordion-header-btn"
-            aria-expanded={openSections.nutrition}
-          >
-            <div className="accordion-title-group">
-              <span className="accordion-icon-box bg-blue">
-                <BarChart2 size={18} className="text-blue-600" />
-              </span>
-              <span className="accordion-title-text">TABLA NUTRICIONAL OFICIAL CERTIFICADA</span>
-            </div>
-            <div className="accordion-right-toggle">
-              <span className="accordion-status-pill">{openSections.nutrition ? 'Ocultar' : 'Ver tabla'}</span>
-              {openSections.nutrition ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-            </div>
-          </button>
-
-          {openSections.nutrition && (
-            <div className="accordion-body-panel">
-              <h3>INFORMACIÓN NUTRICIONAL CERTIFICADA</h3>
-              <p className="text-muted text-xs mb-3">
-                Valores calculados por porción de referencia. Los porcentajes de valores diarios (%VD) están basados en una dieta de 2.000 kcal.
-              </p>
-
-              <div className="nutrition-table-wrapper">
-                <table className="nutrition-table">
-                  <thead>
-                    <tr>
-                      <th>NUTRIENTE</th>
-                      <th>CANTIDAD POR PORCIÓN</th>
-                      <th>% VALOR DIARIO</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {nutritionalRows.map((row, idx) => (
-                      <tr key={idx}>
-                        <td><strong>{row.nutrient}</strong></td>
-                        <td>{row.perServing}</td>
-                        <td>{row.dailyValue || '-'}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+        {/* Accordion Item 2: Tabla Nutricional Oficial (solo suplementos/alimentos) */}
+        {guide.showNutritionTable && (
+          <div className={`accordion-card ${openSections.nutrition ? 'expanded' : ''}`}>
+            <button 
+              type="button"
+              onClick={() => toggleSection('nutrition')}
+              className="accordion-header-btn"
+              aria-expanded={openSections.nutrition}
+            >
+              <div className="accordion-title-group">
+                <span className="accordion-icon-box bg-blue">
+                  <BarChart2 size={18} className="text-blue-600" />
+                </span>
+                <span className="accordion-title-text">TABLA NUTRICIONAL OFICIAL</span>
               </div>
-            </div>
-          )}
-        </div>
+              <div className="accordion-right-toggle">
+                <span className="accordion-status-pill">{openSections.nutrition ? 'Ocultar' : 'Ver tabla'}</span>
+                {openSections.nutrition ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+              </div>
+            </button>
+
+            {openSections.nutrition && (
+              <div className="accordion-body-panel">
+                <h3>INFORMACIÓN NUTRICIONAL</h3>
+                <p className="text-muted text-xs mb-3">
+                  {guide.nutritionSubtitle || 'Valores calculados por porción de referencia.'}
+                </p>
+
+                <div className="nutrition-table-wrapper">
+                  <table className="nutrition-table">
+                    <thead>
+                      <tr>
+                        <th>NUTRIENTE</th>
+                        <th>CANTIDAD POR PORCIÓN</th>
+                        <th>% VALOR DIARIO</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {nutritionalRows.map((row, idx) => (
+                        <tr key={idx}>
+                          <td><strong>{row.nutrient}</strong></td>
+                          <td>{row.perServing}</td>
+                          <td>{row.dailyValue || '-'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Accordion Item 3: Modo de Uso & Dosificación */}
         <div className={`accordion-card ${openSections.usage ? 'expanded' : ''}`}>
@@ -690,7 +684,7 @@ export const ProductDetailPage: React.FC = () => {
               <span className="accordion-icon-box bg-amber">
                 <Zap size={18} className="text-amber-500" />
               </span>
-              <span className="accordion-title-text">MODO DE PREPARACIÓN & DOSIFICACIÓN</span>
+              <span className="accordion-title-text">{guide.usageSectionTitle}</span>
             </div>
             <div className="accordion-right-toggle">
               <span className="accordion-status-pill">{openSections.usage ? 'Ocultar' : 'Ver guía'}</span>
@@ -700,23 +694,15 @@ export const ProductDetailPage: React.FC = () => {
 
           {openSections.usage && (
             <div className="accordion-body-panel">
-              <h3>MODO DE PREPARACIÓN Y DOSIFICACIÓN RECOMENDADA</h3>
+              <h3>{guide.usageHeaderTitle}</h3>
               <div className="usage-steps-grid">
-                <div className="usage-step-card">
-                  <span className="step-num">1</span>
-                  <h4>Días de Entrenamiento</h4>
-                  <p>Consumir 1 porción (1 scoop colmado) disuelto en 250ml a 300ml de agua fría o leche descremada inmediatamente después de finalizar tu sesión de entrenamiento para optimizar la síntesis proteica.</p>
-                </div>
-                <div className="usage-step-card">
-                  <span className="step-num">2</span>
-                  <h4>Días de Descanso</h4>
-                  <p>Tomar 1 porción a media mañana o media tarde entre comidas principales para asegurar el balance de nitrógeno positivo y una óptima recuperación de las fibras musculares.</p>
-                </div>
-                <div className="usage-step-card">
-                  <span className="step-num">3</span>
-                  <h4>Recomendación de Shaker</h4>
-                  <p>Colocar primero el líquido y luego el polvo en el shaker. Agitar enérgicamente durante 15 a 20 segundos para lograr una textura homogénea y sin grumos.</p>
-                </div>
+                {guide.usageSteps.map((step, idx) => (
+                  <div key={idx} className="usage-step-card">
+                    <span className="step-num">{idx + 1}</span>
+                    <h4>{step.title}</h4>
+                    <p>{step.description}</p>
+                  </div>
+                ))}
               </div>
             </div>
           )}
