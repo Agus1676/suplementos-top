@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { formatARS } from '../../lib/utils';
+import { compressImageFileToDataUrl } from '../../lib/imageUpload';
 import {
   testOrderEmailApi,
   fetchAdmin2faStatusApi,
@@ -652,15 +653,35 @@ export const AdminSettings: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ marginBottom: '0.65rem' }}>
+            <div style={{ marginBottom: '0.65rem', display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
               <input
-                type="url"
+                type="text"
                 className="form-input"
-                style={{ width: '100%' }}
-                placeholder="URL de foto adjunta del cliente (opcional — aparece en la tarjeta del carrusel)"
+                style={{ flex: 1, minWidth: '220px' }}
+                placeholder="URL de foto adjunta del cliente o subí una foto (opcional)"
                 value={newRevPhotoUrl}
                 onChange={(e) => setNewRevPhotoUrl(e.target.value)}
               />
+              <label className="btn-secondary-action" style={{ cursor: 'pointer', margin: 0, height: '42px', whiteSpace: 'nowrap' }}>
+                <Upload size={15} />
+                <span>Subir foto</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  style={{ display: 'none' }}
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const dataUrl = await compressImageFileToDataUrl(file, 800, 0.82);
+                      setNewRevPhotoUrl(dataUrl);
+                    } catch {
+                      // ignore invalid image
+                    }
+                    e.target.value = '';
+                  }}
+                />
+              </label>
             </div>
 
             <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', alignItems: 'flex-start' }}>

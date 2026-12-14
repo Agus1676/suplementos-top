@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { formatARS } from '../../lib/utils';
+import { compressImageFileToDataUrl } from '../../lib/imageUpload';
 import { Link } from 'react-router-dom';
 import { Product } from '../../types';
 
@@ -589,14 +590,41 @@ export const AdminProducts: React.FC = () => {
                 </div>
               </div>
 
-              <label className="form-label mt-3">URL Foto Packshot (Fondo Blanco o Catálogo):</label>
-              <input
-                type="url"
-                placeholder="https://..."
-                value={formImageUrl}
-                onChange={(e) => setFormImageUrl(e.target.value)}
-                className="form-input"
-              />
+              <label className="form-label mt-3">Foto del Producto (Subir desde PC/Celular o pegar URL):</label>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+                <img
+                  src={formImageUrl || '/logo.png'}
+                  alt="Vista previa"
+                  style={{ width: '52px', height: '52px', objectFit: 'contain', borderRadius: '8px', border: '1px solid #E2E8F0', background: '#FFFFFF', padding: '3px', flexShrink: 0 }}
+                />
+                <input
+                  type="text"
+                  placeholder="https://... o subí una foto abajo"
+                  value={formImageUrl}
+                  onChange={(e) => setFormImageUrl(e.target.value)}
+                  className="form-input"
+                  style={{ flex: 1, minWidth: '180px' }}
+                />
+                <label className="btn btn-secondary" style={{ cursor: 'pointer', margin: 0, whiteSpace: 'nowrap' }}>
+                  <span>Subir foto</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    style={{ display: 'none' }}
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      try {
+                        const dataUrl = await compressImageFileToDataUrl(file, 900, 0.85);
+                        setFormImageUrl(dataUrl);
+                      } catch {
+                        // ignore invalid image
+                      }
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              </div>
 
               <label className="form-label mt-3">Descripción / Información Nutricional:</label>
               <textarea

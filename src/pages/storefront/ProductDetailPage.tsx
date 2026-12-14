@@ -395,6 +395,10 @@ export const ProductDetailPage: React.FC = () => {
           <div className="detail-stock-status">
             {selectedVariant.stock <= 0 ? (
               <span className="stock-alert stock-out">Agotado por el momento</span>
+            ) : selectedVariant.stock === 1 ? (
+              <span className="stock-alert stock-last-one">
+                🔥 ¡ÚLTIMO EN STOCK! Queda 1 sola unidad disponible — compralo ahora antes de que se agote
+              </span>
             ) : selectedVariant.stock <= 5 ? (
               <span className="stock-alert stock-low">
                 Quedan {selectedVariant.stock} unidades
@@ -1242,6 +1246,16 @@ export const ProductDetailPage: React.FC = () => {
         }
         .stock-in { color: var(--color-success); }
         .stock-low { color: #D97706; }
+        .stock-last-one {
+          display: inline-block;
+          background: #FEF2F2;
+          color: #DC2626;
+          border: 1px solid #FECACA;
+          padding: 6px 12px;
+          border-radius: 8px;
+          font-weight: 800;
+          font-size: 0.84rem;
+        }
         .stock-out { color: var(--color-accent); }
 
         /* Purchase Controls */

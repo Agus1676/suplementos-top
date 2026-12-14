@@ -37,7 +37,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const discountPercent =
     beforePrice > listPrice ? Math.round(((beforePrice - listPrice) / beforePrice) * 100) : 0;
 
-  const isOutOfStock = product.variants.length > 0 && product.variants.every((v) => v.stock <= 0);
+  const totalStock =
+    product.variants.length > 0
+      ? product.variants.reduce((acc, v) => acc + Math.max(0, v.stock || 0), 0)
+      : 0;
+  const isOutOfStock = product.variants.length > 0 && totalStock <= 0;
+  const isLastStock = totalStock === 1;
   const rawImage = product.images[0]?.url;
   const imageUrl = !rawImage || rawImage === '/logo.jpg' || rawImage === '/logo.png' ? FALLBACK_PACKSHOT : rawImage;
   const reviewCount = product.reviewCount || 74;
@@ -52,6 +57,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
     <article className="pv-card">
       <Link to={`/producto/${product.slug}`} className="pv-card-link">
         <div className="pv-card-media">
+          {isLastStock && (
+            <span className="pv-last-stock-badge">¡ÚLTIMO EN STOCK!</span>
+          )}
           {discountPercent > 0 && (
             <span className="pv-card-ribbon">{discountPercent}% OFF</span>
           )}
@@ -180,6 +188,25 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
           transform: rotate(45deg);
           box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
           z-index: 2;
+        }
+        .pv-last-stock-badge {
+          position: absolute;
+          top: 8px;
+          left: 8px;
+          background: #DC2626;
+          color: #FFFFFF;
+          font-size: 0.64rem;
+          font-weight: 800;
+          letter-spacing: 0.03em;
+          padding: 0.24rem 0.55rem;
+          border-radius: 999px;
+          box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35);
+          z-index: 2;
+          animation: pvPulse 1.8s infinite;
+        }
+        @keyframes pvPulse {
+          0%, 100% { transform: scale(1); }
+          50% { transform: scale(1.04); }
         }
         .pv-card-body {
           display: flex;
