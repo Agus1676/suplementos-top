@@ -287,9 +287,21 @@ export const AdminOrders: React.FC = () => {
                                 rel="noopener noreferrer"
                                 className="customer-phone-link"
                                 title="Abrir chat en WhatsApp"
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
+                                  padding: '2px 8px',
+                                  borderRadius: '999px',
+                                  background: '#DCFCE7',
+                                  color: '#166534',
+                                  fontWeight: 700,
+                                  fontSize: '0.74rem',
+                                  textDecoration: 'none',
+                                }}
                               >
                                 <Phone size={11} />
-                                <span>{order.customerPhone}</span>
+                                <span>WhatsApp ({order.customerPhone})</span>
                               </a>
                             ) : (
                               <span className="customer-phone-plain">Tel: {order.customerPhone}</span>

@@ -7,13 +7,27 @@ import {
   CreditCard, 
   Truck, 
   MapPin, 
-  Download
+  Download,
+  CheckCircle2,
+  MessageCircle
 } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { formatARS, formatDate } from '../../lib/utils';
 
+function buildCustomerWaUrl(phone: string, orderNumber: string, customerName: string) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (!digits) return null;
+  const normalized = digits.startsWith('549')
+    ? digits
+    : digits.startsWith('54')
+      ? `549${digits.slice(2)}`
+      : `549${digits.replace(/^0+/, '')}`;
+  const msg = `Hola ${customerName}! Te escribimos de Suplementos Top por tu pedido #${orderNumber}.`;
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(msg)}`;
+}
+
 export const AdminReports: React.FC = () => {
-  const { orders } = useStore();
+  const { orders, updateOrderStatus } = useStore();
   const [period, setPeriod] = useState<'today' | 'yesterday' | '7d' | '30d' | 'all'>('30d');
   const [paymentFilter, setPaymentFilter] = useState<'all' | 'mercadopago' | 'transfer'>('all');
 
@@ -74,9 +88,9 @@ export const AdminReports: React.FC = () => {
   const mpTotal = mpSales.reduce((sum, o) => sum + o.totalInCents, 0);
   const transferTotal = transferSales.reduce((sum, o) => sum + o.totalInCents, 0);
 
-  // Logistics breakdown
-  const pickupOrders = approvedOrders.filter((o) => o.deliveryMethod === 'pickup');
-  const shippingOrders = approvedOrders.filter((o) => o.deliveryMethod === 'shipping');
+  // Logistics breakdown (all orders in period so pending transfer orders are counted too)
+  const pickupOrders = filteredOrders.filter((o) => o.deliveryMethod === 'pickup');
+  const shippingOrders = filteredOrders.filter((o) => o.deliveryMethod === 'shipping');
 
   const handleExportCSV = () => {
     const headers = ['Pedido', 'Fecha', 'Cliente', 'DNI', 'Telefono', 'Metodo Pago', 'Logistica', 'Total ARS'];
@@ -224,8 +238,8 @@ export const AdminReports: React.FC = () => {
                 </div>
               </div>
               <div className="comp-amount">
-                <strong>{pickupOrders.length} pedidos</strong>
-                <span>{approvedOrders.length > 0 ? Math.round((pickupOrders.length / approvedOrders.length) * 100) : 0}%</span>
+                <strong>{pickupOrders.length} {pickupOrders.length === 1 ? 'pedido' : 'pedidos'}</strong>
+                <span>{filteredOrders.length > 0 ? Math.round((pickupOrders.length / filteredOrders.length) * 100) : 0}%</span>
               </div>
             </div>
             <div className="comp-row">
@@ -237,8 +251,8 @@ export const AdminReports: React.FC = () => {
                 </div>
               </div>
               <div className="comp-amount">
-                <strong>{shippingOrders.length} pedidos</strong>
-                <span>{approvedOrders.length > 0 ? Math.round((shippingOrders.length / approvedOrders.length) * 100) : 0}%</span>
+                <strong>{shippingOrders.length} {shippingOrders.length === 1 ? 'pedido' : 'pedidos'}</strong>
+                <span>{filteredOrders.length > 0 ? Math.round((shippingOrders.length / filteredOrders.length) * 100) : 0}%</span>
               </div>
             </div>
           </div>
@@ -271,7 +285,7 @@ export const AdminReports: React.FC = () => {
           </div>
         </div>
 
-        <div className="table-responsive">
+        <div className="table-responsive desktop-only-table">
           <table className="rep-table">
             <thead>
               <tr>
@@ -281,52 +295,144 @@ export const AdminReports: React.FC = () => {
                 <th>Medio de Pago</th>
                 <th>Modalidad</th>
                 <th>Estado</th>
+                <th>Acciones</th>
                 <th style={{ textAlign: 'right' }}>Total</th>
               </tr>
             </thead>
             <tbody>
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', padding: '3rem', color: '#64748B' }}>
+                  <td colSpan={8} style={{ textAlign: 'center', padding: '3rem', color: '#64748B' }}>
                     No hay transacciones registradas en este período.
                   </td>
                 </tr>
               ) : (
-                filteredOrders.map((o) => (
-                  <tr key={o.id}>
-                    <td>
-                      <strong>#{o.orderNumber}</strong>
-                    </td>
-                    <td>
-                      <span className="text-muted text-xs">{formatDate(o.createdAt)}</span>
-                    </td>
-                    <td>
-                      <strong>{o.customerName}</strong>
-                      <span className="d-block text-xs text-muted">DNI: {o.customerDni}</span>
-                    </td>
-                    <td>
-                      <span className="method-pill">{o.paymentMethod}</span>
-                    </td>
-                    <td>
-                      {o.deliveryMethod === 'pickup' ? (
-                        <span className="log-pill pickup">Retiro Top Shape</span>
-                      ) : (
-                        <span className="log-pill shipping">Envío Correo</span>
-                      )}
-                    </td>
-                    <td>
-                      <span className={`status-pill ${o.paymentStatus}`}>
-                        {o.paymentStatus === 'approved' ? 'Acreditado' : 'Pendiente'}
-                      </span>
-                    </td>
-                    <td style={{ textAlign: 'right' }}>
-                      <strong className="amount-text">{formatARS(o.totalInCents)}</strong>
-                    </td>
-                  </tr>
-                ))
+                filteredOrders.map((o) => {
+                  const waUrl = buildCustomerWaUrl(o.customerPhone, o.orderNumber, o.customerName);
+                  return (
+                    <tr key={o.id}>
+                      <td>
+                        <strong>#{o.orderNumber}</strong>
+                      </td>
+                      <td>
+                        <span className="text-muted text-xs">{formatDate(o.createdAt)}</span>
+                      </td>
+                      <td>
+                        <strong>{o.customerName}</strong>
+                        <span className="d-block text-xs text-muted">DNI: {o.customerDni} · {o.customerPhone}</span>
+                      </td>
+                      <td>
+                        <span className="method-pill">{o.paymentMethod}</span>
+                      </td>
+                      <td>
+                        {o.deliveryMethod === 'pickup' ? (
+                          <span className="log-pill pickup">Retiro Top Shape</span>
+                        ) : (
+                          <span className="log-pill shipping">Envío Correo</span>
+                        )}
+                      </td>
+                      <td>
+                        <span className={`status-pill ${o.paymentStatus}`}>
+                          {o.paymentStatus === 'approved' ? 'Acreditado' : 'Pendiente'}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="rep-actions-cell">
+                          {o.paymentStatus !== 'approved' && (
+                            <button
+                              type="button"
+                              onClick={() => updateOrderStatus(o.id, 'approved')}
+                              className="rep-btn-approve"
+                              title="Marcar transferencia como pagada/acreditada"
+                            >
+                              <CheckCircle2 size={13} />
+                              <span>Marcar Pagado</span>
+                            </button>
+                          )}
+                          {waUrl && (
+                            <a
+                              href={waUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="rep-btn-wa"
+                              title="Abrir chat de WhatsApp con este cliente"
+                            >
+                              <MessageCircle size={13} />
+                              <span>WhatsApp</span>
+                            </a>
+                          )}
+                        </div>
+                      </td>
+                      <td style={{ textAlign: 'right' }}>
+                        <strong className="amount-text">{formatARS(o.totalInCents)}</strong>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
+        </div>
+
+        {/* Mobile Cards View */}
+        <div className="mobile-rep-list">
+          {filteredOrders.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '2rem 1rem', color: '#64748B', fontSize: '0.9rem' }}>
+              No hay transacciones registradas en este período.
+            </div>
+          ) : (
+            filteredOrders.map((o) => {
+              const waUrl = buildCustomerWaUrl(o.customerPhone, o.orderNumber, o.customerName);
+              return (
+                <div key={o.id} className="mobile-rep-card">
+                  <div className="mobile-rep-top">
+                    <div>
+                      <strong>#{o.orderNumber}</strong>
+                      <span className="d-block text-xs text-muted">{formatDate(o.createdAt)}</span>
+                    </div>
+                    <strong className="amount-text">{formatARS(o.totalInCents)}</strong>
+                  </div>
+                  <div className="mobile-rep-customer">
+                    <strong>{o.customerName}</strong> · <span className="text-muted text-xs">{o.customerPhone}</span>
+                  </div>
+                  <div className="mobile-rep-pills">
+                    <span className="method-pill">{o.paymentMethod}</span>
+                    {o.deliveryMethod === 'pickup' ? (
+                      <span className="log-pill pickup">Retiro Top Shape</span>
+                    ) : (
+                      <span className="log-pill shipping">Envío Correo</span>
+                    )}
+                    <span className={`status-pill ${o.paymentStatus}`}>
+                      {o.paymentStatus === 'approved' ? 'Acreditado' : 'Pendiente'}
+                    </span>
+                  </div>
+                  <div className="rep-actions-cell" style={{ marginTop: '0.5rem' }}>
+                    {o.paymentStatus !== 'approved' && (
+                      <button
+                        type="button"
+                        onClick={() => updateOrderStatus(o.id, 'approved')}
+                        className="rep-btn-approve"
+                      >
+                        <CheckCircle2 size={14} />
+                        <span>Marcar Pagado</span>
+                      </button>
+                    )}
+                    {waUrl && (
+                      <a
+                        href={waUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rep-btn-wa"
+                      >
+                        <MessageCircle size={14} />
+                        <span>WhatsApp Cliente</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
       </div>
 
@@ -633,6 +739,85 @@ export const AdminReports: React.FC = () => {
         .amount-text {
           font-size: 0.95rem;
           color: #0F172A;
+        }
+        .rep-actions-cell {
+          display: flex;
+          align-items: center;
+          gap: 0.45rem;
+          flex-wrap: wrap;
+        }
+        .rep-btn-approve {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 0.32rem 0.65rem;
+          border-radius: 6px;
+          border: none;
+          background: #16A34A;
+          color: #FFFFFF;
+          font-size: 0.74rem;
+          font-weight: 700;
+          cursor: pointer;
+          white-space: nowrap;
+        }
+        .rep-btn-approve:hover {
+          background: #15803D;
+        }
+        .rep-btn-wa {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          padding: 0.32rem 0.65rem;
+          border-radius: 6px;
+          border: 1px solid #BBF7D0;
+          background: #F0FDF4;
+          color: #166534;
+          font-size: 0.74rem;
+          font-weight: 700;
+          text-decoration: none;
+          white-space: nowrap;
+        }
+        .rep-btn-wa:hover {
+          background: #DCFCE7;
+        }
+        .mobile-rep-list {
+          display: none;
+        }
+        @media (max-width: 768px) {
+          .desktop-only-table {
+            display: none;
+          }
+          .mobile-rep-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            padding: 0.85rem;
+          }
+          .mobile-rep-card {
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 0.85rem;
+            background: #FFFFFF;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+          }
+          .mobile-rep-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.5rem;
+          }
+          .mobile-rep-customer {
+            font-size: 0.86rem;
+            color: #0F172A;
+          }
+          .mobile-rep-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            align-items: center;
+          }
         }
       `}</style>
     </div>
