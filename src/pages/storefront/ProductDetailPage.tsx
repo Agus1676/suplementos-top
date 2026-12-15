@@ -24,6 +24,7 @@ import { useCart } from '../../context/CartContext';
 import { formatARS, calculateDiscountPercentage } from '../../lib/utils';
 import { getProductGuide } from '../../lib/productGuides';
 import { getListPriceFromTransfer } from '../../lib/pricing';
+import { detectShippingZoneByPostalCode } from '../../lib/shipping';
 import { ProductVariant } from '../../types';
 import { SEO } from '../../components/common/SEO';
 
@@ -474,8 +475,34 @@ export const ProductDetailPage: React.FC = () => {
               </button>
             </form>
 
-            {shippingCalculated && (
+            {shippingCalculated && (() => {
+              const detected = detectShippingZoneByPostalCode(postalCode);
+              const detectedPriceMap: Record<string, number> = {
+                caba: settings.shippingRates?.cabaInCents || 500000,
+                gba1: settings.shippingRates?.gba1InCents || 670000,
+                gba2: settings.shippingRates?.gba2InCents || 870000,
+                gba3: settings.shippingRates?.gba3InCents || 970000,
+                interior: settings.shippingRates?.interiorInCents || 990000,
+              };
+              return (
               <div className="calc-results-list">
+                {detected && (
+                  <div
+                    className="calc-result-row"
+                    style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: '8px', padding: '0.65rem 0.75rem', marginBottom: '0.25rem' }}
+                  >
+                    <div className="calc-res-info">
+                      <Truck size={16} style={{ color: '#16A34A' }} />
+                      <div>
+                        <strong style={{ color: '#166534' }}>CP {postalCode.trim()} → {detected.label}</strong>
+                        <p style={{ color: '#15803D' }}>{detected.partidosHint}</p>
+                      </div>
+                    </div>
+                    <span className="calc-res-price font-bold" style={{ color: '#166534' }}>
+                      {formatARS(detectedPriceMap[detected.zoneId])}
+                    </span>
+                  </div>
+                )}
                 <div className="calc-result-row">
                   <div className="calc-res-info">
                     <MapPin size={16} className="text-accent" />
@@ -552,7 +579,8 @@ export const ProductDetailPage: React.FC = () => {
                   </span>
                 </div>
               </div>
-            )}
+              );
+            })()}
           </div>
 
           {/* WhatsApp Direct Help */}

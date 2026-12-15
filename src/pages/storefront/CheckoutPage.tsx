@@ -17,6 +17,7 @@ import { useCart } from '../../context/CartContext';
 import { useStore } from '../../context/StoreContext';
 import { formatARS, formatInstallments } from '../../lib/utils';
 import { getListPriceFromTransfer } from '../../lib/pricing';
+import { detectShippingZoneByPostalCode } from '../../lib/shipping';
 import { Order, OrderItem } from '../../types';
 import { SHIPPING_ZONES_CONFIG } from '../../lib/mockData';
 import { supabase, isSupabaseConfigured } from '../../lib/supabaseClient';
@@ -162,17 +163,16 @@ export const CheckoutPage: React.FC = () => {
         shippingFeeInCents: effectiveShippingCost,
         discountInCents: transferDiscountInCents,
         totalInCents: finalTotalInCents,
-        paymentStatus: paymentChoice === 'transfer' ? 'pending' : 'approved',
+        paymentStatus: 'pending',
         fulfillmentStatus: data.deliveryMethod === 'pickup' ? 'ready_for_pickup' : 'preparing',
         paymentMethod: paymentChoice === 'transfer' ? 'Transferencia Bancaria (10% OFF)' : 'Mercado Pago Checkout Pro',
-        mercadopagoPaymentId: paymentChoice === 'mercadopago' ? `MP-${Math.floor(100000000 + Math.random() * 900000000)}` : undefined,
       };
 
-      // Guardamos el pedido para que esté disponible al volver de Mercado Pago y en /admin
-      createOrder(newOrder);
+      // Guardamos el pedido en PostgreSQL ANTES de enviar el email y redirigir
+      await createOrder(newOrder);
 
       // Disparamos el email automático de despacho a suplementostopparg@gmail.com
-      fetch('/api/send-order-email', {
+      const emailPromise = fetch('/api/send-order-email', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -198,6 +198,11 @@ export const CheckoutPage: React.FC = () => {
           })),
         }),
       }).catch(() => {});
+
+      await Promise.race([
+        emailPromise,
+        new Promise((resolve) => setTimeout(resolve, 2500)),
+      ]);
 
       // Si eligió Mercado Pago, intentamos crear la preferencia real en /api/create-preference
       if (paymentChoice === 'mercadopago') {
@@ -541,7 +546,14 @@ export const CheckoutPage: React.FC = () => {
                         type="text"
                         className="form-input"
                         placeholder="Ej: 1425"
-                        {...register('postalCode')}
+                        {...register('postalCode', {
+                          onChange: (e) => {
+                            const detected = detectShippingZoneByPostalCode(e.target.value);
+                            if (detected) {
+                              setSelectedZone(detected.zoneId);
+                            }
+                          },
+                        })}
                       />
                     </div>
                   </div>

@@ -24,7 +24,7 @@ interface StoreContextType {
   refreshStore: () => Promise<void>;
   refreshAdminData: () => Promise<boolean>;
   updateProductStock: (productId: string, variantId: string, newStock: number) => void;
-  createOrder: (newOrder: Order) => void;
+  createOrder: (newOrder: Order) => Promise<boolean>;
   updateOrderStatus: (
     orderId: string,
     paymentStatus?: Order['paymentStatus'],
@@ -192,7 +192,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     void postAdminActionApi('update_stock', { productId, variantId, newStock: clampedStock });
   };
 
-  const createOrder = (newOrder: Order) => {
+  const createOrder = async (newOrder: Order): Promise<boolean> => {
     setOrders((prev) => [newOrder, ...prev]);
 
     // Descontar stock optimísticamente en memoria
@@ -214,7 +214,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     );
 
     // Persistir pedido + descuento de stock atómico en PostgreSQL
-    void submitOrderToDb(newOrder);
+    return await submitOrderToDb(newOrder);
   };
 
   const updateOrderStatus = (
