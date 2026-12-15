@@ -4,6 +4,7 @@ import { X, Trash2, Plus, Minus, ShoppingBag, ArrowRight, ShieldCheck, Truck, Cr
 import { useCart } from '../../context/CartContext';
 import { useStore } from '../../context/StoreContext';
 import { formatARS, formatInstallments } from '../../lib/utils';
+import { getListPriceFromTransfer } from '../../lib/pricing';
 
 export const CartDrawer: React.FC = () => {
   const {
@@ -21,7 +22,7 @@ export const CartDrawer: React.FC = () => {
   const navigate = useNavigate();
 
   const upsellProducts = products
-    .filter((p) => !items.some((i) => i.productId === p.id))
+    .filter((p) => !items.some((i) => i.productId === p.id) && p.variants.some((v) => v.stock > 0))
     .slice(0, 2);
 
   if (!isCartDrawerOpen) return null;
@@ -155,12 +156,12 @@ export const CartDrawer: React.FC = () => {
           <div className="cart-drawer-footer">
             <div className="installments-cart-pill">
               <CreditCard size={15} className="text-success" />
-              <span><strong>{formatInstallments(subtotalInCents, 3)}</strong> con Mercado Pago</span>
+              <span><strong>{formatInstallments(getListPriceFromTransfer(subtotalInCents), 6)}</strong> con Mercado Pago</span>
             </div>
 
             <div className="cart-summary-block">
               <div className="summary-line">
-                <span className="summary-label">SUBTOTAL:</span>
+                <span className="summary-label">SUBTOTAL (Transferencia):</span>
                 <span className="summary-amount">{formatARS(subtotalInCents)}</span>
               </div>
               

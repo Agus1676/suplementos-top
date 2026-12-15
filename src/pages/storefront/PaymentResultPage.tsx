@@ -79,10 +79,11 @@ export const PaymentResultPage: React.FC = () => {
     `Hola Suplementos Top! Realicé la transferencia para mi Pedido #${order.orderNumber} por ${formatARS(order.totalInCents)} a nombre de ${order.customerName} a la cuenta de ${bankHolder}. Adjunto comprobante:`
   )}`;
 
-  const isApproved = mpStatus === 'approved';
-  const isPending = mpStatus === 'pending' || mpStatus === 'in_process';
+  const isTransferOrder = Boolean(order.paymentMethod?.toLowerCase().includes('transferencia'));
+  const isApproved = !isTransferOrder && mpStatus === 'approved';
   const isRejected = mpStatus === 'rejected' || mpStatus === 'failure';
-  const isTransfer = isPending || order.paymentMethod?.toLowerCase().includes('transferencia') || order.paymentStatus === 'pending';
+  const isPending = isTransferOrder || (!isApproved && !isRejected && (mpStatus === 'pending' || mpStatus === 'in_process' || order.paymentStatus === 'pending'));
+  const isTransfer = isTransferOrder;
 
   return (
     <div className="container payment-result-page">
