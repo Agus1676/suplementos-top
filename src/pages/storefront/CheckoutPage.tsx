@@ -105,8 +105,11 @@ export const CheckoutPage: React.FC = () => {
     : currentZoneRateInCents;
 
   // Catalog prices (`subtotalInCents`) are already the Transferencia / Efectivo price.
-  // List / Mercado Pago price adds +23.50% real markup (badged as 20% OFF transfer).
-  const listSubtotalInCents = getListPriceFromTransfer(subtotalInCents);
+  // List / Mercado Pago price adds +23.50% real markup per unit so line items sum identically to subtotal.
+  const listSubtotalInCents = items.reduce(
+    (acc, item) => acc + getListPriceFromTransfer(item.priceInCents) * item.quantity,
+    0
+  );
   const transferDiscountInCents = paymentChoice === 'transfer' ? Math.max(0, listSubtotalInCents - subtotalInCents) : 0;
   const finalTotalInCents =
     (paymentChoice === 'transfer' ? subtotalInCents : listSubtotalInCents) + effectiveShippingCost;
@@ -676,19 +679,42 @@ export const CheckoutPage: React.FC = () => {
               <h2 className="card-section-title">Resumen del Pedido</h2>
 
               <div className="summary-items-list">
-                {items.map((item) => (
-                  <div key={item.id} className="summary-item-row">
-                    <img src={item.imageUrl} alt={item.productName} className="summary-item-img" />
-                    <div className="summary-item-details">
-                      <span className="summary-item-name">{item.productName}</span>
-                      <span className="summary-item-variant">{item.variantTitle}</span>
-                      <span className="summary-item-qty">Cant: {item.quantity}</span>
+                {items.map((item) => {
+                  const itemTransferTotal = item.priceInCents * item.quantity;
+                  const itemListTotal = getListPriceFromTransfer(item.priceInCents) * item.quantity;
+                  const isTransferSelected = paymentChoice === 'transfer';
+                  return (
+                    <div key={item.id} className="summary-item-row">
+                      <img src={item.imageUrl} alt={item.productName} className="summary-item-img" />
+                      <div className="summary-item-details">
+                        <span className="summary-item-name">{item.productName}</span>
+                        <span className="summary-item-variant">{item.variantTitle}</span>
+                        <span className="summary-item-qty">Cant: {item.quantity}</span>
+                      </div>
+                      <div className="summary-item-price" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
+                        {isTransferSelected ? (
+                          <>
+                            <span style={{ color: '#15803D', fontWeight: 800 }}>
+                              {formatARS(itemTransferTotal)}
+                            </span>
+                            <span style={{ fontSize: '0.72rem', color: '#94A3B8', textDecoration: 'line-through', fontWeight: 500 }}>
+                              Lista: {formatARS(itemListTotal)}
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <span style={{ color: '#0F172A', fontWeight: 800 }}>
+                              {formatARS(itemListTotal)}
+                            </span>
+                            <span style={{ fontSize: '0.72rem', color: '#15803D', fontWeight: 600 }}>
+                              Transf: {formatARS(itemTransferTotal)}
+                            </span>
+                          </>
+                        )}
+                      </div>
                     </div>
-                    <span className="summary-item-price">
-                      {formatARS(item.priceInCents * item.quantity)}
-                    </span>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
 
               <div className="summary-financials">

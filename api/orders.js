@@ -140,6 +140,7 @@ export default async function handler(req, res) {
       // Validate every item against authoritative DB prices & lock stock
       const verifiedItems = [];
       let serverSubtotalInCents = 0;
+      let serverListSubtotalInCents = 0;
 
       for (let i = 0; i < order.items.length; i++) {
         const item = order.items[i];
@@ -178,6 +179,7 @@ export default async function handler(req, res) {
         const unitPrice = Math.max(0, Math.round(Number(v.price_in_cents)));
         const totalPrice = unitPrice * qty;
         serverSubtotalInCents += totalPrice;
+        serverListSubtotalInCents += Math.round(unitPrice * 1.235) * qty;
 
         verifiedItems.push({
           itemId,
@@ -197,8 +199,8 @@ export default async function handler(req, res) {
         paymentMethod.toLowerCase().includes('transferencia') ||
         paymentMethod.toLowerCase().includes('efectivo');
       // Catalog prices (`serverSubtotalInCents`) are already the Transferencia / Efectivo price.
-      // List / Mercado Pago price = Transferencia + 23.50% real markup.
-      const listSubtotalInCents = Math.round(serverSubtotalInCents * 1.235);
+      // List / Mercado Pago price = Transferencia + 23.50% real markup per item.
+      const listSubtotalInCents = serverListSubtotalInCents;
       const serverDiscountInCents = isTransferOrCash
         ? Math.max(0, listSubtotalInCents - serverSubtotalInCents)
         : 0;

@@ -83,8 +83,13 @@ export const CartDrawer: React.FC = () => {
                     <div className="cart-item-variant">
                       {item.variantTitle}
                     </div>
-                    <div className="cart-item-price">
-                      {formatARS(item.priceInCents)}
+                    <div className="cart-item-price" style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                      <span style={{ fontSize: '0.76rem', color: '#64748B', fontWeight: 600 }}>
+                        Lista: {formatARS(getListPriceFromTransfer(item.priceInCents) * item.quantity)}
+                      </span>
+                      <span style={{ fontSize: '0.88rem', color: '#15803D', fontWeight: 800 }}>
+                        Transf. (20% OFF): {formatARS(item.priceInCents * item.quantity)}
+                      </span>
                     </div>
 
                     <div className="cart-item-actions">
@@ -162,9 +167,15 @@ export const CartDrawer: React.FC = () => {
             </div>
 
             <div className="cart-summary-block">
+              <div className="summary-line" style={{ marginBottom: '4px' }}>
+                <span className="summary-label" style={{ color: '#64748B', fontWeight: 600 }}>SUBTOTAL (Lista / MP):</span>
+                <span className="summary-amount" style={{ color: '#475569', fontSize: '0.92rem' }}>
+                  {formatARS(items.reduce((acc, it) => acc + getListPriceFromTransfer(it.priceInCents) * it.quantity, 0))}
+                </span>
+              </div>
               <div className="summary-line">
-                <span className="summary-label">SUBTOTAL (Transferencia):</span>
-                <span className="summary-amount">{formatARS(subtotalInCents)}</span>
+                <span className="summary-label" style={{ color: '#15803D' }}>SUBTOTAL (Transf. 20% OFF):</span>
+                <span className="summary-amount" style={{ color: '#15803D' }}>{formatARS(subtotalInCents)}</span>
               </div>
               
               <div className="cart-shipping-box">
