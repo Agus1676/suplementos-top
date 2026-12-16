@@ -1153,15 +1153,16 @@ export const AdminOrders: React.FC = () => {
           padding-right: 16px !important;
         }
         .actions-cluster {
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: flex-end;
+          display: grid;
+          grid-template-columns: repeat(2, max-content);
+          justify-content: end;
           align-items: center;
-          gap: 6px;
+          gap: 5px;
         }
         .btn-action-view {
           display: inline-flex;
           align-items: center;
+          justify-content: center;
           gap: 4px;
           background: #F8FAFC;
           border: 1px solid #E2E8F0;
@@ -1170,6 +1171,7 @@ export const AdminOrders: React.FC = () => {
           border-radius: 6px;
           font-size: 0.78rem;
           font-weight: 700;
+          white-space: nowrap;
           cursor: pointer;
           transition: all 0.15s ease;
         }
@@ -1181,6 +1183,7 @@ export const AdminOrders: React.FC = () => {
         .btn-action-label {
           display: inline-flex;
           align-items: center;
+          justify-content: center;
           gap: 4px;
           background: #F8FAFC;
           border: 1px solid #CBD5E1;
@@ -1189,6 +1192,7 @@ export const AdminOrders: React.FC = () => {
           border-radius: 6px;
           font-size: 0.78rem;
           font-weight: 700;
+          white-space: nowrap;
           cursor: pointer;
           transition: all 0.15s ease;
         }
@@ -1198,8 +1202,12 @@ export const AdminOrders: React.FC = () => {
           border-color: #0284C7;
         }
         .btn-action-wa {
+          grid-column: 1 / -1;
+          width: 100%;
+          box-sizing: border-box;
           display: inline-flex;
           align-items: center;
+          justify-content: center;
           gap: 5px;
           background: #16A34A;
           color: #FFFFFF;
@@ -1208,6 +1216,7 @@ export const AdminOrders: React.FC = () => {
           font-size: 0.78rem;
           font-weight: 700;
           text-decoration: none;
+          white-space: nowrap;
           transition: background 0.15s ease;
         }
         .btn-action-wa--pickup {
