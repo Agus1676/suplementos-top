@@ -12,6 +12,7 @@ import {
   verifyAdminToken,
   escapeHtml,
 } from './_lib/db.js';
+import { sendTransactionalEmail } from './_lib/mail.js';
 
 const FALLBACK_OWNER_EMAIL = process.env.OWNER_EMAIL || 'suplementostopparg@gmail.com';
 
@@ -164,18 +165,21 @@ export default async function handler(req, res) {
     return;
   }
 
-  const resendApiKey = process.env.RESEND_API_KEY;
+  const hasEmailProvider = Boolean(
+    (process.env.RESEND_API_KEY || '').trim() ||
+    ((process.env.SMTP_USER || '').trim() && (process.env.SMTP_PASS || '').trim())
+  );
   const order = req.body;
 
   if (!order || !order.orderNumber) {
     return res.status(400).json({ error: 'Faltan datos del pedido' });
   }
 
-  if (!resendApiKey) {
+  if (!hasEmailProvider) {
     return res.status(200).json({
       sent: false,
       configured: false,
-      message: 'RESEND_API_KEY no configurada aún en Vercel.',
+      message: 'Falta configurar RESEND_API_KEY o SMTP_USER/SMTP_PASS en Vercel.',
     });
   }
 
@@ -223,75 +227,57 @@ export default async function handler(req, res) {
       : undefined;
 
   try {
-    const fromAddress = process.env.EMAIL_FROM || 'Suplementos Top <onboarding@resend.dev>';
     const ownerEmail = isDbConfigured() ? await getOwnerNotificationEmail(getSql()) : FALLBACK_OWNER_EMAIL;
 
     // 1. Enviar planilla completa al dueño (configurable desde Admin -> Configuración)
-    let ownerRes = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: fromAddress,
-        to: [ownerEmail],
-        reply_to: safeReplyTo,
-        subject: safeSubject,
-        html: buildOwnerHtml(order),
-      }),
+    let ownerResult = await sendTransactionalEmail({
+      to: ownerEmail,
+      replyTo: safeReplyTo,
+      subject: safeSubject,
+      html: buildOwnerHtml(order),
     });
 
-    let ownerData = await ownerRes.json();
     let deliveredTo = ownerEmail;
     let sandboxNotice = null;
 
-    // Si la cuenta de Resend está en modo sandbox (sin dominio propio verificado todavía),
+    // Si la cuenta de Resend está en modo sandbox (sin dominio propio verificado todavía y sin SMTP configurado),
     // Resend exige enviar al email propietario de la cuenta de Resend:
-    if (!ownerRes.ok && ownerData?.statusCode === 403 && ownerData?.message?.includes('testing emails')) {
-      const match = ownerData.message.match(/\(([^)]+)\)/);
+    if (!ownerResult.ok && ownerResult.sandboxBlocked) {
+      const match = String(ownerResult.error || '').match(/\(([^)]+)\)/);
       const sandboxEmail = match ? match[1] : 'agustinpollanceo@gmail.com';
-      sandboxNotice = `Resend está en modo prueba (sin dominio verificado) y redirigió el aviso a ${sandboxEmail} en lugar de ${ownerEmail}.`;
+      sandboxNotice = `Resend está en modo prueba (sin dominio verificado ni SMTP configurado) y redirigió el aviso a ${sandboxEmail} en lugar de ${ownerEmail}.`;
       deliveredTo = sandboxEmail;
-      ownerRes = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${resendApiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: fromAddress,
-          to: [sandboxEmail],
-          reply_to: safeReplyTo,
-          subject: safeSubject,
-          html: buildOwnerHtml(order),
-        }),
+      ownerResult = await sendTransactionalEmail({
+        to: sandboxEmail,
+        replyTo: safeReplyTo,
+        subject: safeSubject,
+        html: buildOwnerHtml(order),
       });
-      ownerData = await ownerRes.json();
     }
+
+    // 2. Enviar 1er email automático al comprador con los datos del pedido / transferencia
+    let buyerResult = { ok: false, error: null, provider: 'none' };
     if (order.customerEmail) {
-      await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${resendApiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from: fromAddress,
-          to: [order.customerEmail],
-          subject: `Confirmación de pedido #${order.orderNumber} — Suplementos Top`,
-          html: buildBuyerHtml(order),
-        }),
-      }).catch(() => {});
+      buyerResult = await sendTransactionalEmail({
+        to: order.customerEmail,
+        subject: `Confirmación de pedido #${cleanOrderNumber} — Suplementos Top`,
+        html: buildBuyerHtml(order),
+      });
+      if (!buyerResult.ok) {
+        console.error('[send-order-email] Buyer email error:', buyerResult.error);
+      }
     }
 
     return res.status(200).json({
-      sent: ownerRes.ok,
+      sent: ownerResult.ok,
       configured: true,
+      provider: ownerResult.provider,
       deliveredTo,
       intendedEmail: ownerEmail,
       sandboxNotice,
-      id: ownerData?.id,
+      buyerEmailSent: buyerResult.ok,
+      buyerEmailError: buyerResult.error || null,
+      id: ownerResult.id,
     });
   } catch (err) {
     return res.status(500).json({ error: err.message || 'Error enviando email' });
