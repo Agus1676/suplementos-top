@@ -128,7 +128,7 @@ export const TermsPage: React.FC = () => {
             Todos los precios publicados deberán indicar claramente la moneda correspondiente (Pesos Argentinos - ARS) y las condiciones de comercialización.
           </p>
           <p>
-            Las promociones estarán sujetas a las condiciones y vigencia informadas en cada publicación (incluyendo el 10% de descuento abonando por Transferencia Bancaria directa).
+            Las promociones estarán sujetas a las condiciones y vigencia informadas en cada publicación (incluyendo el 20% de descuento abonando por Transferencia Bancaria directa).
           </p>
           <p>
             Los costos de envío, cuando correspondan, serán informados antes de finalizar la compra de forma transparente en la pantalla de checkout.
@@ -616,7 +616,7 @@ export const FAQPage: React.FC = () => {
     <div className="container legal-page">
       <SEO
         title="Preguntas Frecuentes | Retiros en Recoleta, Pagos y Envíos"
-        description="Preguntas habituales sobre retiros en Uriburu 1163, pagos con 10% OFF en transferencia bancaria, Mercado Pago, suplementos 100% sellados y plazos de entrega."
+        description="Preguntas habituales sobre retiros en Uriburu 1163, pagos con 20% OFF en transferencia bancaria, Mercado Pago, suplementos 100% sellados y plazos de entrega."
         canonicalUrl="/faq"
       />
 
@@ -637,9 +637,9 @@ export const FAQPage: React.FC = () => {
         </div>
 
         <div className="faq-item">
-          <h3>¿Cómo funciona el descuento del 10% por Transferencia Bancaria?</h3>
+          <h3>¿Cómo funciona el descuento del 20% por Transferencia Bancaria?</h3>
           <p>
-            Al seleccionar el método "Transferencia Bancaria (10% OFF)" durante el Checkout, el sistema descuenta automáticamente el 10% del total de tu pedido. Tras generar la orden, te brindamos los datos de nuestra cuenta bancaria oficial (Alias: <strong>Suplementos.top</strong>, Titular: <strong>Camila Cettour</strong>, CVU: <strong>0000076500000020117357</strong>) y nos enviás el comprobante por WhatsApp para preparar tu paquete al instante.
+            Al seleccionar el método "Transferencia Bancaria (20% OFF)" durante el Checkout, el sistema descuenta automáticamente el 20% sobre el valor de lista. Tras generar la orden, te brindamos los datos de nuestra cuenta bancaria oficial (Alias: <strong>Suplementos.top</strong>, Titular: <strong>Camila Cettour</strong>, CVU: <strong>0000076500000020117357</strong>) y nos enviás el comprobante por WhatsApp para preparar tu paquete al instante.
           </p>
         </div>
 

@@ -104,9 +104,9 @@ export const CheckoutPage: React.FC = () => {
     ? 0 
     : currentZoneRateInCents;
 
-  // Catalog prices (`subtotalInCents`) are already the Transferencia / Efectivo price
-  const discountPct = settings.transferDiscountPercent ?? 10;
-  const listSubtotalInCents = getListPriceFromTransfer(subtotalInCents, discountPct);
+  // Catalog prices (`subtotalInCents`) are already the Transferencia / Efectivo price.
+  // List / Mercado Pago price adds +23.50% real markup (badged as 20% OFF transfer).
+  const listSubtotalInCents = getListPriceFromTransfer(subtotalInCents);
   const transferDiscountInCents = paymentChoice === 'transfer' ? Math.max(0, listSubtotalInCents - subtotalInCents) : 0;
   const finalTotalInCents =
     (paymentChoice === 'transfer' ? subtotalInCents : listSubtotalInCents) + effectiveShippingCost;
@@ -166,7 +166,7 @@ export const CheckoutPage: React.FC = () => {
         totalInCents: finalTotalInCents,
         paymentStatus: 'pending',
         fulfillmentStatus: data.deliveryMethod === 'pickup' ? 'ready_for_pickup' : 'preparing',
-        paymentMethod: paymentChoice === 'transfer' ? 'Transferencia Bancaria (10% OFF)' : 'Mercado Pago Checkout Pro',
+        paymentMethod: paymentChoice === 'transfer' ? 'Transferencia Bancaria (20% OFF)' : 'Mercado Pago Checkout Pro',
       };
 
       // Guardamos el pedido en PostgreSQL ANTES de enviar el email y redirigir
@@ -227,7 +227,7 @@ export const CheckoutPage: React.FC = () => {
                 variantId: i.variantId,
                 productName: i.productName,
                 variantTitle: i.variantTitle,
-                priceInCents: getListPriceFromTransfer(i.priceInCents, discountPct),
+                priceInCents: getListPriceFromTransfer(i.priceInCents),
                 quantity: i.quantity,
               })),
             }),
@@ -699,7 +699,7 @@ export const CheckoutPage: React.FC = () => {
 
                 {transferDiscountInCents > 0 && (
                   <div className="financial-row">
-                    <span>Descuento {discountPct}% Transferencia / Efectivo:</span>
+                    <span>Descuento 20% Transferencia / Efectivo:</span>
                     <strong className="text-green-600 font-bold">-{formatARS(transferDiscountInCents)}</strong>
                   </div>
                 )}
@@ -732,7 +732,7 @@ export const CheckoutPage: React.FC = () => {
                   {paymentChoice === 'mercadopago' ? (
                     <span>{formatInstallments(finalTotalInCents, 3)} con Mercado Pago</span>
                   ) : (
-                    <span>10% de ahorro aplicado por transferencia o efectivo</span>
+                    <span>20% de ahorro aplicado por transferencia o efectivo</span>
                   )}
                 </div>
               </div>
@@ -785,7 +785,7 @@ export const CheckoutPage: React.FC = () => {
                       onChange={() => setPaymentChoice('transfer')}
                     />
                     <div>
-                      <strong style={{ display: 'block', color: '#166534' }}>Transferencia Bancaria / Efectivo ({discountPct}% OFF)</strong>
+                      <strong style={{ display: 'block', color: '#166534' }}>Transferencia Bancaria / Efectivo (20% OFF)</strong>
                       <span style={{ fontSize: '0.74rem', color: '#15803D' }}>Ahorrás {formatARS(Math.max(0, listSubtotalInCents - subtotalInCents))} vs. precio de lista</span>
                     </div>
                   </label>
@@ -824,7 +824,7 @@ export const CheckoutPage: React.FC = () => {
                   ) : paymentChoice === 'mercadopago' ? (
                     <span>PAGAR {formatARS(finalTotalInCents)} CON MERCADO PAGO</span>
                   ) : (
-                    <span>CONFIRMAR PEDIDO POR {formatARS(finalTotalInCents)} (10% OFF)</span>
+                    <span>CONFIRMAR PEDIDO POR {formatARS(finalTotalInCents)} (20% OFF)</span>
                   )}
                 </button>
               </div>

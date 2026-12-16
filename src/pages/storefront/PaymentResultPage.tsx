@@ -148,7 +148,7 @@ export const PaymentResultPage: React.FC = () => {
             <div className="bank-card-header">
               <div className="bank-header-badge">
                 <Building2 size={16} />
-                <span>DATOS BANCARIOS OFICIALES (10% OFF APLICADO)</span>
+                <span>DATOS BANCARIOS OFICIALES (20% OFF APLICADO)</span>
               </div>
               <h3 className="bank-card-title">Realizá la transferencia por {formatARS(order.totalInCents)}</h3>
               <p className="bank-card-sub">
@@ -303,7 +303,7 @@ export const PaymentResultPage: React.FC = () => {
               </span>
             </div>
             <div className="total-line grand-total">
-              <span>{isTransfer ? 'Total con Descuento 10% (Transferencia):' : 'Total Abonado (Mercado Pago):'}</span>
+              <span>{isTransfer ? 'Total con Descuento 20% (Transferencia):' : 'Total Abonado (Mercado Pago):'}</span>
               <span>{formatARS(order.totalInCents)}</span>
             </div>
           </div>

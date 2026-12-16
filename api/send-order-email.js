@@ -100,7 +100,7 @@ function buildOwnerHtml(order) {
 
       <div style="text-align:right;font-size:14px;color:#27272A;line-height:1.7;">
         <div>Subtotal: <strong>${escapeHtml(order.subtotalFormatted || order.totalFormatted)}</strong></div>
-        ${order.discountFormatted ? `<div style="color:#16A34A;">Descuento 10% Transferencia: <strong>-${escapeHtml(order.discountFormatted)}</strong></div>` : ''}
+        ${order.discountFormatted ? `<div style="color:#16A34A;">Descuento 20% Transferencia: <strong>-${escapeHtml(order.discountFormatted)}</strong></div>` : ''}
         <div>Envío: <strong>${escapeHtml(order.shippingFormatted || 'GRATIS')}</strong></div>
         <div style="font-size:18px;font-weight:800;color:#18181B;margin-top:6px;">Total: ${escapeHtml(order.totalFormatted)}</div>
       </div>

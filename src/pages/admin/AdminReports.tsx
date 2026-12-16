@@ -215,7 +215,7 @@ export const AdminReports: React.FC = () => {
             </div>
             <div className="comp-row">
               <div className="comp-info">
-                <strong>Transferencia Bancaria (10% OFF)</strong>
+                <strong>Transferencia Bancaria (20% OFF)</strong>
                 <span>{transferSales.length} operaciones</span>
               </div>
               <div className="comp-amount">

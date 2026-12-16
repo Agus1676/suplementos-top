@@ -6,7 +6,7 @@ const TRUST_ITEMS = [
   { icon: Truck, title: 'ENVÍOS A TODO EL PAÍS', desc: 'ENTREGA RÁPIDA Y SEGURA' },
   { icon: MapPin, title: 'RETIRO SIN CARGO EN RECOLETA', desc: 'GIMNASIO TOP SHAPE' },
   { icon: MessageCircle, title: 'ASESORAMIENTO DIRECTO', desc: 'CONSULTAS POR WHATSAPP' },
-  { icon: Percent, title: '10% OFF', desc: 'POR TRANSFERENCIA O EFECTIVO' },
+  { icon: Percent, title: '20% OFF', desc: 'POR TRANSFERENCIA O EFECTIVO' },
   { icon: ShieldCheck, title: 'PRODUCTOS 100% ORIGINALES', desc: 'DISTRIBUIDORES OFICIALES' },
 ];
 

@@ -11,6 +11,7 @@ import {
   generateBase32Secret,
   verifyTotpCode,
   get2faStatus,
+  escapeHtml,
 } from './_lib/db.js';
 
 async function upsertProductInTx(client, p, sortOrder = 0) {
@@ -361,6 +362,8 @@ export default async function handler(req, res) {
 
           // Email #2 al comprador cuando el administrador aprueba el pago (ej. transferencia verificada)
           const resendApiKey = process.env.RESEND_API_KEY;
+          let emailSent = false;
+          let emailError = null;
           if (
             paymentStatus === 'approved' &&
             prevOrder &&
@@ -374,34 +377,46 @@ export default async function handler(req, res) {
               maximumFractionDigits: 0,
             }).format(Number(prevOrder.total_in_cents || 0) / 100);
             const fromAddress = process.env.EMAIL_FROM || 'Suplementos Top <onboarding@resend.dev>';
-            await fetch('https://api.resend.com/emails', {
-              method: 'POST',
-              headers: {
-                Authorization: `Bearer ${resendApiKey}`,
-                'Content-Type': 'application/json',
-              },
-              body: JSON.stringify({
-                from: fromAddress,
-                to: [prevOrder.customer_email],
-                subject: `✅ ¡Pago Aprobado! Pedido #${prevOrder.order_number} — Suplementos Top`,
-                html: `
-                  <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E4E4E7;border-radius:8px;overflow:hidden;">
-                    <div style="background:#166534;color:#FFFFFF;padding:20px 24px;">
-                      <h1 style="margin:0;font-size:20px;">¡Confirmamos tu pago con éxito!</h1>
-                      <div style="font-size:13px;opacity:0.9;margin-top:4px;">Pedido #${prevOrder.order_number}</div>
+            try {
+              const emailRes = await fetch('https://api.resend.com/emails', {
+                method: 'POST',
+                headers: {
+                  Authorization: `Bearer ${resendApiKey}`,
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                  from: fromAddress,
+                  to: [prevOrder.customer_email],
+                  subject: `✅ ¡Pago Aprobado! Pedido #${prevOrder.order_number} — Suplementos Top`,
+                  html: `
+                    <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E4E4E7;border-radius:8px;overflow:hidden;">
+                      <div style="background:#166534;color:#FFFFFF;padding:20px 24px;">
+                        <h1 style="margin:0;font-size:20px;">¡Confirmamos tu pago con éxito!</h1>
+                        <div style="font-size:13px;opacity:0.9;margin-top:4px;">Pedido #${escapeHtml(prevOrder.order_number)}</div>
+                      </div>
+                      <div style="padding:24px;font-size:14px;color:#27272A;line-height:1.6;">
+                        <p>Hola <strong>${escapeHtml(prevOrder.customer_name || 'Cliente')}</strong>, ya acreditamos tu pago por <strong>${escapeHtml(totalARS)}</strong> correspondiente al pedido <strong>#${escapeHtml(prevOrder.order_number)}</strong>.</p>
+                        <p>${prevOrder.delivery_method === 'pickup' ? 'Ya estamos preparando tu pedido para que retires en Pres. José E. Uriburu 1163 (Gimnasio Top Shape, Recoleta).' : 'Ya estamos preparando tu pedido para despacharlo a tu domicilio.'}</p>
+                        <p>Podés seguir el estado en cualquier momento usando tu número de pedido <strong>#${escapeHtml(prevOrder.order_number)}</strong> o tu DNI en <a href="https://suplementos-top.vercel.app/seguimiento" style="color:#166534;font-weight:700;">Seguimiento de Pedido</a>.</p>
+                      </div>
                     </div>
-                    <div style="padding:24px;font-size:14px;color:#27272A;line-height:1.6;">
-                      <p>Hola <strong>${prevOrder.customer_name || 'Cliente'}</strong>, ya acreditamos tu pago por <strong>${totalARS}</strong> correspondiente al pedido <strong>#${prevOrder.order_number}</strong>.</p>
-                      <p>${prevOrder.delivery_method === 'pickup' ? 'Ya estamos preparando tu pedido para que retires en Uriburu 1163 (Gimnasio Top Shape, Recoleta).' : 'Ya estamos preparando tu pedido para despacharlo a tu domicilio.'}</p>
-                      <p>Podés seguir el estado en cualquier momento usando tu número de pedido <strong>#${prevOrder.order_number}</strong> o tu DNI en <a href="https://suplementos-top.vercel.app/seguimiento" style="color:#166534;font-weight:700;">Seguimiento de Pedido</a>.</p>
-                    </div>
-                  </div>
-                `,
-              }),
-            }).catch(() => {});
+                  `,
+                }),
+              });
+              if (emailRes.ok) {
+                emailSent = true;
+              } else {
+                const errJson = await emailRes.json().catch(() => ({}));
+                emailError = errJson?.message || `Resend HTTP ${emailRes.status}`;
+                console.error('[api/admin] Email #2 Resend error:', emailError);
+              }
+            } catch (mailErr) {
+              emailError = mailErr?.message || 'Error de red enviando email';
+              console.error('[api/admin] Email #2 fetch error:', emailError);
+            }
           }
 
-          return res.status(200).json({ ok: true });
+          return res.status(200).json({ ok: true, emailSent, emailError });
         }
 
         case 'update_settings': {

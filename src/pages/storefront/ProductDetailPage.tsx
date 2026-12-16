@@ -207,7 +207,7 @@ export const ProductDetailPage: React.FC = () => {
             '@type': 'Person',
             name: 'Atleta Top Shape Recoleta',
           },
-          reviewBody: 'Excelente pureza y disolución. Lo retiré en el día en Uriburu 1163 con 10% de descuento por transferencia.',
+          reviewBody: 'Excelente pureza y disolución. Lo retiré en el día en Uriburu 1163 con 20% de descuento por transferencia.',
         },
       ],
     },
@@ -241,7 +241,7 @@ export const ProductDetailPage: React.FC = () => {
     <div className="container product-detail-page">
       <SEO
         title={`${product.name} en Recoleta`}
-        description={`${product.name} de ${product.brand}. ${product.tagline}. Comprá con 10% OFF por transferencia y retiro sin cargo en Gimnasio Top Shape (Uriburu 1163, Recoleta). Envíos a todo el país.`}
+        description={`${product.name} de ${product.brand}. ${product.tagline}. Comprá con 20% OFF por transferencia y retiro sin cargo en Gimnasio Top Shape (Uriburu 1163, Recoleta). Envíos a todo el país.`}
         canonicalUrl={`/producto/${product.slug}`}
         ogImage={product.images[0]?.url}
         ogType="product"
@@ -341,7 +341,7 @@ export const ProductDetailPage: React.FC = () => {
               </span>
             </div>
 
-            {/* Argentine Transfer 10% OFF Highlight Box */}
+            {/* Argentine Transfer 20% OFF Highlight Box */}
             <div className="pdp-transfer-box">
               <div className="pdp-transfer-content">
                 <span className="pdp-transfer-price">
@@ -349,7 +349,7 @@ export const ProductDetailPage: React.FC = () => {
                 </span>
                 <span className="pdp-transfer-label">por Transferencia / Efectivo</span>
               </div>
-              <span className="pdp-transfer-badge">10% OFF</span>
+              <span className="pdp-transfer-badge">20% OFF</span>
             </div>
 
             {/* Mercado Pago 3 Cuotas Sin Interés Box */}

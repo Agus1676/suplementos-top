@@ -158,9 +158,12 @@ export async function fetchAdminDataApi(): Promise<AdminFullPayload | null> {
   }
 }
 
-export async function postAdminActionApi(action: string, payload: Record<string, unknown>): Promise<boolean> {
+export async function postAdminActionWithResponseApi(
+  action: string,
+  payload: Record<string, unknown>
+): Promise<Record<string, unknown> | null> {
   const token = getAdminToken();
-  if (!token) return false;
+  if (!token) return null;
   try {
     const res = await fetch('/api/admin', {
       method: 'POST',
@@ -172,13 +175,18 @@ export async function postAdminActionApi(action: string, payload: Record<string,
     });
     if (!res.ok) {
       console.warn(`[API admin/${action}] HTTP ${res.status}`);
-      return false;
+      return null;
     }
-    return true;
+    return (await res.json().catch(() => ({ ok: true }))) as Record<string, unknown>;
   } catch (err) {
     console.warn(`[API admin/${action}] network error`, err);
-    return false;
+    return null;
   }
+}
+
+export async function postAdminActionApi(action: string, payload: Record<string, unknown>): Promise<boolean> {
+  const result = await postAdminActionWithResponseApi(action, payload);
+  return Boolean(result);
 }
 
 export async function testOrderEmailApi(email: string): Promise<{

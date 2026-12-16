@@ -28,7 +28,7 @@ const SLIDES: Slide[] = [
     title: 'MUCHOS PEDIDOS POR DÍA, SALEN DE ACÁ',
     subtitle:
       'Suplementos originales de las mejores marcas, con envío a todo el país o retiro sin cargo en nuestro local de Recoleta.',
-    highlight1: '🤝 10% OFF Transferencia',
+    highlight1: '🤝 20% OFF Transferencia',
     highlight2: '💳 3 Cuotas Sin Interés',
     ctaText: 'Ver Productos',
     ctaLink: '/catalogo',

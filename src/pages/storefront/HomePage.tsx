@@ -146,7 +146,7 @@ export const HomePage: React.FC = () => {
         name: '¿Tienen descuento abonando por transferencia bancaria?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Sí, tenés un 10% de descuento automático en toda la tienda abonando mediante transferencia bancaria. Al finalizar tu pedido en el checkout se aplica la bonificación de forma inmediata.',
+          text: 'Sí, tenés un 20% de descuento automático en toda la tienda abonando mediante transferencia bancaria. Al finalizar tu pedido en el checkout se aplica la bonificación de forma inmediata.',
         },
       },
       {
@@ -180,7 +180,7 @@ export const HomePage: React.FC = () => {
     <div className="home-root">
       <SEO
         title="Suplementos Top Recoleta | Proteínas, Creatinas y Nutrición Deportiva CABA"
-        description="Tienda oficial de suplementos deportivos en Recoleta, CABA. Retiro en el día en Gimnasio Top Shape (Pres. José E. Uriburu 1163) o envíos a todo el país. Star Nutrition, ENA Sport, Optimum Nutrition. 10% OFF transferencia."
+        description="Tienda oficial de suplementos deportivos en Recoleta, CABA. Retiro en el día en Gimnasio Top Shape (Pres. José E. Uriburu 1163) o envíos a todo el país. Star Nutrition, ENA Sport, Optimum Nutrition. 20% OFF transferencia."
         canonicalUrl="/"
         jsonLd={homeFaqJsonLd}
       />
@@ -274,7 +274,7 @@ export const HomePage: React.FC = () => {
             <Link to="/catalogo?categoria=proteinas" className="promo-banner-card promo-banner-photo promo-banner-photo--whey">
               <div className="promo-banner-overlay" aria-hidden="true" />
               <div className="promo-banner-content">
-                <span className="promo-badge-red">10% OFF POR TRANSFERENCIA</span>
+                <span className="promo-badge-red">20% OFF POR TRANSFERENCIA</span>
                 <h3 className="promo-title">Proteínas Whey &amp; Isolate</h3>
                 <p className="promo-desc">
                   Star Nutrition, ENA True Made y One Fit en doypack de 2 lb y baldes de 3 kg.
@@ -465,7 +465,7 @@ export const HomePage: React.FC = () => {
               </div>
               <h3>Mostrador Gimnasio Top Shape</h3>
               <p>
-                Comprá online con <strong>10% OFF por transferencia</strong> y retirá tu proteína, creatina o pre-entreno en el día sin costo de envío. Horarios amplios de Lunes a Viernes de 8:00 a 23:00 hs y Sábados de 10:00 a 18:00 hs.
+                Comprá online con <strong>20% OFF por transferencia</strong> y retirá tu proteína, creatina o pre-entreno en el día sin costo de envío. Horarios amplios de Lunes a Viernes de 8:00 a 23:00 hs y Sábados de 10:00 a 18:00 hs.
               </p>
             </article>
 

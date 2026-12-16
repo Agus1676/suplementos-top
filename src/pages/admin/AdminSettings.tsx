@@ -520,7 +520,7 @@ export const AdminSettings: React.FC = () => {
                 value={formData.transferDiscountPercent}
                 onChange={(e) => setFormData({ ...formData, transferDiscountPercent: Number(e.target.value) })}
               />
-              <span className="field-hint">Actualmente configurado al 10% OFF</span>
+              <span className="field-hint">Cartel visible: 20% OFF · Recargo real lista/MP: +23.50%</span>
             </div>
 
             <div className="form-group">

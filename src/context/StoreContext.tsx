@@ -10,6 +10,7 @@ import {
   fetchAdminDataApi,
   submitOrderToDb,
   postAdminActionApi,
+  postAdminActionWithResponseApi,
   getAdminToken,
 } from '../lib/api';
 
@@ -30,7 +31,7 @@ interface StoreContextType {
     paymentStatus?: Order['paymentStatus'],
     fulfillmentStatus?: Order['fulfillmentStatus'],
     trackingNumber?: string
-  ) => void;
+  ) => Promise<{ ok?: boolean; emailSent?: boolean; emailError?: string | null } | null>;
   updateSettings: (newSettings: Partial<StoreSettings>) => void;
   addProduct: (product: Product) => void;
   updateProduct: (product: Product) => void;
@@ -217,7 +218,7 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     return await submitOrderToDb(newOrder);
   };
 
-  const updateOrderStatus = (
+  const updateOrderStatus = async (
     orderId: string,
     paymentStatus?: Order['paymentStatus'],
     fulfillmentStatus?: Order['fulfillmentStatus'],
@@ -234,12 +235,12 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         };
       })
     );
-    void postAdminActionApi('update_order_status', {
+    return (await postAdminActionWithResponseApi('update_order_status', {
       orderId,
       paymentStatus,
       fulfillmentStatus,
       trackingNumber,
-    });
+    })) as { ok?: boolean; emailSent?: boolean; emailError?: string | null } | null;
   };
 
   const updateSettings = (newSettings: Partial<StoreSettings>) => {

@@ -79,7 +79,7 @@ export const CatalogPage: React.FC = () => {
     : 'Catálogo de Suplementos Deportivos en Recoleta';
 
   const catalogMetaDesc = currentCategoryObj
-    ? `Comprá ${currentCategoryObj.name} en Recoleta, CABA. ${currentCategoryObj.description} Retiro inmediato en Gimnasio Top Shape (Uriburu 1163) y 10% OFF por transferencia.`
+    ? `Comprá ${currentCategoryObj.name} en Recoleta, CABA. ${currentCategoryObj.description} Retiro inmediato en Gimnasio Top Shape (Uriburu 1163) y 20% OFF por transferencia.`
     : 'Catálogo completo de suplementos deportivos originales en Recoleta, CABA. Star Nutrition, ENA Sport, Optimum Nutrition. Retiro sin cargo en Uriburu 1163 o envíos a todo el país.';
 
   const catalogSchemas = [

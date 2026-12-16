@@ -114,7 +114,7 @@ export const Footer: React.FC = () => {
               </div>
 
               <div className="footer-pay-pill">
-                <strong>10% OFF por transferencia</strong>
+                <strong>20% OFF por transferencia</strong>
                 <span>3 cuotas sin interés con Mercado Pago</span>
               </div>
             </div>

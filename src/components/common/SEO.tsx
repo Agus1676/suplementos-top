@@ -10,7 +10,7 @@ interface SEOProps {
 }
 
 const DEFAULT_TITLE = 'Suplementos Top Recoleta | Proteínas, Creatinas y Nutrición Deportiva CABA';
-const DEFAULT_DESC = 'Tienda oficial de suplementos deportivos en Recoleta, CABA. Retirá en el día en Gimnasio Top Shape (Pres. José E. Uriburu 1163) o pedí con envío a todo el país. Star Nutrition, ENA Sport, Optimum Nutrition. 10% OFF transferencia.';
+const DEFAULT_DESC = 'Tienda oficial de suplementos deportivos en Recoleta, CABA. Retirá en el día en Gimnasio Top Shape (Pres. José E. Uriburu 1163) o pedí con envío a todo el país. Star Nutrition, ENA Sport, Optimum Nutrition. 20% OFF transferencia.';
 const BASE_URL = 'https://suplementos-top.vercel.app';
 const DEFAULT_IMAGE = `${BASE_URL}/logo.png`;
 

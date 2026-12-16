@@ -196,10 +196,9 @@ export default async function handler(req, res) {
       const isTransferOrCash =
         paymentMethod.toLowerCase().includes('transferencia') ||
         paymentMethod.toLowerCase().includes('efectivo');
-      const discountPercent = Math.max(0, Math.min(50, Number(settingsRow.transfer_discount_percent ?? 10)));
-      const factor = Math.max(0.5, 1 - discountPercent / 100);
-      // Catalog prices (`serverSubtotalInCents`) are already the Transferencia / Efectivo price
-      const listSubtotalInCents = Math.round(serverSubtotalInCents / factor);
+      // Catalog prices (`serverSubtotalInCents`) are already the Transferencia / Efectivo price.
+      // List / Mercado Pago price = Transferencia + 23.50% real markup.
+      const listSubtotalInCents = Math.round(serverSubtotalInCents * 1.235);
       const serverDiscountInCents = isTransferOrCash
         ? Math.max(0, listSubtotalInCents - serverSubtotalInCents)
         : 0;

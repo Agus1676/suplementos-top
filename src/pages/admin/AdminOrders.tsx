@@ -40,6 +40,20 @@ export const AdminOrders: React.FC = () => {
     return true;
   });
 
+  const handleApprovePayment = async (order: Order) => {
+    const confirmed = window.confirm(
+      `¿Confirmás aprobar el pago de #${order.orderNumber} (${order.customerName})?\n\nSe marcará como Pagado y se enviará automáticamente el 2do email de pago aprobado a ${order.customerEmail}.`
+    );
+    if (!confirmed) return;
+
+    const result = await updateOrderStatus(order.id, 'approved');
+    if (result?.emailSent) {
+      window.alert(`✅ Pago aprobado para #${order.orderNumber}. Se envió el email de confirmación a ${order.customerEmail}.`);
+    } else if (result?.emailError) {
+      window.alert(`✅ Pago aprobado para #${order.orderNumber}, pero Resend devolvió: ${result.emailError}`);
+    }
+  };
+
   const handleUpdateStatus = (orderId: string, newFulfillment: FulfillmentStatus) => {
     updateOrderStatus(orderId, undefined, newFulfillment);
     if (selectedOrder && selectedOrder.id === orderId) {
@@ -354,7 +368,7 @@ export const AdminOrders: React.FC = () => {
                               </span>
                               <button
                                 type="button"
-                                onClick={() => updateOrderStatus(order.id, 'approved')}
+                                onClick={() => void handleApprovePayment(order)}
                                 style={{
                                   display: 'inline-flex',
                                   alignItems: 'center',
@@ -558,7 +572,7 @@ export const AdminOrders: React.FC = () => {
                   </div>
                   {selectedOrder.discountInCents > 0 && (
                     <div className="totals-line text-success">
-                      <span>Descuento Transferencia (10% OFF):</span>
+                      <span>Descuento Transferencia (20% OFF):</span>
                       <span>-{formatARS(selectedOrder.discountInCents)}</span>
                     </div>
                   )}
