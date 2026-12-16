@@ -908,38 +908,33 @@ export const AdminOrders: React.FC = () => {
           overflow: hidden;
         }
         .table-responsive {
-          overflow: auto;
-          max-height: calc(100vh - 260px);
-          min-height: 260px;
+          overflow-x: auto;
+          overflow-y: visible;
           -webkit-overflow-scrolling: touch;
           width: 100%;
         }
 
         .orders-table {
           width: 100%;
-          min-width: 820px;
           border-collapse: collapse;
-          font-size: 0.85rem;
+          font-size: 0.82rem;
           text-align: left;
         }
 
         .orders-table th {
-          position: sticky;
-          top: 0;
-          z-index: 2;
           background: #FAFAFA;
           color: #64748B;
-          font-size: 0.72rem;
+          font-size: 0.7rem;
           font-weight: 700;
           text-transform: uppercase;
-          letter-spacing: 0.05em;
-          padding: 12px 12px;
+          letter-spacing: 0.04em;
+          padding: 11px 10px;
           border-bottom: 1px solid #E2E8F0;
           white-space: nowrap;
         }
 
         .orders-table td {
-          padding: 12px 12px;
+          padding: 11px 10px;
           border-bottom: 1px solid #F1F5F9;
           vertical-align: middle;
           color: #0F172A;
