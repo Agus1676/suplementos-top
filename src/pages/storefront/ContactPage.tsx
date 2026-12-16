@@ -85,7 +85,7 @@ export const ContactPage: React.FC = () => {
           <div className="contact-location-col">
             <div className="card location-card">
               <div className="card-top-title">
-                <Navigation size={18} className="text-red" />
+                <Navigation size={18} style={{ color: '#16A34A' }} />
                 <h2>Ubicación & Cómo Llegar</h2>
               </div>
 
@@ -255,7 +255,7 @@ export const ContactPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleWhatsAppDirect}
-                      className="btn btn-accent btn-lg"
+                      className="btn btn-wa-direct btn-lg"
                       title="Enviar directamente a WhatsApp"
                     >
                       <MessageCircle size={18} />
@@ -284,7 +284,7 @@ export const ContactPage: React.FC = () => {
           font-size: 0.72rem;
           font-weight: 800;
           letter-spacing: 0.12em;
-          color: #E11D48;
+          color: #16A34A;
           margin-bottom: 0.4rem;
         }
         .contact-main-title {
@@ -324,11 +324,15 @@ export const ContactPage: React.FC = () => {
           width: 44px;
           height: 44px;
           border-radius: var(--radius-sm);
-          background: #FEE2E2;
+          background: #DCFCE7;
+          color: #166534;
           display: flex;
           align-items: center;
           justify-content: center;
           flex-shrink: 0;
+        }
+        .highlight-icon-wrap svg {
+          color: #16A34A !important;
         }
         .highlight-card h3 {
           font-size: 0.85rem;
@@ -347,10 +351,32 @@ export const ContactPage: React.FC = () => {
           display: inline-block;
           font-size: 0.65rem;
           font-weight: 700;
-          color: #E11D48;
-          background: #FFF1F2;
-          padding: 0.15rem 0.45rem;
-          border-radius: 2px;
+          color: #166534;
+          background: #DCFCE7;
+          padding: 0.18rem 0.5rem;
+          border-radius: 4px;
+        }
+        .location-card,
+        .form-card {
+          padding: 1.5rem 1.75rem;
+          border-radius: 12px;
+        }
+        @media (max-width: 640px) {
+          .location-card,
+          .form-card {
+            padding: 1.25rem;
+          }
+        }
+        .btn-wa-direct {
+          background: #16A34A;
+          color: #FFFFFF;
+          border: 1px solid #16A34A;
+          font-weight: 700;
+          transition: background 0.15s ease, transform 0.15s ease;
+        }
+        .btn-wa-direct:hover {
+          background: #15803D;
+          border-color: #15803D;
         }
         .contact-content-grid {
           display: grid;
