@@ -15,6 +15,7 @@ import {
 import { useStore } from '../../context/StoreContext';
 import { formatARS } from '../../lib/utils';
 import { compressImageFileToDataUrl } from '../../lib/imageUpload';
+import { getProductGuide } from '../../lib/productGuides';
 import { Link } from 'react-router-dom';
 import { Product } from '../../types';
 
@@ -50,6 +51,12 @@ export const AdminProducts: React.FC = () => {
   const [formImageUrl, setFormImageUrl] = useState('');
   const [formVariants, setFormVariants] = useState<
     Array<{ id: string; sku: string; flavor: string; size: string; pricePesos: string; stock: string }>
+  >([]);
+  const [formNutritionRows, setFormNutritionRows] = useState<
+    Array<{ nutrient: string; perServing: string; dailyValue: string }>
+  >([]);
+  const [formUsageSteps, setFormUsageSteps] = useState<
+    Array<{ title: string; description: string }>
   >([]);
 
   const showFeedback = (msg: string) => {
@@ -136,6 +143,19 @@ export const AdminProducts: React.FC = () => {
             },
           ];
     setFormVariants(mapped);
+    const guide = getProductGuide(product);
+    setFormNutritionRows(
+      guide.nutritionalRows.map((r) => ({
+        nutrient: r.nutrient,
+        perServing: r.perServing,
+        dailyValue: r.dailyValue || '-',
+      }))
+    );
+    const steps = guide.usageSteps.slice(0, 3);
+    while (steps.length < 3) {
+      steps.push({ title: '', description: '' });
+    }
+    setFormUsageSteps(steps);
     setIsProductModalOpen(true);
   };
 
@@ -156,6 +176,15 @@ export const AdminProducts: React.FC = () => {
         pricePesos: '42900',
         stock: '15',
       },
+    ]);
+    setFormNutritionRows([
+      { nutrient: 'Valor Energético', perServing: '120 kcal', dailyValue: '6%' },
+      { nutrient: 'Proteínas', perServing: '25 g', dailyValue: '33%' },
+    ]);
+    setFormUsageSteps([
+      { title: 'Dosis Diaria', description: 'Consumir 1 porción al día con 250 ml de agua.' },
+      { title: 'Horario Sugerido', description: 'Preferentemente luego de entrenar o junto a una comida.' },
+      { title: 'Recomendación', description: 'Mantener el envase cerrado en lugar fresco y seco.' },
     ]);
     setIsProductModalOpen(true);
   };
@@ -208,6 +237,21 @@ export const AdminProducts: React.FC = () => {
     const minBasePrice =
       builtVariants.length > 0 ? Math.min(...builtVariants.map((v) => v.priceInCents)) : 100000;
 
+    const cleanNutrition = formNutritionRows
+      .filter((r) => r.nutrient.trim() || r.perServing.trim())
+      .map((r) => ({
+        nutrient: r.nutrient.trim(),
+        perServing: r.perServing.trim(),
+        dailyValue: r.dailyValue.trim() || '-',
+      }));
+    const cleanUsage = formUsageSteps
+      .filter((s) => s.title.trim() || s.description.trim())
+      .map((s) => ({
+        title: s.title.trim() || 'Recomendación',
+        description: s.description.trim(),
+      }));
+    const howToUseSerialized = cleanUsage.length > 0 ? JSON.stringify(cleanUsage) : undefined;
+
     if (editingProduct) {
       const updated: Product = {
         ...editingProduct,
@@ -217,6 +261,8 @@ export const AdminProducts: React.FC = () => {
         categoryId: fullCatId,
         description: formDescription,
         basePriceInCents: minBasePrice,
+        nutritionalTable: cleanNutrition,
+        howToUse: howToUseSerialized,
         images: [{ id: 'img-1', url: formImageUrl || editingProduct.images[0]?.url || '/logo.png', altText: formName, sortOrder: 1 }],
         variants: builtVariants,
       };
@@ -239,6 +285,8 @@ export const AdminProducts: React.FC = () => {
         isBestSeller: false,
         rating: 5,
         reviewCount: 1,
+        nutritionalTable: cleanNutrition,
+        howToUse: howToUseSerialized,
         images: [{ id: 'img-1', url: formImageUrl || '/logo.png', altText: formName, sortOrder: 1 }],
         variants: builtVariants,
       };
@@ -725,7 +773,7 @@ export const AdminProducts: React.FC = () => {
                 </label>
               </div>
 
-              <label className="form-label mt-3">Descripción / Información Nutricional:</label>
+              <label className="form-label mt-3">Descripción del Producto:</label>
               <textarea
                 rows={3}
                 placeholder="Detalles de tomas, servicios por envase y pureza de materia prima..."
@@ -733,6 +781,109 @@ export const AdminProducts: React.FC = () => {
                 onChange={(e) => setFormDescription(e.target.value)}
                 className="form-textarea"
               />
+
+              {/* Tabla Nutricional Editable */}
+              <div className="mt-3">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.45rem' }}>
+                  <label className="form-label" style={{ margin: 0 }}>Tabla Nutricional ({formNutritionRows.length} filas):</label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormNutritionRows((prev) => [...prev, { nutrient: '', perServing: '', dailyValue: '-' }])
+                    }
+                    className="btn btn-secondary"
+                    style={{ padding: '4px 10px', fontSize: '0.74rem', height: 'auto' }}
+                  >
+                    + Agregar nutriente
+                  </button>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', maxHeight: '160px', overflowY: 'auto' }}>
+                  {formNutritionRows.map((nr, idx) => (
+                    <div key={idx} style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr 0.6fr auto', gap: '0.4rem', alignItems: 'center' }}>
+                      <input
+                        type="text"
+                        placeholder="Nutriente (ej: Vitamina C)"
+                        value={nr.nutrient}
+                        onChange={(e) =>
+                          setFormNutritionRows((prev) =>
+                            prev.map((r, i) => (i === idx ? { ...r, nutrient: e.target.value } : r))
+                          )
+                        }
+                        className="form-input"
+                        style={{ height: '34px', fontSize: '0.8rem' }}
+                      />
+                      <input
+                        type="text"
+                        placeholder="Porción (ej: 1000 mg)"
+                        value={nr.perServing}
+                        onChange={(e) =>
+                          setFormNutritionRows((prev) =>
+                            prev.map((r, i) => (i === idx ? { ...r, perServing: e.target.value } : r))
+                          )
+                        }
+                        className="form-input"
+                        style={{ height: '34px', fontSize: '0.8rem' }}
+                      />
+                      <input
+                        type="text"
+                        placeholder="% VD"
+                        value={nr.dailyValue}
+                        onChange={(e) =>
+                          setFormNutritionRows((prev) =>
+                            prev.map((r, i) => (i === idx ? { ...r, dailyValue: e.target.value } : r))
+                          )
+                        }
+                        className="form-input"
+                        style={{ height: '34px', fontSize: '0.8rem' }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setFormNutritionRows((prev) => prev.filter((_, i) => i !== idx))}
+                        style={{ border: 'none', background: '#FEE2E2', color: '#DC2626', borderRadius: '6px', width: '30px', height: '34px', cursor: 'pointer', fontWeight: 800 }}
+                        title="Eliminar fila"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* 3 Tarjetas de Modo de Uso & Dosificación */}
+              <div className="mt-3">
+                <label className="form-label">Modo de Uso &amp; Dosificación (3 tarjetas en la ficha):</label>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.5rem' }}>
+                  {formUsageSteps.map((st, idx) => (
+                    <div key={idx} style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '0.55rem', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#475569' }}>Tarjeta {idx + 1}</span>
+                      <input
+                        type="text"
+                        placeholder="Título (ej: Dosis Diaria)"
+                        value={st.title}
+                        onChange={(e) =>
+                          setFormUsageSteps((prev) =>
+                            prev.map((item, i) => (i === idx ? { ...item, title: e.target.value } : item))
+                          )
+                        }
+                        className="form-input"
+                        style={{ height: '34px', fontSize: '0.8rem' }}
+                      />
+                      <textarea
+                        rows={2}
+                        placeholder="Instrucción..."
+                        value={st.description}
+                        onChange={(e) =>
+                          setFormUsageSteps((prev) =>
+                            prev.map((item, i) => (i === idx ? { ...item, description: e.target.value } : item))
+                          )
+                        }
+                        className="form-textarea"
+                        style={{ fontSize: '0.78rem', padding: '6px 8px' }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
 
               <div className="modal-footer mt-4">
                 <button type="button" onClick={() => setIsProductModalOpen(false)} className="btn btn-secondary">

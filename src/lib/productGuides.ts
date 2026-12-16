@@ -14,7 +14,38 @@ export interface ProductGuide {
   usageSteps: UsageStep[];
 }
 
+export function parseCustomUsageSteps(howToUse?: string): UsageStep[] | null {
+  if (!howToUse || !howToUse.trim()) return null;
+  const trimmed = howToUse.trim();
+  if (trimmed.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (Array.isArray(parsed)) {
+        const valid = parsed
+          .filter((s) => s && (String(s.title || '').trim() || String(s.description || '').trim()))
+          .map((s) => ({
+            title: String(s.title || 'Recomendación').trim(),
+            description: String(s.description || '').trim(),
+          }));
+        if (valid.length > 0) return valid;
+      }
+    } catch {
+      // fall through
+    }
+  }
+  return [{ title: 'Modo de Uso', description: trimmed }];
+}
+
 export function getProductGuide(product: Product): ProductGuide {
+  const base = buildBaseProductGuide(product);
+  const customUsage = parseCustomUsageSteps(product.howToUse);
+  if (customUsage && customUsage.length > 0) {
+    return { ...base, usageSteps: customUsage };
+  }
+  return base;
+}
+
+function buildBaseProductGuide(product: Product): ProductGuide {
   const id = product.id.toLowerCase();
   const slug = product.slug.toLowerCase();
   const name = product.name.toLowerCase();
