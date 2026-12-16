@@ -1148,11 +1148,14 @@ export const AdminOrders: React.FC = () => {
 
         /* Column: Acciones */
         .cell-actions {
-          white-space: nowrap;
-          text-align: center;
+          white-space: normal;
+          text-align: right;
+          padding-right: 16px !important;
         }
         .actions-cluster {
-          display: inline-flex;
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: flex-end;
           align-items: center;
           gap: 6px;
         }
