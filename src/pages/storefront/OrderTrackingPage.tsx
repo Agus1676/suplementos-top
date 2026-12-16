@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Search, AlertCircle } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
 import { formatARS, formatDate } from '../../lib/utils';
-import { fetchOrderByNumber } from '../../lib/api';
+import { fetchOrdersByQuery } from '../../lib/api';
 import { Order } from '../../types';
 
 export const OrderTrackingPage: React.FC = () => {
@@ -11,6 +11,7 @@ export const OrderTrackingPage: React.FC = () => {
   const { orders, settings } = useStore();
   const initialQuery = searchParams.get('orden') || '';
   const [query, setQuery] = useState(initialQuery);
+  const [matchedOrders, setMatchedOrders] = useState<Order[]>([]);
   const [foundOrder, setFoundOrder] = useState<Order | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
@@ -22,28 +23,33 @@ export const OrderTrackingPage: React.FC = () => {
   }, [initialQuery]);
 
   const handleSearch = async (searchVal: string) => {
-    const term = searchVal.trim().toUpperCase();
+    const term = searchVal.trim().toUpperCase().replace(/^#/, '');
+    const digits = term.replace(/\D/g, '');
     if (!term) return;
 
     setIsSearching(true);
-    // 1. Check live PostgreSQL database first
-    const remoteOrder = await fetchOrderByNumber(term);
-    if (remoteOrder) {
-      setFoundOrder(remoteOrder);
+    // 1. Check live PostgreSQL database first (supports both Order Number and DNI, returning all matches)
+    const remoteOrders = await fetchOrdersByQuery(term);
+    if (remoteOrders.length > 0) {
+      setMatchedOrders(remoteOrders);
+      setFoundOrder(remoteOrders[0]);
       setHasSearched(true);
       setIsSearching(false);
       return;
     }
 
     // 2. Fallback to local browser cache (e.g. just-placed order in offline dev)
-    const matched = orders.find(
-      (o) =>
+    const localMatches = orders.filter((o) => {
+      const oDniDigits = (o.customerDni || '').replace(/\D/g, '');
+      return (
         o.orderNumber.toUpperCase() === term ||
-        o.customerDni.includes(term) ||
+        (digits.length >= 6 && oDniDigits === digits) ||
         o.customerEmail.toLowerCase() === term.toLowerCase()
-    );
+      );
+    });
 
-    setFoundOrder(matched || null);
+    setMatchedOrders(localMatches);
+    setFoundOrder(localMatches[0] || null);
     setHasSearched(true);
     setIsSearching(false);
   };
@@ -91,6 +97,35 @@ export const OrderTrackingPage: React.FC = () => {
         </div>
       )}
 
+      {matchedOrders.length > 1 && (
+        <div className="card" style={{ padding: '1rem 1.25rem', marginBottom: '1rem' }}>
+          <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#475569', marginBottom: '0.55rem' }}>
+            Encontramos {matchedOrders.length} pedidos asociados a tu búsqueda. Elegí cuál querés ver:
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+            {matchedOrders.map((mo) => (
+              <button
+                key={mo.id}
+                type="button"
+                onClick={() => setFoundOrder(mo)}
+                style={{
+                  padding: '0.45rem 0.85rem',
+                  borderRadius: '8px',
+                  border: foundOrder?.id === mo.id ? '2px solid #0F172A' : '1px solid #CBD5E1',
+                  background: foundOrder?.id === mo.id ? '#0F172A' : '#FFFFFF',
+                  color: foundOrder?.id === mo.id ? '#FFFFFF' : '#0F172A',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                #{mo.orderNumber} · {formatARS(mo.totalInCents)} ({mo.paymentStatus === 'approved' ? 'Pagado' : 'Pendiente'})
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {foundOrder && (
         <div className="card tracking-result-card">
           <div className="result-top-info">
@@ -119,10 +154,18 @@ export const OrderTrackingPage: React.FC = () => {
 
           {/* Timeline steps */}
           <div className="timeline-wrap">
-            <div className={`timeline-step ${['preparing', 'ready_for_pickup', 'shipped', 'delivered'].includes(foundOrder.fulfillmentStatus) ? 'completed' : 'current'}`}>
+            <div className={`timeline-step ${foundOrder.paymentStatus === 'approved' ? 'completed' : 'current'}`}>
               <div className="step-circle">1</div>
-              <span className="step-title">Pago Aprobado</span>
-              <span className="step-desc">Mercado Pago OK</span>
+              <span className="step-title">
+                {foundOrder.paymentStatus === 'approved' ? 'Pago Aprobado' : 'Pago Pendiente'}
+              </span>
+              <span className="step-desc">
+                {foundOrder.paymentStatus === 'approved'
+                  ? 'Acreditado OK'
+                  : foundOrder.paymentMethod?.toLowerCase().includes('transferencia')
+                    ? 'Esperando transferencia'
+                    : 'Esperando confirmación'}
+              </span>
             </div>
 
             <div className={`timeline-step ${['ready_for_pickup', 'shipped', 'delivered'].includes(foundOrder.fulfillmentStatus) ? 'completed' : foundOrder.fulfillmentStatus === 'preparing' ? 'current' : ''}`}>

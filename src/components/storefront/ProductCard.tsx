@@ -6,7 +6,7 @@ import { formatARS } from '../../lib/utils';
 import { getListPriceFromTransfer } from '../../lib/pricing';
 import { useCart } from '../../context/CartContext';
 
-const INSTALLMENTS_COUNT = 6;
+const INSTALLMENTS_COUNT = 3;
 const FALLBACK_PACKSHOT =
   'https://acdn-us.mitiendanube.com/stores/001/247/962/products/truemade_vainilla_2lb-webp1-0f17ea0eb698979f4916826203173730-640-0.webp';
 

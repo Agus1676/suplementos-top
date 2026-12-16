@@ -2,7 +2,7 @@ import React from 'react';
 import { CreditCard, Truck, MapPin, MessageCircle, Percent, ShieldCheck } from 'lucide-react';
 
 const TRUST_ITEMS = [
-  { icon: CreditCard, title: '3 Y 6 CUOTAS SIN INTERÉS', desc: 'CON TODAS LAS TARJETAS' },
+  { icon: CreditCard, title: '3 CUOTAS SIN INTERÉS', desc: 'CON TODAS LAS TARJETAS' },
   { icon: Truck, title: 'ENVÍOS A TODO EL PAÍS', desc: 'ENTREGA RÁPIDA Y SEGURA' },
   { icon: MapPin, title: 'RETIRO SIN CARGO EN RECOLETA', desc: 'GIMNASIO TOP SHAPE' },
   { icon: MessageCircle, title: 'ASESORAMIENTO DIRECTO', desc: 'CONSULTAS POR WHATSAPP' },

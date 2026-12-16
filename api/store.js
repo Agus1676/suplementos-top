@@ -22,7 +22,7 @@ export default async function handler(req, res) {
     if (fresh) {
       res.setHeader('Cache-Control', 'no-store');
     } else {
-      res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=60');
+      res.setHeader('Cache-Control', 'public, s-maxage=5, stale-while-revalidate=15');
     }
 
     const data = await fetchStorefrontPayload(sql, { includeAllStatuses: false });

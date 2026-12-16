@@ -18,7 +18,7 @@ function isValidEmail(email) {
 }
 
 function resolveShippingFeeFromSettings(settingsRow, deliveryMethod, subtotalInCents, shippingZone) {
-  if (deliveryMethod === 'pickup') return 0;
+  if (deliveryMethod === 'pickup' || shippingZone === 'interior') return 0;
   const freeThreshold = Number(settingsRow?.free_shipping_threshold_in_cents ?? 0);
   if (freeThreshold > 0 && subtotalInCents >= freeThreshold) return 0;
 
@@ -28,7 +28,6 @@ function resolveShippingFeeFromSettings(settingsRow, deliveryMethod, subtotalInC
     gba1: Number(rates.gba1InCents ?? 670000),
     gba2: Number(rates.gba2InCents ?? 870000),
     gba3: Number(rates.gba3InCents ?? 970000),
-    interior: Number(rates.interiorInCents ?? 990000),
   };
   if (shippingZone && zoneMap[shippingZone] != null) {
     return Math.max(0, Math.round(zoneMap[shippingZone]));
@@ -47,37 +46,53 @@ export default async function handler(req, res) {
     return res.status(200).json({ configured: false });
   }
 
-  // GET /api/orders?orderNumber=ST-2026-XXXX — Public safe order tracking (PII masked)
+  // GET /api/orders?orderNumber=ST-... or DNI — Public safe order tracking (PII masked)
   if (req.method === 'GET') {
     if (!checkRateLimit(req, res, 'orders-get', { max: 20, windowMs: 60_000 })) {
       return;
     }
 
-    const orderNumber = sanitizeText(String(req.query?.orderNumber || ''), 40).toUpperCase();
-    if (!orderNumber || orderNumber.length < 4) {
-      return res.status(400).json({ error: 'Número de pedido inválido.' });
+    const rawQuery = sanitizeText(String(req.query?.orderNumber || ''), 40).replace(/^#/, '').trim();
+    const orderNumber = rawQuery.toUpperCase();
+    const dniDigits = rawQuery.replace(/\D/g, '');
+    if (!orderNumber || (orderNumber.length < 4 && dniDigits.length < 6)) {
+      return res.status(400).json({ error: 'Número de pedido o DNI inválido.' });
     }
 
     try {
       res.setHeader('Cache-Control', 'no-store');
       const sql = getSql();
-      const orderRows = await sql`
-        SELECT * FROM orders
-        WHERE UPPER(order_number) = ${orderNumber}
-        LIMIT 1
-      `;
+      const orderRows =
+        dniDigits.length >= 6 && !orderNumber.startsWith('ST-')
+          ? await sql`
+              SELECT * FROM orders
+              WHERE REGEXP_REPLACE(customer_dni, '\D', '', 'g') = ${dniDigits}
+                 OR UPPER(order_number) = ${orderNumber}
+              ORDER BY created_at DESC
+              LIMIT 20
+            `
+          : await sql`
+              SELECT * FROM orders
+              WHERE UPPER(order_number) = ${orderNumber}
+              LIMIT 1
+            `;
 
       if (orderRows.length === 0) {
         return res.status(404).json({ error: 'Pedido no encontrado.' });
       }
 
+      const orderIds = orderRows.map((r) => r.id);
       const itemRows = await sql`
         SELECT * FROM order_items
-        WHERE order_id = ${orderRows[0].id}
+        WHERE order_id = ANY(${orderIds}::text[])
       `;
 
-      const [mapped] = mapOrdersWithItems(orderRows, itemRows);
-      return res.status(200).json({ configured: true, order: mapPublicOrderTracking(mapped) });
+      const mappedOrders = mapOrdersWithItems(orderRows, itemRows).map(mapPublicOrderTracking);
+      return res.status(200).json({
+        configured: true,
+        order: mappedOrders[0],
+        orders: mappedOrders,
+      });
     } catch (err) {
       console.error('[api/orders GET] Error:', err);
       return res.status(500).json({ error: 'Error consultando el pedido.' });

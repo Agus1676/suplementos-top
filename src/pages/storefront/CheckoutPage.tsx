@@ -81,10 +81,11 @@ export const CheckoutPage: React.FC = () => {
     gba1: settings.shippingRates?.gba1InCents ?? 670000,
     gba2: settings.shippingRates?.gba2InCents ?? 870000,
     gba3: settings.shippingRates?.gba3InCents ?? 970000,
-    interior: settings.shippingRates?.interiorInCents ?? 990000,
+    interior: 0,
   };
 
   const currentZoneRateInCents = zoneRates[selectedZone] ?? 500000;
+  const isInteriorQuote = selectedDeliveryMethod === 'shipping' && selectedZone === 'interior';
 
   if (items.length === 0) {
     return (
@@ -394,11 +395,13 @@ export const CheckoutPage: React.FC = () => {
                       <span className="box-title">Envío a Domicilio</span>
                     </div>
                     <span className="box-price">
-                      {formatARS(currentZoneRateInCents)}
+                      {isInteriorQuote ? 'A cotizar' : formatARS(currentZoneRateInCents)}
                     </span>
                     <p className="box-detail">
-                      {selectedDeliveryMethod === 'shipping' 
-                        ? `${SHIPPING_ZONES_CONFIG.find(z => z.id === selectedZone)?.tag} (${formatARS(currentZoneRateInCents)})`
+                      {selectedDeliveryMethod === 'shipping'
+                        ? isInteriorQuote
+                          ? 'Interior: se cotiza envío por WhatsApp'
+                          : `${SHIPPING_ZONES_CONFIG.find(z => z.id === selectedZone)?.tag} (${formatARS(currentZoneRateInCents)})`
                         : 'Tarifas por zona: CABA, GBA 1, 2, 3 e Interior.'}
                     </p>
                   </div>
@@ -452,7 +455,9 @@ export const CheckoutPage: React.FC = () => {
                         >
                           <div className="zone-card-header">
                             <span className={`zone-tag-pill tag-${zone.id}`}>{zone.tag}</span>
-                            <strong className="zone-card-price">{formatARS(cost)}</strong>
+                            <strong className="zone-card-price">
+                              {zone.id === 'interior' ? 'Cotizar WhatsApp' : formatARS(cost)}
+                            </strong>
                           </div>
                           <div className="zone-card-title">{zone.name}</div>
                           <div className="zone-card-partidos">{zone.partidos}</div>
@@ -461,6 +466,44 @@ export const CheckoutPage: React.FC = () => {
                       );
                     })}
                   </div>
+                  {isInteriorQuote && (
+                    <div
+                      style={{
+                        marginTop: '0.75rem',
+                        padding: '0.75rem 0.9rem',
+                        background: '#F0FDF4',
+                        border: '1px solid #BBF7D0',
+                        borderRadius: '8px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.75rem',
+                        flexWrap: 'wrap',
+                        fontSize: '0.82rem',
+                        color: '#14532D',
+                      }}
+                    >
+                      <span>
+                        <strong>Envío al Interior:</strong> el costo exacto se cotiza por Correo según tu localidad.
+                      </span>
+                      <a
+                        href={`https://wa.me/5491165652990?text=${encodeURIComponent('Hola Suplementos Top! Quiero cotizar el envío al interior para mi compra.')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          background: '#16A34A',
+                          color: '#FFFFFF',
+                          fontWeight: 700,
+                          padding: '0.4rem 0.8rem',
+                          borderRadius: '6px',
+                          textDecoration: 'none',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        Cotizar por WhatsApp
+                      </a>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -584,6 +627,44 @@ export const CheckoutPage: React.FC = () => {
                       <span>{errors.street.message}</span>
                     </div>
                   )}
+                  {isInteriorQuote && (
+                    <div
+                      style={{
+                        marginTop: '0.75rem',
+                        padding: '0.75rem 0.9rem',
+                        background: '#F0FDF4',
+                        border: '1px solid #BBF7D0',
+                        borderRadius: '8px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.75rem',
+                        flexWrap: 'wrap',
+                        fontSize: '0.82rem',
+                        color: '#14532D',
+                      }}
+                    >
+                      <span>
+                        <strong>Envío al Interior:</strong> el costo exacto se cotiza por Correo según tu localidad.
+                      </span>
+                      <a
+                        href={`https://wa.me/5491165652990?text=${encodeURIComponent('Hola Suplementos Top! Quiero cotizar el envío al interior para mi compra.')}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          background: '#16A34A',
+                          color: '#FFFFFF',
+                          fontWeight: 700,
+                          padding: '0.4rem 0.8rem',
+                          borderRadius: '6px',
+                          textDecoration: 'none',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        Cotizar por WhatsApp
+                      </a>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -630,7 +711,9 @@ export const CheckoutPage: React.FC = () => {
                       : `Costo de envío (${SHIPPING_ZONES_CONFIG.find(z => z.id === selectedZone)?.tag || 'Domicilio'}):`}
                   </span>
                   <span>
-                    {effectiveShippingCost === 0 ? (
+                    {isInteriorQuote ? (
+                      <strong style={{ color: '#D97706' }}>A cotizar por WhatsApp</strong>
+                    ) : effectiveShippingCost === 0 ? (
                       <strong className="text-green-600 font-bold">GRATIS</strong>
                     ) : (
                       formatARS(effectiveShippingCost)
@@ -647,7 +730,7 @@ export const CheckoutPage: React.FC = () => {
 
                 <div className="summary-installments">
                   {paymentChoice === 'mercadopago' ? (
-                    <span>{formatInstallments(finalTotalInCents, 6)} con Mercado Pago</span>
+                    <span>{formatInstallments(finalTotalInCents, 3)} con Mercado Pago</span>
                   ) : (
                     <span>10% de ahorro aplicado por transferencia o efectivo</span>
                   )}
@@ -678,7 +761,7 @@ export const CheckoutPage: React.FC = () => {
                     />
                     <div>
                       <strong style={{ display: 'block', color: '#0F172A' }}>Mercado Pago (Tarjetas, Débito, Dinero en cuenta)</strong>
-                      <span style={{ fontSize: '0.74rem', color: '#475569' }}>Hasta 6 cuotas sin interés</span>
+                      <span style={{ fontSize: '0.74rem', color: '#475569' }}>Hasta 3 cuotas sin interés</span>
                     </div>
                   </label>
 

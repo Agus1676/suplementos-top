@@ -352,10 +352,10 @@ export const ProductDetailPage: React.FC = () => {
               <span className="pdp-transfer-badge">10% OFF</span>
             </div>
 
-            {/* Mercado Pago 6 Cuotas Sin Interés Box */}
+            {/* Mercado Pago 3 Cuotas Sin Interés Box */}
             <div className="pdp-installments-box">
               <span className="pdp-inst-highlight">
-                6 x {formatARS(Math.round(getListPriceFromTransfer(selectedVariant.priceInCents) / 6))} sin interés
+                3 x {formatARS(Math.round(getListPriceFromTransfer(selectedVariant.priceInCents) / 3))} sin interés
               </span>
               <span className="pdp-inst-sub">
                 con <img 
@@ -499,7 +499,7 @@ export const ProductDetailPage: React.FC = () => {
                       </div>
                     </div>
                     <span className="calc-res-price font-bold" style={{ color: '#166534' }}>
-                      {formatARS(detectedPriceMap[detected.zoneId])}
+                      {detected.zoneId === 'interior' ? 'Cotizar por WhatsApp' : formatARS(detectedPriceMap[detected.zoneId])}
                     </span>
                   </div>
                 )}
@@ -571,12 +571,29 @@ export const ProductDetailPage: React.FC = () => {
                     <Truck size={16} className="text-accent" />
                     <div>
                       <strong>Resto del País (Interior de Argentina)</strong>
-                      <p>Correo Express con seguimiento</p>
+                      <p>Cotizamos el envío oficial por Correo según tu localidad</p>
                     </div>
                   </div>
-                  <span className="calc-res-price font-bold">
-                    {formatARS(settings.shippingRates?.interiorInCents || 990000)}
-                  </span>
+                  <a
+                    href={`https://wa.me/5491165652990?text=${encodeURIComponent(
+                      `Hola Suplementos Top! Quiero cotizar el envío al interior (CP ${postalCode || 'a confirmar'}) para: ${product.name}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-sm"
+                    style={{
+                      background: '#16A34A',
+                      color: '#FFFFFF',
+                      fontWeight: 700,
+                      fontSize: '0.75rem',
+                      padding: '0.35rem 0.7rem',
+                      borderRadius: '6px',
+                      textDecoration: 'none',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    Cotizar por WhatsApp
+                  </a>
                 </div>
               </div>
               );
@@ -805,7 +822,7 @@ export const ProductDetailPage: React.FC = () => {
               <span className="sticky-product-title">{product.name}</span>
               <div className="sticky-pricing-row">
                 <span className="sticky-price">{formatARS(selectedVariant.priceInCents)}</span>
-                <span className="sticky-installments">6 x {formatARS(Math.round(selectedVariant.priceInCents / 6))}</span>
+                <span className="sticky-installments">3 x {formatARS(Math.round(getListPriceFromTransfer(selectedVariant.priceInCents) / 3))}</span>
               </div>
             </div>
           </div>

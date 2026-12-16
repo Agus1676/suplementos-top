@@ -340,17 +340,43 @@ export const AdminOrders: React.FC = () => {
 
                       {/* Pago */}
                       <td className="cell-payment">
-                        {order.paymentStatus === 'approved' ? (
-                          <span className="badge-payment badge-payment-approved">
-                            <CheckCircle2 size={12} />
-                            <span>Aprobado (MP)</span>
-                          </span>
-                        ) : (
-                          <span className="badge-payment badge-payment-pending">
-                            <Clock size={12} />
-                            <span>Pendiente</span>
-                          </span>
-                        )}
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '5px' }}>
+                          {order.paymentStatus === 'approved' ? (
+                            <span className="badge-payment badge-payment-approved">
+                              <CheckCircle2 size={12} />
+                              <span>{order.paymentMethod?.toLowerCase().includes('transferencia') ? 'Pagado (Transf.)' : 'Aprobado (MP)'}</span>
+                            </span>
+                          ) : (
+                            <>
+                              <span className="badge-payment badge-payment-pending">
+                                <Clock size={12} />
+                                <span>Pendiente</span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => updateOrderStatus(order.id, 'approved')}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: '4px',
+                                  padding: '3px 8px',
+                                  borderRadius: '6px',
+                                  border: 'none',
+                                  background: '#16A34A',
+                                  color: '#FFFFFF',
+                                  fontSize: '0.72rem',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                  whiteSpace: 'nowrap',
+                                }}
+                                title="Aprobar pago y enviar email de confirmación al cliente"
+                              >
+                                <CheckCircle2 size={11} />
+                                <span>Aprobar Pago</span>
+                              </button>
+                            </>
+                          )}
+                        </div>
                       </td>
 
                       {/* Estado Logístico (Refined Custom Select) */}
@@ -882,33 +908,38 @@ export const AdminOrders: React.FC = () => {
           overflow: hidden;
         }
         .table-responsive {
-          overflow-x: auto;
+          overflow: auto;
+          max-height: calc(100vh - 260px);
+          min-height: 260px;
           -webkit-overflow-scrolling: touch;
           width: 100%;
         }
 
         .orders-table {
           width: 100%;
-          min-width: 980px;
+          min-width: 820px;
           border-collapse: collapse;
-          font-size: 0.88rem;
+          font-size: 0.85rem;
           text-align: left;
         }
 
         .orders-table th {
+          position: sticky;
+          top: 0;
+          z-index: 2;
           background: #FAFAFA;
           color: #64748B;
-          font-size: 0.74rem;
+          font-size: 0.72rem;
           font-weight: 700;
           text-transform: uppercase;
           letter-spacing: 0.05em;
-          padding: 14px 18px;
+          padding: 12px 12px;
           border-bottom: 1px solid #E2E8F0;
           white-space: nowrap;
         }
 
         .orders-table td {
-          padding: 14px 18px;
+          padding: 12px 12px;
           border-bottom: 1px solid #F1F5F9;
           vertical-align: middle;
           color: #0F172A;

@@ -48,10 +48,9 @@ export const AdminProducts: React.FC = () => {
   const [formCategory, setFormCategory] = useState('proteinas');
   const [formDescription, setFormDescription] = useState('');
   const [formImageUrl, setFormImageUrl] = useState('');
-  const [formFlavor, setFormFlavor] = useState('Vainilla');
-  const [formSize, setFormSize] = useState('2 lb (907g)');
-  const [formPricePesos, setFormPricePesos] = useState('42900');
-  const [formStock, setFormStock] = useState('15');
+  const [formVariants, setFormVariants] = useState<
+    Array<{ id: string; sku: string; flavor: string; size: string; pricePesos: string; stock: string }>
+  >([]);
 
   const showFeedback = (msg: string) => {
     setFeedback(msg);
@@ -113,13 +112,30 @@ export const AdminProducts: React.FC = () => {
     setEditingProduct(product);
     setFormName(product.name);
     setFormBrand(product.brand);
-    setFormCategory(product.category.slug);
+    setFormCategory(product.category?.slug || product.categoryId.replace(/^cat-/, '') || 'proteinas');
     setFormDescription(product.description || '');
     setFormImageUrl(product.images[0]?.url || '');
-    setFormFlavor(product.variants[0]?.flavor || 'Original');
-    setFormSize(product.variants[0]?.size || 'Estándar');
-    setFormPricePesos(String(Math.round(product.variants[0]?.priceInCents / 100)));
-    setFormStock(String(product.variants[0]?.stock || 10));
+    const mapped =
+      product.variants.length > 0
+        ? product.variants.map((v) => ({
+            id: v.id,
+            sku: v.sku || '',
+            flavor: v.flavor || 'Estándar',
+            size: v.size || 'Estándar',
+            pricePesos: String(Math.round((v.priceInCents || 0) / 100)),
+            stock: String(v.stock ?? 0),
+          }))
+        : [
+            {
+              id: `var-${Date.now()}`,
+              sku: '',
+              flavor: 'Estándar',
+              size: 'Estándar',
+              pricePesos: String(Math.round((product.basePriceInCents || 0) / 100)),
+              stock: '10',
+            },
+          ];
+    setFormVariants(mapped);
     setIsProductModalOpen(true);
   };
 
@@ -131,10 +147,16 @@ export const AdminProducts: React.FC = () => {
     setFormCategory('proteinas');
     setFormDescription('');
     setFormImageUrl('https://acdn-us.mitiendanube.com/stores/001/247/962/products/truemade_vainilla_2lb-webp1-0f17ea0eb698979f4916826203173730-640-0.webp');
-    setFormFlavor('Vainilla');
-    setFormSize('2 lb (907g)');
-    setFormPricePesos('42900');
-    setFormStock('15');
+    setFormVariants([
+      {
+        id: `var-${Date.now()}`,
+        sku: '',
+        flavor: 'Vainilla',
+        size: '910g',
+        pricePesos: '42900',
+        stock: '15',
+      },
+    ]);
     setIsProductModalOpen(true);
   };
 
@@ -146,20 +168,45 @@ export const AdminProducts: React.FC = () => {
       return;
     }
 
-    const priceCents = Math.round(Number(formPricePesos) * 100);
-    const stockQty = Math.max(0, parseInt(formStock, 10) || 0);
+    const cleanSlug = formCategory.replace(/^cat-/, '');
+    const fullCatId = `cat-${cleanSlug}`;
+    const catNameMap: Record<string, string> = {
+      proteinas: 'Proteínas',
+      creatinas: 'Creatinas',
+      'pre-entrenos': 'Pre-Entrenos',
+      aminoacidos: 'Aminoácidos & BCAA',
+      'salud-vitaminas': 'Salud & Vitaminas',
+      accesorios: 'Accesorios & Shakers',
+    };
 
     const categoryObj = {
-      id: `cat-${formCategory}`,
-      name: formCategory === 'proteinas' ? 'Proteínas'
-          : formCategory === 'creatinas' ? 'Creatinas'
-          : formCategory === 'pre-entrenos' ? 'Pre-Entrenos'
-          : formCategory === 'combos' ? 'Combos & Packs'
-          : formCategory === 'aminoacidos' ? 'Aminoácidos'
-          : 'Salud & Vitaminas',
-      slug: formCategory,
+      id: fullCatId,
+      name: catNameMap[cleanSlug] || 'Suplementos',
+      slug: cleanSlug,
       sortOrder: 1,
     };
+
+    const targetProductId = editingProduct ? editingProduct.id : `prod-${Date.now()}`;
+    const builtVariants = formVariants.map((fv, idx) => {
+      const pCents = Math.max(1000, Math.round(Number(fv.pricePesos || 0) * 100));
+      const sQty = Math.max(0, parseInt(fv.stock, 10) || 0);
+      const fl = fv.flavor.trim() || 'Estándar';
+      const sz = fv.size.trim() || 'Estándar';
+      return {
+        id: fv.id || `${targetProductId}-var-${idx + 1}`,
+        productId: targetProductId,
+        sku: fv.sku || `${formBrand.slice(0, 3).toUpperCase()}-${Date.now().toString().slice(-4)}-${idx + 1}`,
+        title: sz !== 'Estándar' ? `${fl} - ${sz}` : fl,
+        flavor: fl,
+        size: sz,
+        priceInCents: pCents,
+        stock: sQty,
+        isDefault: idx === 0,
+      };
+    });
+
+    const minBasePrice =
+      builtVariants.length > 0 ? Math.min(...builtVariants.map((v) => v.priceInCents)) : 100000;
 
     if (editingProduct) {
       const updated: Product = {
@@ -167,51 +214,33 @@ export const AdminProducts: React.FC = () => {
         name: formName,
         brand: formBrand,
         category: categoryObj,
-        categoryId: formCategory,
+        categoryId: fullCatId,
         description: formDescription,
+        basePriceInCents: minBasePrice,
         images: [{ id: 'img-1', url: formImageUrl || editingProduct.images[0]?.url || '/logo.png', altText: formName, sortOrder: 1 }],
-        variants: editingProduct.variants.map((v, i) => i === 0 ? {
-          ...v,
-          title: `${formFlavor} - ${formSize}`,
-          flavor: formFlavor,
-          size: formSize,
-          priceInCents: priceCents,
-          stock: stockQty,
-        } : v),
+        variants: builtVariants,
       };
       updateProduct(updated);
-      showFeedback('Suplemento actualizado con éxito');
+      showFeedback('Suplemento y stock por sabor actualizados con éxito');
     } else {
       const slug = formName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-      const newId = `prod-${Date.now()}`;
       const newProd: Product = {
-        id: newId,
+        id: targetProductId,
         name: formName,
         slug: `${slug}-${Date.now().toString().slice(-4)}`,
         tagline: `${formBrand} • Suplemento Nutricional`,
         brand: formBrand,
         category: categoryObj,
-        categoryId: formCategory,
+        categoryId: fullCatId,
         description: formDescription,
         status: 'published',
-        basePriceInCents: priceCents,
+        basePriceInCents: minBasePrice,
         isFeatured: true,
         isBestSeller: false,
         rating: 5,
         reviewCount: 1,
         images: [{ id: 'img-1', url: formImageUrl || '/logo.png', altText: formName, sortOrder: 1 }],
-        variants: [
-          {
-            id: `var-${Date.now()}`,
-            productId: newId,
-            title: `${formFlavor} - ${formSize}`,
-            sku: `${formBrand.slice(0, 3).toUpperCase()}-${Date.now().toString().slice(-4)}`,
-            flavor: formFlavor,
-            size: formSize,
-            priceInCents: priceCents,
-            stock: stockQty,
-          }
-        ],
+        variants: builtVariants,
       };
       addProduct(newProd);
       showFeedback('Nuevo suplemento agregado al catálogo');
@@ -534,59 +563,129 @@ export const AdminProducts: React.FC = () => {
                     <option value="proteinas">Proteínas</option>
                     <option value="creatinas">Creatinas</option>
                     <option value="pre-entrenos">Pre-Entrenos</option>
-                    <option value="combos">Combos & Packs</option>
-                    <option value="aminoacidos">Aminoácidos</option>
-                    <option value="salud-vitaminas">Salud & Vitaminas</option>
+                    <option value="aminoacidos">Aminoácidos &amp; Recuperación</option>
+                    <option value="salud-vitaminas">Salud &amp; Vitaminas</option>
+                    <option value="accesorios">Accesorios &amp; Shakers</option>
                   </select>
                 </div>
               </div>
 
-              <div className="form-row-2 mt-3">
-                <div>
-                  <label className="form-label">Sabor:</label>
-                  <input
-                    type="text"
-                    placeholder="Ej: Vainilla, Chocolate, Neutro..."
-                    value={formFlavor}
-                    onChange={(e) => setFormFlavor(e.target.value)}
-                    className="form-input"
-                  />
+              <div className="mt-3">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                  <label className="form-label" style={{ margin: 0 }}>
+                    Sabores / Variantes, Precio y Stock Individual ({formVariants.length}):
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFormVariants((prev) => [
+                        ...prev,
+                        {
+                          id: `var-${Date.now()}-${prev.length + 1}`,
+                          sku: '',
+                          flavor: '',
+                          size: prev[0]?.size || 'Estándar',
+                          pricePesos: prev[0]?.pricePesos || '0',
+                          stock: '10',
+                        },
+                      ])
+                    }
+                    className="btn btn-secondary"
+                    style={{ padding: '4px 10px', fontSize: '0.76rem', height: 'auto' }}
+                  >
+                    + Agregar sabor / variante
+                  </button>
                 </div>
-                <div>
-                  <label className="form-label">Presentación:</label>
-                  <input
-                    type="text"
-                    placeholder="Ej: Doypack 2 lb, 300g, 3 kg..."
-                    value={formSize}
-                    onChange={(e) => setFormSize(e.target.value)}
-                    className="form-input"
-                  />
-                </div>
-              </div>
 
-              <div className="form-row-2 mt-3">
-                <div>
-                  <label className="form-label">Precio de Venta ($ ARS):</label>
-                  <input
-                    type="number"
-                    min="100"
-                    placeholder="Ej: 42900"
-                    value={formPricePesos}
-                    onChange={(e) => setFormPricePesos(e.target.value)}
-                    className="form-input"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="form-label">Stock Inicial Físico:</label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={formStock}
-                    onChange={(e) => setFormStock(e.target.value)}
-                    className="form-input"
-                    required
-                  />
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem', maxHeight: '220px', overflowY: 'auto', paddingRight: '4px' }}>
+                  {formVariants.map((fv, idx) => (
+                    <div
+                      key={fv.id}
+                      style={{
+                        display: 'grid',
+                        gridTemplateColumns: '1.2fr 1fr 0.9fr 0.7fr auto',
+                        gap: '0.45rem',
+                        alignItems: 'center',
+                        padding: '0.55rem',
+                        background: '#F8FAFC',
+                        border: '1px solid #E2E8F0',
+                        borderRadius: '8px',
+                      }}
+                    >
+                      <input
+                        type="text"
+                        placeholder="Sabor (ej: Vainilla)"
+                        value={fv.flavor}
+                        onChange={(e) =>
+                          setFormVariants((prev) =>
+                            prev.map((item, i) => (i === idx ? { ...item, flavor: e.target.value } : item))
+                          )
+                        }
+                        className="form-input"
+                        style={{ height: '36px', fontSize: '0.82rem' }}
+                        required
+                      />
+                      <input
+                        type="text"
+                        placeholder="Formato (ej: 910g)"
+                        value={fv.size}
+                        onChange={(e) =>
+                          setFormVariants((prev) =>
+                            prev.map((item, i) => (i === idx ? { ...item, size: e.target.value } : item))
+                          )
+                        }
+                        className="form-input"
+                        style={{ height: '36px', fontSize: '0.82rem' }}
+                      />
+                      <input
+                        type="number"
+                        min="100"
+                        placeholder="$ ARS"
+                        value={fv.pricePesos}
+                        onChange={(e) =>
+                          setFormVariants((prev) =>
+                            prev.map((item, i) => (i === idx ? { ...item, pricePesos: e.target.value } : item))
+                          )
+                        }
+                        className="form-input"
+                        style={{ height: '36px', fontSize: '0.82rem' }}
+                        required
+                      />
+                      <input
+                        type="number"
+                        min="0"
+                        placeholder="Stock"
+                        value={fv.stock}
+                        onChange={(e) =>
+                          setFormVariants((prev) =>
+                            prev.map((item, i) => (i === idx ? { ...item, stock: e.target.value } : item))
+                          )
+                        }
+                        className="form-input"
+                        style={{ height: '36px', fontSize: '0.82rem' }}
+                        required
+                      />
+                      {formVariants.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setFormVariants((prev) => prev.filter((_, i) => i !== idx))}
+                          style={{
+                            border: 'none',
+                            background: '#FEE2E2',
+                            color: '#DC2626',
+                            borderRadius: '6px',
+                            width: '32px',
+                            height: '36px',
+                            cursor: 'pointer',
+                            fontWeight: 800,
+                          }}
+                          title="Quitar variante"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                  ))}
                 </div>
               </div>
 

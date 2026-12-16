@@ -294,7 +294,7 @@ export const HomePage: React.FC = () => {
             <Link to="/catalogo?categoria=creatinas" className="promo-banner-card promo-banner-photo promo-banner-photo--creatine">
               <div className="promo-banner-overlay" aria-hidden="true" />
               <div className="promo-banner-content">
-                <span className="promo-badge-green">6 CUOTAS SIN INTERÉS</span>
+                <span className="promo-badge-green">3 CUOTAS SIN INTERÉS</span>
                 <h3 className="promo-title">Creatinas Micronizadas 100% Puras</h3>
                 <p className="promo-desc">
                   Monohidrato micronizado de ENA Sport, Star Nutrition y Optimum Nutrition.

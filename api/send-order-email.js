@@ -110,14 +110,38 @@ function buildOwnerHtml(order) {
 
 function buildBuyerHtml(order) {
   const isPickup = order.deliveryMethod === 'pickup';
+  const isTransfer = String(order.paymentMethod || '').toLowerCase().includes('transferencia') && order.paymentStatus !== 'approved';
+  const bankAlias = process.env.BANK_ALIAS || 'Suplementos.top';
+  const bankCvu = process.env.BANK_CVU || '0000076500000020117357';
+  const bankHolder = process.env.BANK_HOLDER || 'Camila Cettour';
+  const waReceiptUrl = `https://wa.me/5491165652990?text=${encodeURIComponent(
+    `Hola Suplementos Top! Realicé la transferencia para mi Pedido #${order.orderNumber} por ${order.totalFormatted}. Adjunto comprobante:`
+  )}`;
+
   return `
   <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E4E4E7;border-radius:8px;overflow:hidden;">
     <div style="background:#5B8C2A;color:#FFFFFF;padding:20px 24px;">
-      <h1 style="margin:0;font-size:20px;">¡Gracias por tu compra en Suplementos Top!</h1>
+      <h1 style="margin:0;font-size:20px;">${isTransfer ? '¡Pedido registrado! Pendiente de transferencia' : '¡Gracias por tu compra en Suplementos Top!'}</h1>
       <div style="font-size:13px;opacity:0.9;margin-top:4px;">Pedido #${escapeHtml(order.orderNumber)}</div>
     </div>
     <div style="padding:24px;font-size:14px;color:#27272A;line-height:1.6;">
       <p>Hola <strong>${escapeHtml(order.customerName)}</strong>, registramos tu pedido <strong>#${escapeHtml(order.orderNumber)}</strong> por un total de <strong>${escapeHtml(order.totalFormatted)}</strong>.</p>
+      ${
+        isTransfer
+          ? `<div style="background:#F0FDF4;border:1px dashed #22C55E;border-radius:8px;padding:16px;margin:16px 0;">
+               <div style="font-weight:800;color:#166534;margin-bottom:8px;">Datos para transferir (Estado: Pendiente de pago):</div>
+               <div><strong>Alias:</strong> ${escapeHtml(bankAlias)}</div>
+               <div><strong>CVU:</strong> ${escapeHtml(bankCvu)}</div>
+               <div><strong>Titular:</strong> ${escapeHtml(bankHolder)}</div>
+               <div><strong>Monto a transferir:</strong> ${escapeHtml(order.totalFormatted)}</div>
+               <div style="margin-top:12px;">
+                 <a href="${waReceiptUrl}" style="display:inline-block;background:#16A34A;color:#FFFFFF;font-weight:700;padding:10px 16px;border-radius:6px;text-decoration:none;">
+                   Enviar comprobante por WhatsApp (11 6565-2990)
+                 </a>
+               </div>
+             </div>`
+          : ''
+      }
       <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:6px;padding:14px 16px;margin:16px 0;">
         ${
           isPickup
@@ -125,7 +149,7 @@ function buildBuyerHtml(order) {
             : `<strong>Envío a domicilio:</strong><br/>${escapeHtml(order.shippingAddress?.street || '')} ${escapeHtml(order.shippingAddress?.number || '')}, ${escapeHtml(order.shippingAddress?.city || '')} (CP ${escapeHtml(order.shippingAddress?.postalCode || '')}).`
         }
       </div>
-      <p>Por cualquier consulta podés escribirnos directo a nuestro WhatsApp oficial: <a href="https://wa.me/5491165652990" style="color:#5B8C2A;font-weight:700;">11 6565-2990</a>.</p>
+      <p>Cuando confirmemos tu pago te va a llegar otro correo con la confirmación final. Por cualquier consulta podés escribirnos a nuestro WhatsApp oficial: <a href="https://wa.me/5491165652990" style="color:#5B8C2A;font-weight:700;">11 6565-2990</a>.</p>
     </div>
   </div>`;
 }

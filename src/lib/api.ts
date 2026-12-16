@@ -51,16 +51,22 @@ export async function fetchStoreData(fresh = false): Promise<StoreApiPayload | n
 }
 
 export async function fetchOrderByNumber(orderNumber: string): Promise<Order | null> {
+  const list = await fetchOrdersByQuery(orderNumber);
+  return list[0] || null;
+}
+
+export async function fetchOrdersByQuery(query: string): Promise<Order[]> {
   try {
-    const res = await fetch(`/api/orders?orderNumber=${encodeURIComponent(orderNumber.trim())}`, {
+    const res = await fetch(`/api/orders?orderNumber=${encodeURIComponent(query.trim())}`, {
       method: 'GET',
       headers: { Accept: 'application/json' },
     });
-    if (!res.ok) return null;
+    if (!res.ok) return [];
     const data = await res.json();
-    return data?.order || null;
+    if (Array.isArray(data?.orders)) return data.orders;
+    return data?.order ? [data.order] : [];
   } catch {
-    return null;
+    return [];
   }
 }
 

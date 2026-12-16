@@ -73,90 +73,92 @@ export const CartDrawer: React.FC = () => {
               </button>
             </div>
           ) : (
-            items.map((item) => (
-              <div key={item.id} className="cart-item-row">
-                <img src={item.imageUrl} alt={item.productName} className="cart-item-img" />
-                
-                <div className="cart-item-info">
-                  <h4 className="cart-item-name">{item.productName}</h4>
-                  <div className="cart-item-variant">
-                    {item.variantTitle}
-                  </div>
-                  <div className="cart-item-price">
-                    {formatARS(item.priceInCents)}
-                  </div>
-
-                  <div className="cart-item-actions">
-                    <div className="qty-controls">
-                      <button 
-                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                        className="qty-btn"
-                        aria-label="Disminuir"
-                      >
-                        <Minus size={12} />
-                      </button>
-                      <span className="qty-val">{item.quantity}</span>
-                      <button 
-                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                        className="qty-btn"
-                        disabled={item.quantity >= item.maxStock}
-                        aria-label="Aumentar"
-                      >
-                        <Plus size={12} />
-                      </button>
+            <>
+              {items.map((item) => (
+                <div key={item.id} className="cart-item-row">
+                  <img src={item.imageUrl} alt={item.productName} className="cart-item-img" />
+                  
+                  <div className="cart-item-info">
+                    <h4 className="cart-item-name">{item.productName}</h4>
+                    <div className="cart-item-variant">
+                      {item.variantTitle}
+                    </div>
+                    <div className="cart-item-price">
+                      {formatARS(item.priceInCents)}
                     </div>
 
-                    <button 
-                      onClick={() => removeItem(item.id)}
-                      className="remove-btn"
-                      title="Eliminar producto"
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                    <div className="cart-item-actions">
+                      <div className="qty-controls">
+                        <button 
+                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          className="qty-btn"
+                          aria-label="Disminuir"
+                        >
+                          <Minus size={12} />
+                        </button>
+                        <span className="qty-val">{item.quantity}</span>
+                        <button 
+                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          className="qty-btn"
+                          disabled={item.quantity >= item.maxStock}
+                          aria-label="Aumentar"
+                        >
+                          <Plus size={12} />
+                        </button>
+                      </div>
+
+                      <button 
+                        onClick={() => removeItem(item.id)}
+                        className="remove-btn"
+                        title="Eliminar producto"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))
+              ))}
+
+              {/* Smart Upsell Recommendations inside scrollable area */}
+              {upsellProducts.length > 0 && (
+                <div className="cart-drawer-upsell" style={{ borderRadius: '10px', border: '1px solid #E2E8F0', padding: '0.75rem', marginTop: '0.25rem' }}>
+                  <div className="upsell-header">
+                    <Zap size={13} className="text-accent" />
+                    <span>SUMÁ A TU PEDIDO CON 1 CLIC:</span>
+                  </div>
+                  <div className="upsell-list">
+                    {upsellProducts.map((prod) => {
+                      const variant = prod.variants[0];
+                      return (
+                        <div key={prod.id} className="upsell-item-card">
+                          <img src={prod.images[0]?.url || '/logo.png'} alt={prod.name} className="upsell-thumb" />
+                          <div className="upsell-meta">
+                            <span className="upsell-title">{prod.name}</span>
+                            <span className="upsell-price">{formatARS(variant.priceInCents)}</span>
+                          </div>
+                          <button
+                            onClick={() => addItem(prod, variant, 1)}
+                            className="upsell-add-btn"
+                            aria-label={`Agregar ${prod.name}`}
+                          >
+                            + AGREGAR
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </>
           )}
         </div>
-
-        {/* Smart Upsell Recommendations */}
-        {items.length > 0 && upsellProducts.length > 0 && (
-          <div className="cart-drawer-upsell">
-            <div className="upsell-header">
-              <Zap size={13} className="text-accent" />
-              <span>SUMÁ A TU PEDIDO CON 1 CLIC:</span>
-            </div>
-            <div className="upsell-list">
-              {upsellProducts.map((prod) => {
-                const variant = prod.variants[0];
-                return (
-                  <div key={prod.id} className="upsell-item-card">
-                    <img src={prod.images[0]?.url || '/logo.png'} alt={prod.name} className="upsell-thumb" />
-                    <div className="upsell-meta">
-                      <span className="upsell-title">{prod.name}</span>
-                      <span className="upsell-price">{formatARS(variant.priceInCents)}</span>
-                    </div>
-                    <button
-                      onClick={() => addItem(prod, variant, 1)}
-                      className="upsell-add-btn"
-                      aria-label={`Agregar ${prod.name}`}
-                    >
-                      + AGREGAR
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
 
         {/* Drawer Footer / Checkout CTA */}
         {items.length > 0 && (
           <div className="cart-drawer-footer">
             <div className="installments-cart-pill">
               <CreditCard size={15} className="text-success" />
-              <span><strong>{formatInstallments(getListPriceFromTransfer(subtotalInCents), 6)}</strong> con Mercado Pago</span>
+              <span><strong>{formatInstallments(getListPriceFromTransfer(subtotalInCents), 3)}</strong> con Mercado Pago</span>
             </div>
 
             <div className="cart-summary-block">
@@ -296,11 +298,12 @@ export const CartDrawer: React.FC = () => {
         }
         .cart-drawer-items {
           flex: 1;
+          min-height: 0;
           overflow-y: auto;
-          padding: 1.25rem 1.5rem;
+          padding: 1rem 1.25rem;
           display: flex;
           flex-direction: column;
-          gap: 1.25rem;
+          gap: 1rem;
         }
         .cart-empty-state {
           display: flex;
