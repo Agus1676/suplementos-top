@@ -30,10 +30,12 @@ export function createPool() {
 // ============================================================================
 export function applyCors(req, res, methods = 'GET, POST, OPTIONS') {
   const origin = req.headers.origin || '';
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+  const isSameHost = Boolean(host && origin === `https://${host}`);
   const isLocalDev = /^http:\/\/localhost:(3000|3010|5173)$/.test(origin);
   const isOwnVercelPreview = /^https:\/\/suplementos-top(-[a-z0-9-]+)?\.vercel\.app$/i.test(origin);
 
-  if (origin === 'https://suplementos-top.vercel.app' || isOwnVercelPreview || isLocalDev) {
+  if (isSameHost || origin === 'https://suplementos-top.vercel.app' || isOwnVercelPreview || isLocalDev) {
     res.setHeader('Access-Control-Allow-Origin', origin);
   } else {
     res.setHeader('Access-Control-Allow-Origin', 'https://suplementos-top.vercel.app');
