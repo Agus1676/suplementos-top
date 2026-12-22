@@ -58,6 +58,9 @@ export const AdminProducts: React.FC = () => {
   const [formUsageSteps, setFormUsageSteps] = useState<
     Array<{ title: string; description: string }>
   >([]);
+  const [formIsFeatured, setFormIsFeatured] = useState(false);
+  const [formIsBestSeller, setFormIsBestSeller] = useState(false);
+  const [formIsNewArrival, setFormIsNewArrival] = useState(false);
 
   const showFeedback = (msg: string) => {
     setFeedback(msg);
@@ -156,6 +159,9 @@ export const AdminProducts: React.FC = () => {
       steps.push({ title: '', description: '' });
     }
     setFormUsageSteps(steps);
+    setFormIsFeatured(Boolean(product.isFeatured));
+    setFormIsBestSeller(Boolean(product.isBestSeller));
+    setFormIsNewArrival(Boolean(product.isNewArrival));
     setIsProductModalOpen(true);
   };
 
@@ -186,6 +192,9 @@ export const AdminProducts: React.FC = () => {
       { title: 'Horario Sugerido', description: 'Preferentemente luego de entrenar o junto a una comida.' },
       { title: 'Recomendación', description: 'Mantener el envase cerrado en lugar fresco y seco.' },
     ]);
+    setFormIsFeatured(false);
+    setFormIsBestSeller(false);
+    setFormIsNewArrival(false);
     setIsProductModalOpen(true);
   };
 
@@ -261,6 +270,9 @@ export const AdminProducts: React.FC = () => {
         categoryId: fullCatId,
         description: formDescription,
         basePriceInCents: minBasePrice,
+        isFeatured: formIsFeatured,
+        isBestSeller: formIsBestSeller,
+        isNewArrival: formIsNewArrival,
         nutritionalTable: cleanNutrition,
         howToUse: howToUseSerialized,
         images: [{ id: 'img-1', url: formImageUrl || editingProduct.images[0]?.url || '/logo.png', altText: formName, sortOrder: 1 }],
@@ -281,8 +293,9 @@ export const AdminProducts: React.FC = () => {
         description: formDescription,
         status: 'published',
         basePriceInCents: minBasePrice,
-        isFeatured: true,
-        isBestSeller: false,
+        isFeatured: formIsFeatured,
+        isBestSeller: formIsBestSeller,
+        isNewArrival: formIsNewArrival,
         rating: 5,
         reviewCount: 1,
         nutritionalTable: cleanNutrition,
@@ -615,6 +628,36 @@ export const AdminProducts: React.FC = () => {
                     <option value="salud-vitaminas">Salud &amp; Vitaminas</option>
                     <option value="accesorios">Accesorios &amp; Shakers</option>
                   </select>
+                </div>
+              </div>
+
+              <div className="mt-3" style={{ background: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '0.75rem' }}>
+                <label className="form-label" style={{ marginBottom: '0.5rem' }}>Visibilidad en Home (Opcional):</label>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.84rem', fontWeight: 600, cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={formIsFeatured}
+                      onChange={(e) => setFormIsFeatured(e.target.checked)}
+                    />
+                    <span>⭐ Destacado del Mes</span>
+                  </label>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.84rem', fontWeight: 600, cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={formIsBestSeller}
+                      onChange={(e) => setFormIsBestSeller(e.target.checked)}
+                    />
+                    <span>🔥 Más Vendido</span>
+                  </label>
+                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.84rem', fontWeight: 600, cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={formIsNewArrival}
+                      onChange={(e) => setFormIsNewArrival(e.target.checked)}
+                    />
+                    <span>✨ Producto Nuevo</span>
+                  </label>
                 </div>
               </div>
 

@@ -133,8 +133,6 @@ export const Footer: React.FC = () => {
             <Link to="/envios">Envíos</Link>
             <span className="footer-sep">·</span>
             <Link to="/responsabilidad">Aviso ANMAT</Link>
-            <span className="footer-sep">·</span>
-            <Link to="/admin" className="footer-admin-link">Acceso Administrador</Link>
           </div>
         </div>
       </div>
